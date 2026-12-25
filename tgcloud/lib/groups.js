@@ -63,7 +63,11 @@ export function createBots({ db, cache = null, later = null, now = () => Math.fl
     groups,
     async onMessage(m) {
       if (m.chat.type !== 'private') {
-        if (m.chat.id !== (await groups.test())) return live.onMessage(m);
+        if (m.chat.id !== (await groups.test())) {
+          // Not connected yet: keep the group's ID (nothing else), so it can be connected without /setup.
+          if (m.chat.type === 'supergroup' && !(await live.store.home()).chat) await live.store.setSetting('seen_group', m.chat.id);
+          return live.onMessage(m);
+        }
         const result = await test.onMessage(m);
         if (m.migrate_to_chat_id) await live.store.setSetting('test_chat', m.migrate_to_chat_id);
         return result;

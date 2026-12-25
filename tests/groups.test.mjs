@@ -154,3 +154,15 @@ test('the Tips and Tricks topic is made once and gets the weekly tip', async () 
   await w.bots.tip();
   assert.equal(w.last(REAL).message_thread_id, id);
 });
+
+test('a group that is not connected yet is remembered by its ID, a connected one is not', async () => {
+  const w = await setup();
+  await w.say(REAL, 21, dara, 'hello');
+  assert.equal(await w.bots.live.store.getSetting('seen_group'), String(REAL));
+  assert.equal(w.last(REAL), undefined, 'and the bot stays silent');
+  const b = await both();
+  assert.equal((await b.bots.live.store.home()).chat, REAL);
+  await b.db.run("DELETE FROM settings WHERE key = 'seen_group'", {});
+  await b.say(REAL, 21, dara, 'hello');
+  assert.equal(await b.bots.live.store.getSetting('seen_group'), null);
+});
