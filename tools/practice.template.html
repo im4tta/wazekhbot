@@ -39,6 +39,11 @@ section > h2 { font-size: 15px; margin: 0; padding: 10px 14px 6px; }
 .empty { margin: auto; color: var(--soft); text-align: center; max-width: 30ch; }
 .msg { max-width: 88%; align-self: flex-start; }
 .msg.mine { align-self: flex-end; }
+.rich { white-space: normal; }
+.rich h3 { font-size: 17px; margin: 0 0 6px; } .rich h4 { font-size: 15px; margin: 8px 0 2px; } .rich p, .rich ol, .rich ul { margin: 4px 0; } .rich ol, .rich ul { padding-left: 22px; }
+.rich table { border-collapse: collapse; width: 100%; margin: 6px 0; font-size: 14px; } .rich th, .rich td { border: 1px solid var(--line); padding: 4px 8px; text-align: left; vertical-align: middle; } .rich tr:nth-child(odd) { background: #f4f8f6; }
+.rich footer { color: var(--soft); font-size: 13px; margin-top: 6px; } .rich summary { font-weight: 600; cursor: pointer; padding: 4px 0; } .rich cite { display: block; font-size: 13px; color: var(--soft); }
+.copy { border: 1px solid #b9cfc5; background: var(--accent-soft); border-radius: 6px; padding: 1px 6px; }
 .bub blockquote { margin: 2px 0; padding: 2px 8px; border-left: 3px solid #0b6b4b; }
 .bub { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .mine .bub { background: var(--mine); border-color: #c1e2d1; }
@@ -184,12 +189,15 @@ function openApp(what) {
 }
 $('#app button').onclick = () => { $('#app').hidden = true; $('#app iframe').src = 'about:blank'; };
 
+const copyText = (text) => { navigator.clipboard?.writeText(text).catch(() => {}); toast('📋 ' + text); };
 /** Telegram HTML to nodes; only the few tags the bot uses. */
 function rich(html) {
-  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const doc = new DOMParser().parseFromString(html.replace(/(<tg-map[^>]*)\/>/g, '$1></tg-map>'), 'text/html');
   const copy = (from, to) => { for (const n of from.childNodes) {
     if (n.nodeType === 3) to.append(n.data);
-    else if (['B', 'I', 'U', 'CODE', 'A', 'BLOCKQUOTE'].includes(n.tagName)) { const e = document.createElement(n.tagName); if (n.tagName === 'A') wire(e, n.getAttribute('href')); copy(n, e); to.append(e); }
+    else if (n.tagName === 'TG-BUTTON') { const e = el('button', 'copy', n.textContent); e.type = 'button'; e.onclick = () => copyText(n.getAttribute('text')); to.append(e); }
+    else if (n.tagName === 'TG-MAP') to.append(el('div', 'photo', `🗺️ ${n.getAttribute('lat')}, ${n.getAttribute('long')}`));
+    else if (['B', 'I', 'U', 'CODE', 'A', 'BLOCKQUOTE', 'CITE', 'H3', 'H4', 'P', 'TABLE', 'TBODY', 'TR', 'TH', 'TD', 'OL', 'UL', 'LI', 'DETAILS', 'SUMMARY', 'FOOTER', 'BR', 'HR'].includes(n.tagName)) { const e = document.createElement(n.tagName); if (n.start > 1) e.start = n.start; if (n.tagName === 'A') wire(e, n.getAttribute('href')); copy(n, e); to.append(e); }
   } };
   const f = document.createDocumentFragment(); copy(doc.body, f); return f;
 }
@@ -208,7 +216,7 @@ function bubble(m, hiddenOne) {
   if (m.message_id) box.dataset.id = m.message_id;
   if (hiddenOne) box.append(el('div', 'name', UI[ui].only));
   else if (!mine) box.append(el('div', 'name', m.from.is_bot ? 'Map Help (bot)' : m.from.first_name));
-  const b = el('div', 'bub');
+  const b = el('div', 'bub' + (m.rich ? ' rich' : ''));
   if (m.photo) b.append(el('div', 'photo', UI[ui].photo));
   if (m.voice) b.append(UI[ui].voice);
   if (m.document) b.append(UI[ui].file + ': ' + m.document.name);
@@ -222,7 +230,7 @@ function bubble(m, hiddenOne) {
       const r = el('div');
       for (const x of row) {
         const e = el(x.url ? 'a' : 'button', '', x.text);
-        if (x.url) wire(e, x.url); else if (x.web_app) e.onclick = () => openApp(new URL(x.web_app.url).searchParams.get('open')); else e.onclick = () => press(m, x.callback_data);
+        if (x.url) wire(e, x.url); else if (x.copy_text) e.onclick = () => copyText(x.copy_text.text); else if (x.web_app) e.onclick = () => openApp(new URL(x.web_app.url).searchParams.get('open')); else e.onclick = () => press(m, x.callback_data);
         r.append(e);
       }
       k.append(r);

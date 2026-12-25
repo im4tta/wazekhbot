@@ -2,6 +2,8 @@
 // Telegram location or typed coordinates. It only reads the text of the link.
 // Nothing is ever fetched from Waze or Google.
 
+import { messageText } from './rich.js';
+
 const HOSTS = new Set(['waze.com', 'www.waze.com', 'beta.waze.com', 'ul.waze.com']);
 const GOOGLE = new Set(['maps.google.com', 'www.google.com', 'google.com', 'maps.google.com.kh', 'www.google.com.kh', 'google.com.kh']);
 const SHORT = new Set(['maps.app.goo.gl', 'goo.gl', 'g.co']);
@@ -152,14 +154,14 @@ export function typedPlace(text) {
  * null, and note is the member's own text with links and the command removed.
  */
 export function placeFromMessage(m, args) {
-  const body = args !== undefined ? args : m?.text || m?.caption || '';
+  const body = args !== undefined ? args : messageText(m);
   const note = cleanNote(body);
   const loc = m?.location || m?.venue?.location;
   if (loc) {
     const p = point(loc.latitude, loc.longitude);
     if (p) return { place: { ...p, zoom: 17, objects: {}, kind: 'location' }, note };
   }
-  const urls = (m?.text || m?.caption || body).match(URL_RE) || [];
+  const urls = (messageText(m) || body).match(URL_RE) || [];
   for (const e of [...(m?.entities || []), ...(m?.caption_entities || [])]) if (e.type === 'text_link' && e.url) urls.push(e.url);
   let bad;
   for (const raw of urls) {

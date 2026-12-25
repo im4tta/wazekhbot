@@ -122,8 +122,8 @@ test('the person who asked can take a request back, and see their own with /mine
   await report(w, sophea, at('13.6'));
   await w.dm(dara, '/mine');
   const list = w.last(dara.id);
-  assert.match(list.text, /2\. .*\n.* 1\. /);
-  assert.ok(!/3\. /.test(list.text));
+  assert.match(list.text, /🟡 2 [\s\S]*⚪ 1 /);
+  assert.ok(!/[🟡🔵🟠🟢⚪] 3 /u.test(list.text));
   await w.press(list, dara, 'k:2');
   assert.equal((await w.req(2)).status, 'closed');
   await w.press(w.last(dara.id), dara, 'r:2:o');

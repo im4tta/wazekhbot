@@ -95,6 +95,44 @@ test('pop-ups never show HTML tags, and every other text is valid HTML', async (
     for (const x of [t.tooFast, t.changed, t.gaveBack, t.gone, t.markedDone, t.markedHigh, t.membersOnly, t.notYours, t.oops, t.reopened, t.tookIt(1), t.takenBy('A')]) assert.doesNotMatch(x, /[<>&]/);
   }
   for (const set of [T.km, T.en, ADMIN.km, ADMIN.en, GROUP]) {
-    for (const v of Object.values(set)) if (typeof v !== 'object') plain(String(typeof v === 'function' ? v('1', '2', '3') : v));
+    for (const v of Object.values(set)) if (typeof v !== 'object') plain(String(typeof v === 'function' ? v(v === set.setupHelp ? [['1', '2']] : '1', '2', '3', '4') : v));
   }
+});
+
+test('cards, lists and tables are rich messages, and ordinary ones when Telegram refuses them', async () => {
+  const { classic, blocks, isRich } = await import('../tgcloud/lib/rich.js');
+  const { plain } = await import('./support/telegram.mjs');
+  for (const c of CARDS) for (const L of ['km', 'en']) {
+    const html = `<h3>x</h3>${blocks(c.body[L])}`;
+    assert.ok(isRich(html)); plain(html); plain(classic(html));
+    const letters = (s) => s.replace(/📋|[^\p{L}\p{N}]/gu, '');
+    assert.equal(letters(plain(classic(html))).replace(/\d/g, ''), letters(plain(html)).replace(/\d/g, ''), `${c.key}: no word is lost`);
+  }
+  const run = async (refuse) => {
+    const w = await world();
+    if (refuse) w.tg.fail.set('sendRichMessage', "Bad Request: can't parse rich message");
+    await w.dm(dara, '/start');
+    const hello = w.last(dara.id);
+    await w.dm(dara, 'https://www.waze.com/editor?env=row&lat=13.3633&lon=103.8564');
+    await w.dm(dara, 'ផ្លាក 40 <x>');
+    await w.press(w.last(dara.id), dara, '^f:\\d+:speed$');
+    await w.dm(dara, '/mine'); await w.dm(dara, '/open'); await w.dm(dara, '/privacy'); await w.dm(admin, '/card'); await w.dm(admin, '/stats');
+    return { hello, card: await w.cardOf(1), list: w.last(dara.id) };
+  };
+  const a = await run(false), b = await run(true);
+  assert.ok(a.hello.rich && a.card.rich);
+  assert.match(a.card.html, /<table.*<blockquote>ផ្លាក 40 &lt;x&gt;<cite>.*<tg-map lat="13\.3633" long="103\.8564"/s);
+  assert.deepEqual(a.card.reply_markup.inline_keyboard.at(-1).map((x) => x.copy_text.text), ['13.3633, 103.8564', 'https://www.waze.com/editor?env=row&lat=13.3633&lon=103.8564&zoomLevel=17']);
+  assert.ok(!b.hello.rich && !b.card.rich);
+  assert.match(b.card.text, /ផ្លាក 40 <x>/);
+  assert.match(b.card.text, /13\.3633, 103\.8564/);
+  assert.equal(b.card.reply_markup.inline_keyboard.length, a.card.reply_markup.inline_keyboard.length);
+});
+
+test('a place or an answer can be read from a rich message', async () => {
+  const { messageText } = await import('../tgcloud/lib/rich.js');
+  // As Telegram returned it from the live bot.
+  const m = { rich_message: { blocks: [{ type: 'heading', text: 'T', size: 3 }, { type: 'table', cells: [[{ text: 'x', is_header: true }, { text: [{ type: 'code', text: '13.3633, 103.8564' }, ' ', { type: 'button', button: { text: 'Copy' } }] }]] }, { type: 'blockquote', blocks: [{ type: 'paragraph', text: 'q' }], credit: 'Dara' }] } };
+  assert.match(messageText(m), /T.*x.*13\.3633, 103\.8564.*q Dara/);
+  assert.equal(messageText(undefined), '');
 });

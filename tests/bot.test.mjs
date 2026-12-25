@@ -12,8 +12,8 @@ import { world, report, user, admin, dara, sophea, stranger, LINK, GROUP, REPORT
 test('every text and card is valid Telegram HTML in both languages', () => {
   const sample = { made: 1, done: 1, share: '1%', median: '1', asked: 1, hit: 1, joined: 1, steps: 1 };
   for (const L of ['km', 'en']) {
-    for (const v of Object.values(T[L])) plain(typeof v === 'function' ? v(1, 'a', 'b') : v);
-    for (const [k, v] of Object.entries(ADMIN[L])) if (k !== 'parts') plain(typeof v === 'function' ? v(k === 'stats' ? sample : 1, 2) : v);
+    for (const v of Object.values(T[L]).filter((x) => !Array.isArray(x))) plain(typeof v === 'function' ? v(1, 'a', 'b', 'c') : v);
+    for (const [k, v] of Object.entries(ADMIN[L])) if (k !== 'parts') plain(typeof v === 'function' ? v(k === 'stats' ? sample : k === 'setupHelp' ? [['a', 'b']] : 1, 2) : v);
   }
   for (const c of CARDS) for (const L of ['km', 'en']) { plain(c.body[L]); assert.ok(c.title[L].length <= 60); }
   assert.deepEqual(Object.keys(T.km), Object.keys(T.en));
@@ -335,7 +335,7 @@ test('/open: provinces, pages and links', async () => {
   await w.press(w.lastHidden(), dara, 'o:srp:0');
   assert.match(w.lastHidden().html, /t\.me\/c\/1234567890\/11\/100/);
   await w.press(w.lastHidden(), dara, 'o:srp:1');
-  assert.match(w.lastHidden().text, /\n🟡 9\. /);
+  assert.match(w.lastHidden().text, /\n🟡 9 /);
   await w.press(w.lastHidden(), dara, '^o$');
   await w.press(w.lastHidden(), dara, 'o:pnh:0');
   assert.match(w.lastHidden().text, /ភ្នំពេញ/);
@@ -354,7 +354,7 @@ test('welcome: one at a time, and first steps shown only to the person who taps'
   await w.dm(admin, '/lang');
   await w.press(w.last(admin.id), admin, 'l:en');
   await w.dm(admin, '/stats');
-  assert.match(w.last(admin.id).text, /New members: 2, first steps opened 1 times/);
+  assert.match(w.last(admin.id).text, /New members 2 .*\nFirst steps opened 1/);
 });
 
 test('nightly: stale requests open again, old names, photos and notes go', async () => {
@@ -403,7 +403,7 @@ test('Friday list and weekly tip', async () => {
   await w.press(await w.cardOf(1), admin, 'r:1:t'); await w.press(await w.cardOf(1), admin, 'r:1:d');
   await w.bot.weekly();
   const m = w.last(GROUP);
-  assert.match(m.text, /រួចរាល់ 1 នៅសល់ 1/); assert.match(m.text, /អរគុណចំពោះអ្នកជួយសប្ដាហ៍នេះ៖ Admin/); assert.match(m.text, /កុំប្រើទូរសព្ទ/);
+  assert.match(m.text, /រួចរាល់ 1 \n🟡 នៅសល់ 1 /); assert.match(m.text, /អរគុណចំពោះអ្នកជួយសប្ដាហ៍នេះ៖ Admin/); assert.match(m.text, /កុំប្រើទូរសព្ទ/);
   await w.bot.tip();
   assert.equal(w.last(GROUP).message_thread_id, TIPS);
   assert.equal(w.last(GROUP).poll.type, 'quiz');
