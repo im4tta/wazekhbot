@@ -6,7 +6,7 @@
 import { config } from './config.js';
 import { CARDS } from './cards.js';
 import { T, ADMIN, GROUP, TYPES, CARD_TYPES, STATUS, COMMANDS, PROFILE } from './texts.js';
-import { rank, isSmallTalk, cut, GOOD, MAYBE } from './match.js';
+import { rank, isSmallTalk, cut, issueType, aboutEditing, GOOD, MAYBE } from './match.js';
 import { placeFromMessage, inCambodia, metresBetween, editorUrl, appUrl, groupMessageUrl, cleanNote, latinDigits } from './link.js';
 import { provinceAt, provinceName } from './provinces.js';
 import { makeStore } from './store.js';
@@ -499,6 +499,13 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
     const no = await refuse(ctx, draft, home);
     if (no) return no;
     if (!(await store.claimDraft(draftId, ctx.userId))) return null;
+    const { r, url } = await postRequest(ctx, home, draft, type);
+    if (!r) return say(ctx, t.postFailed);
+    return say(ctx, t.created(r.id, TYPES[type][ctx.L], placeName(r, ctx.L), coordsOf(r)), [url ? [link(t.seePost, url)] : [], [btn(t.cancelMine, `k:${r.id}`)]]);
+  }
+
+  /** Stores a request and puts its card in the topic for requests. */
+  async function postRequest(ctx, home, draft, type) {
     const r = await store.addRequest({
       ...draft, type, province: provinceAt(draft.lat, draft.lon), askerId: ctx.userId, askerName: nameOf(ctx.user),
     });
@@ -510,11 +517,69 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
     if (!sent) sent = await quietly(() => send({ ...where, ...base(text, rows) }));
     if (!sent) {
       await store.dropRequest(r.id);
-      return say(ctx, t.postFailed);
+      return {};
     }
     await store.setPosted(r.id, home.chat, home.reports, sent.message_id, withPhoto);
-    const url = groupMessageUrl(home.chat, sent.message_id, home.reports);
-    return say(ctx, t.created(r.id, TYPES[type][ctx.L], placeName(r, ctx.L), coordsOf(r)), [url ? [link(t.seePost, url)] : [], [btn(t.cancelMine, `k:${r.id}`)]]);
+    return { r, url: groupMessageUrl(home.chat, sent.message_id, home.reports) };
+  }
+
+  /**
+   * Ordinary talk in the group, which Telegram shows the bot once it is an
+   * admin. A place with a problem becomes a request, and a question about
+   * editing goes to the topic for questions. Everything else is left alone and
+   * nothing of it is stored.
+   */
+  async function watch(ctx) {
+    const m = ctx.message;
+    if (m.sender_chat || m.is_automatic_forward || !messageText(m)) return null;
+    const { place, bad, note } = placeFromMessage(m);
+    // In a topic, Telegram marks every message as a reply to the topic itself.
+    const isReply = m.reply_to_message && !m.reply_to_message.forum_topic_created && m.reply_to_message.message_id !== m.message_thread_id;
+    const asks = looksLikeQuestion(note);
+    if (!place && (bad || isReply || !asks || note.length < 8)) return null;
+    const home = await store.home();
+    if (home.chat !== ctx.chatId || (await store.getSetting('watch')) === 'off') return null;
+    return place ? watchPlace(ctx, home, place, note, asks) : watchQuestion(ctx, home, note);
+  }
+
+  async function watchPlace(ctx, home, place, note, asks) {
+    const t = T[ctx.L];
+    if (home.reports === null || !inCambodia(place.lat, place.lon)) return null;
+    const photo = photoOf(ctx.message);
+    const here = (ctx.threadId || 0) === home.reports;
+    // In the topic for requests, any place with a few words or a photo is one.
+    const strict = !here && place.kind !== 'editor';
+    const type = issueType(note, { strict }) || ((asks && !strict) || (here && (note || photo)) ? 'other' : null);
+    if (!type || type === 'done') return null;
+    if ((await store.countToday(ctx.userId, now() - DAY)) >= config.requestsPerDay && !(await isAdmin(ctx, home.chat))) return null;
+    const same = (await store.live()).find((r) => metresBetween(place.lat, place.lon, r.lat, r.lon) <= config.nearMetres);
+    if (same) {
+      const url = groupMessageUrl(same.chat_id, same.message_id, same.thread_id);
+      return say(ctx, t.near(same.id, CARD_TYPES[same.type][ctx.L], STATUS[same.status][ctx.L]), url ? [[link(t.seeRequest, url)]] : []);
+    }
+    const { r, url } = await postRequest(ctx, home, { ...place, note: cut(note, config.noteMaxLength), photo }, type);
+    if (!r || here) return null;
+    return say(ctx, t.watchedPlace(r.id, TYPES[type][ctx.L]), [url ? [link(t.seePost, url)] : [], [btn(t.cancelMine, `k:${r.id}`)]]);
+  }
+
+  async function watchQuestion(ctx, home, note) {
+    const t = T[ctx.L];
+    if (home.help === null || (ctx.threadId || 0) === home.help) return null;
+    const cards = await visible();
+    const ranked = rank(note, cards);
+    if (!aboutEditing(note, ranked)) return null;
+    const n = cache && (await quietly(() => cache.incr(`watched:${ctx.userId}:${day()}`, 1, { ttl: DAY })));
+    if (n > config.requestsPerDay) return null;
+    const card = ranked[0]?.score >= GOOD ? cards.find((c) => c.key === ranked[0].key) : null;
+    const text = cut(note, 300);
+    const sent = await postNamed('question', { chat_id: home.chat, ...thread(home.help) }, GROUP.question(spot(0), esc(text)), [[ctx.userId, nameOf(ctx.user)]],
+      { rows: card ? [[btn(`💡 ${card.title.km}`, `c:${card.key}`)]] : [] });
+    if (!sent) return null;
+    await store.count('asked', day());
+    if (card) await store.count('hit', day());
+    await store.addQuestion(text, card ? 'hit' : 'posted');
+    const url = groupMessageUrl(home.chat, sent.message_id, home.help);
+    return say(ctx, t.watchedQuestion, [url ? [link(t.seePost, url)] : [], card ? [btn(card.title[ctx.L], `c:${card.key}`)] : []]);
   }
 
   /** The person who asked takes their own request back. */
@@ -703,6 +768,10 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
       await store.setSetting(what, ctx.threadId || 0);
       return say(ctx, A.set(A.parts[what]));
     }
+    if (what === 'watch' && ['on', 'off'].includes(extra)) {
+      await store.setSetting('watch', extra === 'off' ? 'off' : null);
+      return say(ctx, extra === 'off' ? A.watchOff : A.watchOn);
+    }
     if (what === 'reset' && home.chat) {
       for (const k of ['chat', 'reports', 'help', 'tips']) await store.setSetting(k, null);
       await store.setSetting('last_group', ctx.chatId);
@@ -714,6 +783,11 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
       return say(ctx, A.erased);
     }
     const state = ['reports', 'help', 'tips'].map((k) => [A.parts[k], home.chat && home[k] !== null ? `✅ ${A.isSet}` : `⬜ ${A.notSet}`]);
+    const off = (await store.getSetting('watch')) === 'off';
+    const me = await quietly(() => api.getMe({}));
+    const role = me && (await quietly(() => api.getChatMember({ chat_id: ctx.chatId, user_id: me.id })));
+    const reads = me?.can_read_all_group_messages || role?.status === 'administrator';
+    state.push([A.parts.watch, off ? `⬜ ${A.off}` : reads ? `✅ ${A.on}` : `⬜ ${A.needsAdmin}`]);
     return say(ctx, A.setupHelp(state));
   }
 
@@ -936,13 +1010,17 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
     const cmd = c?.[1].toLowerCase();
     // An anonymous admin has no account the bot could answer or credit.
     if (anonymousAdmin && !COMMANDS.admin.some(([n]) => n === cmd)) return;
+    // Talk among members doesn't count towards anyone's limit.
+    if (!cmd && !ctx.isPrivate) {
+      const to = m.reply_to_message?.from;
+      if (!(to?.is_bot && to.username === (await username())) || m.reply_to_message.forum_topic_created) return watch(ctx);
+    }
     if (!anonymousAdmin && !(await notTooFast(ctx.userId))) return ctx.isPrivate || cmd ? say(ctx, T[ctx.L].tooFast) : null;
 
     if (cmd) return command(ctx, cmd, (c[3] || '').trim());
     if (!ctx.isPrivate) {
-      // Only replies to the bot get here. Act on a place, leave other talk alone.
-      const to = m.reply_to_message?.from;
-      return to?.is_bot && to.username === (await username()) ? startReport({ ...ctx, message: { ...m, reply_to_message: undefined } }, undefined, { quietIfNoLink: true }) : null;
+      // A reply to the bot. Act on a place, leave other talk alone.
+      return startReport({ ...ctx, message: { ...m, reply_to_message: undefined } }, undefined, { quietIfNoLink: true });
     }
     const got = placeFromMessage(m);
     // An album arrives as one message per picture. The first one is enough.

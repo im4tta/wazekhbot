@@ -4,7 +4,7 @@
 
 **ឯកជនភាព**
 
-**អ្វីដែលខ្ញុំឃើញ៖** ពាក្យបញ្ជា សារដែលផ្ញើមកខ្ញុំ ការឆ្លើយតបទៅសាររបស់ខ្ញុំ ការចុចប៊ូតុង និងពេលមានសមាជិកថ្មីចូល។ ខ្ញុំមិនអានការជជែកទាំងមូលទេ។
+**អ្វីដែលខ្ញុំឃើញ៖** ពាក្យបញ្ជា សារដែលផ្ញើមកខ្ញុំ ការឆ្លើយតបទៅសាររបស់ខ្ញុំ ការចុចប៊ូតុង និងពេលមានសមាជិកថ្មីចូល។ ពេលខ្ញុំជាអ្នកគ្រប់គ្រងក្រុម ខ្ញុំក៏ឃើញសារផ្សេងទៀតក្នុងក្រុម ដើម្បីរកបញ្ហាផែនទី និងសំណួរអំពីការកែផែនទី ហើយដាក់វាក្នុង topic ត្រឹមត្រូវ ជាមួយឈ្មោះខ្លីរបស់អ្នក។ សារផ្សេងទៀត ខ្ញុំមិនរក្សាទុកទេ។
 
 **អ្វីដែលខ្ញុំរក្សាទុក៖** ទីតាំង តំណ ប្រភេទ កំណត់ចំណាំ រូបថត និងស្ថានភាពនៃសំណើ សារសំឡេងដែលអ្នកគ្រប់គ្រងរក្សាទុកជាកាត ឈ្មោះខ្លី និងលេខសម្គាល់ Telegram របស់អ្នកស្នើ និងអ្នកជួយ ព្រមទាំងភាសាដែលអ្នកជ្រើស។ សំណួរដែលឆ្លើយមិនបាន ត្រូវរក្សាទុកដោយគ្មានឈ្មោះ។ ពេលខ្ញុំបង្ហោះសារដែលមានឈ្មោះអ្នកក្នុងក្រុម (សំណួររបស់អ្នក ពាក្យស្វាគមន៍ ឬពាក្យអរគុណ) ខ្ញុំចាំថាសារណា ដើម្បីអាចដកឈ្មោះចេញវិញ។
 
@@ -20,7 +20,7 @@
 
 **Privacy**
 
-**What I see:** commands, messages sent to me, replies to my messages, button taps, and when someone new joins. I don’t read the whole chat.
+**What I see:** commands, messages sent to me, replies to my messages, button taps, and when someone new joins. When I’m an admin of the group, I also see its other messages. I look for map problems and questions about editing, and post those in the right topic with your first name. I don’t store any other message.
 
 **What I store:** the place, link, type, note, photo and status of a request, voice notes that an admin saves as a help card, the first name and Telegram ID of the people who asked and helped, and your language. Questions I can’t answer are kept without a name. When I post a message with your name in the group (your question, a welcome or a thank-you), I remember which one, so that I can take your name off again.
 

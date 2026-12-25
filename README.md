@@ -22,7 +22,7 @@ You need Node.js 22.15 or newer on your computer.
 **1. Create the bot (BotFather, on your phone or computer)**
 
 - Send `/newbot`. Name: `ជំនួយផែនទី`. Pick a username that ends in `bot` and doesn't contain "waze", for example `map_help_kh_bot` if it is free.
-- Leave privacy mode **on**. That is what keeps the bot from reading the whole chat.
+- Leave privacy mode **on**. The bot then reads ordinary messages only in a group where it is an admin. There it posts map problems and questions about editing in the right topic (`/setup watch off` stops that).
 - In the bot's settings, turn on **Serverless** and get the CLI access token.
 - Don't paste that token in any chat, this one included. It goes only into your own terminal in the next step.
 
@@ -146,7 +146,7 @@ These follow the plan's suggestions. All of them are in `tgcloud/lib/config.js` 
 ## For developers
 
 ```sh
-npm test            # 71 tests, no internet needed
+npm test            # 74 tests, no internet needed
 npm run site        # rebuild site/index.html from lessons/
 npm i --no-save sql.js && npm run practice   # rebuild practice.html
 ```
