@@ -1132,12 +1132,15 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
       const list = (rows, hide) => rows.map((c) => ({ command: c[0], description: c[i], ...(hide && config.hiddenCommands.includes(c[0]) ? { is_ephemeral: true } : {}) }));
       for (const code of codes) {
         const lc = code ? { language_code: code } : {};
-        await quietly(() => api.setMyName({ name: config.name[L], ...lc }));
-        await quietly(() => api.setMyDescription({ description: PROFILE[L].description, ...lc }));
-        await quietly(() => api.setMyShortDescription({ short_description: PROFILE[L].short, ...lc }));
-        await api.setMyCommands({ commands: list(COMMANDS.member, false), scope: { type: 'all_private_chats' }, ...lc });
-        await api.setMyCommands({ commands: list(COMMANDS.member, true), scope: { type: 'all_group_chats' }, ...lc });
-        await api.setMyCommands({ commands: list([...COMMANDS.member, ...COMMANDS.admin], true), scope: { type: 'all_chat_administrators' }, ...lc });
+        // Side by side: 'tgcloud run' is stopped after 3 seconds, and each call takes about 0.2.
+        await Promise.all([
+          quietly(() => api.setMyName({ name: config.name[L], ...lc })),
+          quietly(() => api.setMyDescription({ description: PROFILE[L].description, ...lc })),
+          quietly(() => api.setMyShortDescription({ short_description: PROFILE[L].short, ...lc })),
+          api.setMyCommands({ commands: list(COMMANDS.member, false), scope: { type: 'all_private_chats' }, ...lc }),
+          api.setMyCommands({ commands: list(COMMANDS.member, true), scope: { type: 'all_group_chats' }, ...lc }),
+          api.setMyCommands({ commands: list([...COMMANDS.member, ...COMMANDS.admin], true), scope: { type: 'all_chat_administrators' }, ...lc }),
+        ]);
       }
     }
     // The button beside the message box in private chats.

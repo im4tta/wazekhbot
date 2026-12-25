@@ -10,6 +10,7 @@ import { world, admin, dara, GROUP, REPORTS } from './support/world.mjs';
 
 const root = new URL('../', import.meta.url);
 const URL_ = 'https://app123.tgcloud.ai/';
+config.learnUrl = ''; // the tests don't depend on the address in config.js
 const withPage = async (fn) => { config.learnUrl = URL_; try { return await fn(); } finally { config.learnUrl = ''; } };
 const buttons = (m) => (m.reply_markup?.inline_keyboard || []).flat();
 const lessonOf = (m) => buttons(m).find((b) => b.web_app || /start(app)?=(lesson_)?[a-z]+_(km|en)$/.test(b.url || ''));

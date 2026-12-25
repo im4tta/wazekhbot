@@ -2,7 +2,7 @@
 
 An unofficial Telegram bot for people who edit the Waze map of Cambodia. It answers map-editing questions in Khmer or English, and turns "please fix this road" into a numbered list that somebody finishes.
 
-Version 1.2, 25 December 2026. Nothing here is live. The bot exists only once you create it with the steps below. `CHANGELOG.md` says what changed since 1.0 and 1.1.
+Version 1.2, 25 December 2026. The bot runs as @wazekhbot since 25 December 2026. The steps below are how it was put online, and how to do it again. `CHANGELOG.md` says what changed since 1.0 and 1.1.
 
 ## Try it now, without Telegram
 

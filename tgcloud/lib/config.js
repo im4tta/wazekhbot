@@ -35,7 +35,7 @@ export const config = {
   // The lessons page, opened inside Telegram from the help cards. 'npx tgcloud
   // push' puts it online and prints its address (https://app….tgcloud.ai/).
   // Copy that address here. While this is empty, the bot shows no lesson buttons.
-  learnUrl: '',
+  learnUrl: 'https://app9117453304.tgcloud.ai/',
 
   // Shows a "Road Check" button on the lessons card. Off until you turn it on.
   // The address is 'https://greasyfork.org/scripts/612731'
