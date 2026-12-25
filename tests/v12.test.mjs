@@ -22,7 +22,7 @@ test('site/index.html is up to date with lessons/', () => {
 
 test('every lesson a card points to is on the page', () => {
   const page = readFileSync(new URL('lessons/lessons.html', root), 'utf8');
-  for (const c of CARDS.filter((x) => x.lesson && x.lesson !== 'home')) assert.ok(new RegExp(`id:\\s*['"]${c.lesson}['"]`).test(page), `${c.key} → ${c.lesson}`);
+  for (const c of CARDS.filter((x) => x.lesson && !['home', 'tools'].includes(x.lesson))) assert.ok(new RegExp(`id:\\s*['"]${c.lesson}['"]`).test(page), `${c.key} → ${c.lesson}`);
 });
 
 test('without an address there are no lesson buttons', async () => {

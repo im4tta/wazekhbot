@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Road Check.** The userscript has its own help card with install steps, and a section on the lessons page (first page and Tools). It replaces the `roadCheckUrl` setting.
 - **Rich messages.** Request cards, lists, statistics, setup help and help cards use Telegram's headings, tables, quotes, folding parts and maps. Copy buttons give the coordinates, the Map Editor link and example commands. If Telegram refuses a rich message, the bot sends the same words as an ordinary one.
 - **Clearer messages.** Request numbers, places, labels and numbers are bold, and notes and questions are shown as quotes. Example commands can be copied with a tap.
 - `tasks/install` fits the hosting's 3-second limit.

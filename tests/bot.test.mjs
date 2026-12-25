@@ -76,6 +76,8 @@ test('questions written the way members write them find the right card', () => {
     'ជួយពិនិត្យការកែឱ្យផង': 'review',
     'ខ្ញុំទើបចូលថ្មី ចាប់ផ្តើមម៉េច': 'start',
     'មានវីដេអូបង្រៀនទេ': 'learn',
+    'how to install road check': 'roadcheck',
+    'tampermonkey ដំឡើងម៉េច': 'roadcheck',
   };
   const wrong = [];
   for (const [q, want] of Object.entries(cases)) {
