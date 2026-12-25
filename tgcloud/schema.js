@@ -1,10 +1,14 @@
+// Every table but members exists twice: test_... holds the test group's data
+// (see lib/groups.js).
 import { table, integer, real, text, index } from 'sdk/db';
 
 // One row per setting: the group, its topics and small counters of the bot itself.
-export const settings = table('settings', {
+const makeSettings = (test = '') => table(`${test}settings`, {
   key: text('key').primaryKey(),
   value: text('value').notNull(),
 });
+export const settings = makeSettings();
+export const testSettings = makeSettings('test_');
 
 export const members = table('members', {
   id: integer('id').primaryKey(), // Telegram user id
@@ -12,7 +16,7 @@ export const members = table('members', {
 });
 
 // A report that is still missing its place or its type. Removed after a day.
-export const drafts = table('drafts', {
+const makeDrafts = (test = '') => table(`${test}drafts`, {
   id: integer('id').primaryKey(),
   userId: integer('user_id').notNull(),
   lat: real('lat'),
@@ -24,10 +28,10 @@ export const drafts = table('drafts', {
   apart: integer('apart').default(0), // 1: the member said it isn't the open request nearby
   createdAt: integer('created_at').notNull(),
 }, (t) => ({
-  byUser: index('idx_drafts_user').on(t.userId),
+  byUser: index(`${test}idx_drafts_user`).on(t.userId),
 }));
 
-export const requests = table('requests', {
+const makeRequests = (test = '') => table(`${test}requests`, {
   id: integer('id').primaryKey(),
   lat: real('lat').notNull(),
   lon: real('lon').notNull(),
@@ -53,14 +57,14 @@ export const requests = table('requests', {
   takenAt: integer('taken_at'),
   closedAt: integer('closed_at'),
 }, (t) => ({
-  byStatus: index('idx_requests_status').on(t.status),
-  byAsker: index('idx_requests_asker').on(t.askerId),
+  byStatus: index(`${test}idx_requests_status`).on(t.status),
+  byAsker: index(`${test}idx_requests_asker`).on(t.askerId),
 }));
 
 // Other messages in the group that name a member, so /forget can take the name
 // off again. html holds a mark where each name goes; people is a JSON list of
 // [Telegram ID, name], and null for someone whose name is gone.
-export const posts = table('posts', {
+const makePosts = (test = '') => table(`${test}posts`, {
   id: integer('id').primaryKey(),
   chatId: integer('chat_id').notNull(),
   messageId: integer('message_id').notNull(),
@@ -71,11 +75,11 @@ export const posts = table('posts', {
   stale: integer('stale').default(0),
   createdAt: integer('created_at').notNull(),
 }, (t) => ({
-  byTime: index('idx_posts_time').on(t.createdAt),
+  byTime: index(`${test}idx_posts_time`).on(t.createdAt),
 }));
 
 // Admin changes to the cards in lib/cards.js, and cards made with /save.
-export const cards = table('cards', {
+const makeCards = (test = '') => table(`${test}cards`, {
   key: text('key').primaryKey(),
   titleKm: text('title_km'),
   titleEn: text('title_en'),
@@ -88,19 +92,31 @@ export const cards = table('cards', {
   voiceBy: integer('voice_by'),
   updatedAt: integer('updated_at').notNull(),
 });
+export const cards = makeCards();
+export const testCards = makeCards('test_');
+export const posts = makePosts();
+export const testPosts = makePosts('test_');
+export const requests = makeRequests();
+export const testRequests = makeRequests('test_');
+export const drafts = makeDrafts();
+export const testDrafts = makeDrafts('test_');
 
 // Questions, without who asked. state: hit, miss, posted
-export const questions = table('questions', {
+const makeQuestions = (test = '') => table(`${test}questions`, {
   id: integer('id').primaryKey(),
   text: text('text').notNull(),
   state: text('state').notNull(),
   createdAt: integer('created_at').notNull(),
 }, (t) => ({
-  byState: index('idx_questions_state').on(t.state),
+  byState: index(`${test}idx_questions_state`).on(t.state),
 }));
 
 // Totals per day, never per person: asked, hit, joined, steps
-export const counters = table('counters', {
+const makeCounters = (test = '') => table(`${test}counters`, {
   key: text('key').primaryKey(), // "asked:2026-12-25"
   n: integer('n').notNull(),
 });
+export const counters = makeCounters();
+export const testCounters = makeCounters('test_');
+export const questions = makeQuestions();
+export const testQuestions = makeQuestions('test_');

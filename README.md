@@ -147,10 +147,12 @@ These follow the plan's suggestions. All of them are in `tgcloud/lib/config.js` 
 ## For developers
 
 ```sh
-npm test            # 78 tests, no internet needed
+npm test            # 85 tests, no internet needed
 npm run site        # rebuild site/index.html from lessons/
 npm i --no-save sql.js && npm run practice   # rebuild practice.html
 ```
+
+To try things without disturbing members, connect a second group: send `/setup` there and tap **🧪 Use as the test group**. `tgcloud/lib/groups.js` runs a second copy of the bot for it, with its own `test_` tables. New code still reaches both groups at once.
 
 `tgcloud/lib/bot.js` holds all behaviour and takes the database, the Bot API and the clock as inputs. `tgcloud/lib/app.js` connects it to Telegram Serverless, so another host needs only its own version of that one file. Long jobs, like taking a name off many cards, are done 20 messages at a time: `tasks/cleanup.js` and `tasks/nightly.js` start themselves again until nothing is left. `lessons/telegram.js` is the only thing added to the lessons page: it opens the right lesson and uses Telegram's back button and links. Each card names its lesson with `lesson` in `cards.js`. The code uses Bot API 10.5 features (private replies in groups).
 

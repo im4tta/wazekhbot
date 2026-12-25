@@ -932,6 +932,7 @@ const T = {
     tellStop: (id) => `<b>សំណើលេខ ${id}</b> ដែលអ្នកកំពុងធ្វើ ត្រូវបានបិទ ឬដកវិញហើយ។ អ្នកមិនបាច់បន្តទេ។ អរគុណ!`,
     tellAgain: (id) => `<b>សំណើលេខ ${id}</b> ដែលអ្នកបានកែ ត្រូវបានបើកឡើងវិញ ព្រោះវាមិនទាន់ត្រឹមត្រូវ។ សូមមើលម្ដងទៀត បើអ្នកអាច។`,
     langPick: 'ជ្រើសរើសភាសា / Choose a language',
+    testMark: '🧪 របៀបសាកល្បង៖ គ្មានអ្វីទៅដល់ក្រុមពិតទេ។', enterTest: '🧪 ចូលរបៀបសាកល្បង', leaveTest: '↩️ ចេញពីរបៀបសាកល្បង',
     langSet: 'ខ្ញុំនឹងឆ្លើយជាភាសាខ្មែរ។',
     forgetAsk: 'លុបអ្វីដែលខ្ញុំរក្សាទុកអំពីអ្នកមែនទេ? សំណើរបស់អ្នកនៅក្នុងបញ្ជី ប៉ុន្តែឈ្មោះ លេខសម្គាល់ រូបថត និងកំណត់ចំណាំរបស់អ្នកនឹងត្រូវដកចេញ។ ឈ្មោះអ្នកក្នុងសារផ្សេងរបស់ខ្ញុំក្នុងក្រុម ក៏ត្រូវដកចេញដែរ។',
     forgetYes: 'បាទ/ចាស លុប',
@@ -1058,6 +1059,7 @@ const T = {
     tellStop: (id) => `<b>Request ${id}</b>, which you were working on, has been closed or taken back. You don’t need to go on. Thank you!`,
     tellAgain: (id) => `<b>Request ${id}</b>, which you fixed, is open again because it isn’t right yet. Please take another look if you can.`,
     langPick: 'ជ្រើសរើសភាសា / Choose a language',
+    testMark: '🧪 Test mode: nothing here reaches the real group.', enterTest: '🧪 Enter test mode', leaveTest: '↩️ Leave test mode',
     langSet: 'I’ll answer in English.',
     forgetAsk: 'Delete what I store about you? Your requests stay on the list, but your name, ID, photos and notes come off them. Your name also comes off my other messages in the group.',
     forgetYes: 'Yes, delete',
@@ -1073,6 +1075,8 @@ const T = {
 // Posts in the group: Khmer first, one short English line under it.
 const GROUP = {
   menu: `${h('🗺 ជំនួយកែផែនទី Waze')}${p('ចុចប៊ូតុងមួយ។ មានតែអ្នកទេដែលឃើញចម្លើយ។')}${foot('Tap a button. Only you see the answer. For English, tap English.')}`,
+  tipsTopic: '💡 គន្លឹះ · Tips and Tricks',
+  tipsIntro: `${h('💡 គន្លឹះ · Tips and Tricks')}${p('ចែករំលែកគន្លឹះកែផែនទី Waze នៅទីនេះ។ រៀងរាល់ថ្ងៃអង្គារ ខ្ញុំនឹងដាក់គន្លឹះមួយ និងសំណួរខ្លីមួយ។')}${foot('Share your Waze editing tips here. Every Tuesday I post one tip and a short quiz.')}`,
   question: (name, text) => `${h(`❓ សំណួរពី ${name}`)}${quote(text, name)}${p('បើអ្នកដឹងចម្លើយ សូមឆ្លើយតបសារនេះ។')}${foot(`A question from ${name}. If you know the answer, please reply to this message.`)}`,
   weekly: (done, open) => `${h('📋 សប្ដាហ៍នេះ')}${facts([['🟢 រួចរាល់', done], ['🟡 នៅសល់', open]])}`,
   weeklyEn: (done, open) => foot(`This week: ${done} done, ${open} open. If you travel past these places, please take a look. Please don’t use your phone while driving.`),
@@ -1093,6 +1097,8 @@ const ADMIN = {
     setupHelp: (rows, note) => `${h('ការកំណត់')}${facts(rows)}${p(note)}`,
     set: (what) => `បានកំណត់ topic នេះសម្រាប់៖ <b>${what}</b>។`,
     tipsOff: 'បានបិទចំណេះដឹងប្រចាំសប្ដាហ៍។',
+    bNewTips: '💡 បង្កើត topic Tips and Tricks', newTips: 'Topic Tips and Tricks រួចរាល់ហើយ។ ចំណេះដឹងប្រចាំសប្ដាហ៍នឹងនៅទីនោះ។', noNewTopic: 'ខ្ញុំបង្កើត topic មិនបានទេ។ សូមឱ្យសិទ្ធិ Manage Topics មកខ្ញុំ។',
+    bTest: '🧪 ប្រើជាក្រុមសាកល្បង', bUntest: '🔌 ឈប់ប្រើជាក្រុមសាកល្បង', testHere: '🧪 នេះជាក្រុមសាកល្បង។ គ្មានអ្វីទៅដល់ក្រុមពិតទេ។', testMade: '🧪 ក្រុមនេះជាក្រុមសាកល្បងហើយ។ វាមានសំណើ កាត និងតួលេខដោយឡែក។ ផ្ញើ /setup ដើម្បីមើលការកំណត់។',
     otherGroup: 'Bot នេះភ្ជាប់ទៅក្រុមផ្សេងរួចហើយ។',
     reset: p(`បានផ្ដាច់ក្រុមនេះ។ សំណើចាស់នៅតែរក្សាទុក។ ដើម្បីលុបសំណើសាកល្បងទាំងអស់ ផ្ញើ ${code('/setup erase yes')}។`),
     erased: 'បានលុបសំណើ និងសំណួរទាំងអស់។',
@@ -1137,6 +1143,8 @@ const ADMIN = {
     setupHelp: (rows, note) => `${h('Setup')}${facts(rows)}${p(note)}`,
     set: (what) => `This topic is now used for: <b>${what}</b>.`,
     tipsOff: 'The weekly tip is off.',
+    bNewTips: '💡 Create a Tips and Tricks topic', newTips: 'The Tips and Tricks topic is ready. The weekly tip goes there.', noNewTopic: 'I can’t create a topic. Please give me the Manage Topics right.',
+    bTest: '🧪 Use as the test group', bUntest: '🔌 Stop using as the test group', testHere: '🧪 This is the test group. Nothing here reaches the real group.', testMade: '🧪 This is now the test group. It has its own requests, cards and numbers. Send /setup to see the settings.',
     otherGroup: 'This bot is already connected to another group.',
     reset: p(`This group is disconnected. The old requests are still stored. To erase all test requests, send ${code('/setup erase yes')}.`),
     erased: 'All requests and questions are erased.',
@@ -1942,7 +1950,7 @@ const LIVE = ['open', 'taken', 'high'];
 // A plain grey 640 x 360 picture. It takes the place of a member's photo.
 const BLANK_PNG = new Uint8Array([137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82,0,0,2,128,0,0,1,104,1,3,0,0,0,253,252,216,18,0,0,0,3,80,76,84,69,233,237,241,32,35,153,222,0,0,0,50,73,68,65,84,120,218,237,193,1,13,0,0,0,194,160,247,79,237,236,1,20,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,55,113,232,0,1,48,206,84,187,0,0,0,0,73,69,78,68,174,66,96,130]);
 
-function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache = null, makeFile = null, later = null, log = () => {} }) {
+function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache = null, makeFile = null, later = null, log = () => {}, groups = null, testing = false }) {
   const store = makeStore(db, now);
   const day = (t = now()) => new Date((t + config.utcOffsetHours * 3600) * 1000).toISOString().slice(0, 10);
 
@@ -1976,7 +1984,7 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
 
   const privateUrl = async (start) => {
     const u = await username();
-    return u ? `https://t.me/${u}?start=${start}` : null;
+    return u ? `https://t.me/${u}?start=${testing ? 'test_' : ''}${start}` : null;
   };
 
   /** True when this person may still act. Counts per minute in the volatile store. */
@@ -2010,7 +2018,9 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
 
   // ------------------------------------------------------- sending messages
 
-  const markup = (rows) => (rows?.length ? { inline_keyboard: rows.map((r) => r.filter(Boolean)).filter((r) => r.length) } : undefined);
+  // Buttons of the test copy start with "~"; lib/groups.js reads it. 'as' sends a tap to the other copy.
+  const tagged = ({ as, ...b }) => (b.callback_data && (as ? as === 'test' : testing) ? { ...b, callback_data: `~${b.callback_data}` } : b);
+  const markup = (rows) => (rows?.length ? { inline_keyboard: rows.map((r) => r.filter(Boolean).map(tagged)).filter((r) => r.length) } : undefined);
 
   function base(text, rows) {
     const p = isRich(text) ? { rich_message: { html: text } } : { text, parse_mode: 'HTML', link_preview_options: { is_disabled: true } };
@@ -2052,6 +2062,7 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
    * seconds); otherwise it is a quiet reply.
    */
   async function say(ctx, text, rows, { edit: inPlace = true } = {}) {
+    if (testing && ctx.isPrivate) text += isRich(text) ? foot(T[ctx.L].testMark) : `\n\n<i>${T[ctx.L].testMark}</i>`;
     const p = base(text, withHome(ctx, rows));
     if (ctx.isPrivate) {
       if (ctx.cb && inPlace && ctx.message?.message_id && (ctx.message.text || ctx.message.rich_message)) {
@@ -2125,7 +2136,7 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
     const t = T[ctx.L];
     const home = await store.home();
     const admin = (await isAdmin(ctx, home.chat)) || (!ctx.isPrivate && (await isAdmin(ctx, ctx.chatId)));
-    return say({ ...ctx, atHome: true }, t.mainMenu, [...(await menuButtons(ctx)), [btn(t.mSettings, 'h:set'), admin ? btn(t.mAdmin, 'ad') : null]], opt);
+    return say({ ...ctx, atHome: true }, t.mainMenu, [...(await menuButtons(ctx)), [btn(t.mSettings, 'h:set'), admin ? btn(t.mAdmin, 'ad') : null], [testing && ctx.isPrivate ? { ...btn(t.leaveTest, 'h'), as: 'live' } : null]], opt);
   }
 
   async function menuTap(ctx, what) {
@@ -2138,7 +2149,11 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
         return say(ctx, what === 'fix' ? t.reportNow : t.askNow, [url ? [link(what === 'fix' ? t.mReport : t.mAsk, url)] : what === 'fix' ? [btn(t.howLink, 'c:link')] : [btn(t.mTopics, 'm')]]);
       }
       case 'mine': return mine(ctx);
-      case 'set': return say(ctx, t.langPick, [[btn('ខ្មែរ', 'l:km'), btn('English', 'l:en')], [btn(t.mPrivacy, 'h:privacy'), btn(t.mForget, 'h:forget')]]);
+      case 'set': {
+        const testChat = !testing && ctx.isPrivate && groups ? await groups.test() : null;
+        const tester = testChat && (await isMember(ctx, testChat));
+        return say(ctx, t.langPick, [[btn('ខ្មែរ', 'l:km'), btn('English', 'l:en')], [btn(t.mPrivacy, 'h:privacy'), btn(t.mForget, 'h:forget')], [tester ? { ...btn(t.enterTest, 'h'), as: 'test' } : null]]);
+      }
       case 'privacy':
       case 'forget': return command({ ...ctx, back: 'h:set' }, what, '');
       default: return null;
@@ -2728,7 +2743,7 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
     if (ctx.isPrivate) return say(ctx, A.groupOnly);
     const home = await store.home();
     if (!(await isAdmin(ctx, ctx.chatId))) return say(ctx, T[ctx.L].adminsOnly);
-    if (home.chat && home.chat !== ctx.chatId) return say(ctx, A.otherGroup, [[btn(A.bMove, 'su:move')]]);
+    if (home.chat && home.chat !== ctx.chatId) return say(ctx, A.otherGroup, [[groups && !(await groups.test()) ? btn(A.bTest, 'su:test') : null], [btn(A.bMove, 'su:move')]]);
     const [what, extra] = args.toLowerCase().split(/\s+/);
     if (['reports', 'help', 'tips'].includes(what)) {
       if (what === 'tips' && extra === 'off') { await store.setSetting('tips', null); return say(ctx, A.tipsOff); }
@@ -2743,6 +2758,7 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
     if (what === 'reset' && home.chat) {
       for (const k of ['chat', 'reports', 'help', 'tips']) await store.setSetting(k, null);
       await store.setSetting('last_group', ctx.chatId);
+      if (testing) await groups.drop();
       return say(ctx, A.reset);
     }
     if (what === 'erase') {
@@ -2765,15 +2781,23 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
     state.push([A.parts.watch, off ? `⬜ ${A.off}` : reads ? `✅ ${A.on}` : `⬜ ${A.needsAdmin}`]);
     // Only a message that everyone sees is sure to be in the topic it is about.
     const inTopic = !ctx.isPrivate && !ctx.message?.ephemeral_message_id;
-    return [A.setupHelp(state, inTopic ? A.setupTap : A.setupWhere), [
+    return [(testing ? foot(A.testHere) : '') + A.setupHelp(state, inTopic ? A.setupTap : A.setupWhere), [
       ...(inTopic ? ['reports', 'help', 'tips'].map((k) => [btn(A.here[k], `su:${k}`)]) : []),
       ...(home.chat ? [
         [inTopic ? btn(A.bPost, 'su:post') : null],
         [off ? btn(A.bWatchOn, 'su:watch:on') : btn(A.bWatchOff, 'su:watch:off')],
+        [home.tips === null || `${home.chat}:${home.tips}` !== (await store.getSetting('tips_topic')) ? btn(A.bNewTips, 'su:newtips') : null],
         [home.tips !== null ? btn(A.bTipsOff, 'su:tipsoff') : null],
-        [btn(A.bReset, 'su:reset')],
+        [groups && !testing && inTopic && !(await groups.test()) ? btn(A.bTest, 'su:test') : null],
+        [btn(testing ? A.bUntest : A.bReset, 'su:reset')],
       ] : []),
     ]];
+  }
+
+  async function makeTipsTopic(chatId) {
+    const topic = await quietly(() => api.createForumTopic({ chat_id: chatId, name: GROUP.tipsTopic }));
+    if (topic) await quietly(() => send({ chat_id: chatId, ...thread(topic.message_thread_id), ...base(GROUP.tipsIntro), disable_notification: true }));
+    return topic?.message_thread_id;
   }
 
   /** A button under the setup message. Only an admin may use it, whoever asked for the message. */
@@ -2794,6 +2818,12 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
       await store.setSetting('chat', ctx.chatId);
       return show(...(await setupView(ctx)));
     }
+    if (what === 'test') {
+      if (testing || !groups || ctx.isPrivate || (await groups.test())) return toast(ctx, T[ctx.L].changed);
+      if (home.chat && !(await isAdmin(ctx, home.chat))) return no(A.moveNo);
+      await groups.make(ctx.chatId);
+      return show(A.testMade);
+    }
     if (home.chat && home.chat !== group) return no(A.otherGroup);
     if (['reports', 'help', 'tips'].includes(what)) {
       if (!inTopic) return no(A.setupWhere);
@@ -2802,10 +2832,21 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
       await no(A.set(A.parts[what]));
     } else if (what === 'watch') await store.setSetting('watch', extra === 'off' ? 'off' : null);
     else if (what === 'tipsoff') await store.setSetting('tips', null);
+    else if (what === 'newtips') {
+      if (!home.chat) return no(A.setupWhere);
+      // Turned off and on again: the topic is still there.
+      const [chat, old] = ((await store.getSetting('tips_topic')) || '').split(':').map(Number);
+      const id = (chat === home.chat && old) || (await makeTipsTopic(home.chat));
+      if (!id) return no(A.noNewTopic);
+      await store.setSetting('tips_topic', `${home.chat}:${id}`);
+      await store.setSetting('tips', id);
+      await no(A.newTips);
+    }
     else if (what === 'reset') return show(A.resetSure, [[btn(A.yesReset, 'su:resetyes'), btn(T[ctx.L].cancel, 'su:show')]]);
     else if (what === 'resetyes' && home.chat) {
       for (const k of ['chat', 'reports', 'help', 'tips']) await store.setSetting(k, null);
       await store.setSetting('last_group', home.chat);
+      if (testing) await groups.drop();
       return show(A.reset);
     } else if (what === 'post') {
       if (!inTopic || !home.chat) return no(A.setupWhere);
@@ -3394,13 +3435,17 @@ function table(name, cols, extra) {
 return { text, integer, real, index, table };
 })();
 M.schema = (() => {
+// Every table but members exists twice: test_... holds the test group's data
+// (see lib/groups.js).
 const { table, integer, real, text, index } = M.db;
 
 // One row per setting: the group, its topics and small counters of the bot itself.
-const settings = table('settings', {
+const makeSettings = (test = '') => table(`${test}settings`, {
   key: text('key').primaryKey(),
   value: text('value').notNull(),
 });
+const settings = makeSettings();
+const testSettings = makeSettings('test_');
 
 const members = table('members', {
   id: integer('id').primaryKey(), // Telegram user id
@@ -3408,7 +3453,7 @@ const members = table('members', {
 });
 
 // A report that is still missing its place or its type. Removed after a day.
-const drafts = table('drafts', {
+const makeDrafts = (test = '') => table(`${test}drafts`, {
   id: integer('id').primaryKey(),
   userId: integer('user_id').notNull(),
   lat: real('lat'),
@@ -3420,10 +3465,10 @@ const drafts = table('drafts', {
   apart: integer('apart').default(0), // 1: the member said it isn't the open request nearby
   createdAt: integer('created_at').notNull(),
 }, (t) => ({
-  byUser: index('idx_drafts_user').on(t.userId),
+  byUser: index(`${test}idx_drafts_user`).on(t.userId),
 }));
 
-const requests = table('requests', {
+const makeRequests = (test = '') => table(`${test}requests`, {
   id: integer('id').primaryKey(),
   lat: real('lat').notNull(),
   lon: real('lon').notNull(),
@@ -3449,14 +3494,14 @@ const requests = table('requests', {
   takenAt: integer('taken_at'),
   closedAt: integer('closed_at'),
 }, (t) => ({
-  byStatus: index('idx_requests_status').on(t.status),
-  byAsker: index('idx_requests_asker').on(t.askerId),
+  byStatus: index(`${test}idx_requests_status`).on(t.status),
+  byAsker: index(`${test}idx_requests_asker`).on(t.askerId),
 }));
 
 // Other messages in the group that name a member, so /forget can take the name
 // off again. html holds a mark where each name goes; people is a JSON list of
 // [Telegram ID, name], and null for someone whose name is gone.
-const posts = table('posts', {
+const makePosts = (test = '') => table(`${test}posts`, {
   id: integer('id').primaryKey(),
   chatId: integer('chat_id').notNull(),
   messageId: integer('message_id').notNull(),
@@ -3467,11 +3512,11 @@ const posts = table('posts', {
   stale: integer('stale').default(0),
   createdAt: integer('created_at').notNull(),
 }, (t) => ({
-  byTime: index('idx_posts_time').on(t.createdAt),
+  byTime: index(`${test}idx_posts_time`).on(t.createdAt),
 }));
 
 // Admin changes to the cards in lib/cards.js, and cards made with /save.
-const cards = table('cards', {
+const makeCards = (test = '') => table(`${test}cards`, {
   key: text('key').primaryKey(),
   titleKm: text('title_km'),
   titleEn: text('title_en'),
@@ -3484,24 +3529,36 @@ const cards = table('cards', {
   voiceBy: integer('voice_by'),
   updatedAt: integer('updated_at').notNull(),
 });
+const cards = makeCards();
+const testCards = makeCards('test_');
+const posts = makePosts();
+const testPosts = makePosts('test_');
+const requests = makeRequests();
+const testRequests = makeRequests('test_');
+const drafts = makeDrafts();
+const testDrafts = makeDrafts('test_');
 
 // Questions, without who asked. state: hit, miss, posted
-const questions = table('questions', {
+const makeQuestions = (test = '') => table(`${test}questions`, {
   id: integer('id').primaryKey(),
   text: text('text').notNull(),
   state: text('state').notNull(),
   createdAt: integer('created_at').notNull(),
 }, (t) => ({
-  byState: index('idx_questions_state').on(t.state),
+  byState: index(`${test}idx_questions_state`).on(t.state),
 }));
 
 // Totals per day, never per person: asked, hit, joined, steps
-const counters = table('counters', {
+const makeCounters = (test = '') => table(`${test}counters`, {
   key: text('key').primaryKey(), // "asked:2026-12-25"
   n: integer('n').notNull(),
 });
+const counters = makeCounters();
+const testCounters = makeCounters('test_');
+const questions = makeQuestions();
+const testQuestions = makeQuestions('test_');
 
-return { settings, members, drafts, requests, posts, cards, questions, counters };
+return { settings, testSettings, members, cards, testCards, posts, testPosts, requests, testRequests, drafts, testDrafts, counters, testCounters, questions, testQuestions };
 })();
 M.telegram = (() => {
 // A small stand-in for Telegram, used by the tests and the practice page.
@@ -3559,6 +3616,8 @@ function richPlain(html) {
   if ((html.match(/<(p|li|tr|h3|h4|details|blockquote|footer|table|ol|ul)\b/g) || []).length > 500) bad('too many blocks');
   return out.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&').trim();
 }
+
+let nextTopic = 900;
 
 function checkMarkup(m, chat) {
   if ((m?.inline_keyboard || []).flat().length > 100) bad('reply markup is too long');
@@ -3689,6 +3748,12 @@ function makeTelegram({ now, onChange = () => {}, me = { id: 999, is_bot: true, 
       c.messages.delete(p.message_id);
       onChange();
       return true;
+    },
+    createForumTopic(p) {
+      const c = chats.get(p.chat_id) || bad('chat not found');
+      if (!c.chat?.is_forum && !c.is_forum) bad('the chat is not a forum');
+      if (!p.name || p.name.length > 128) bad('TOPIC_TITLE_INVALID');
+      return { message_thread_id: (nextTopic += 1), name: p.name };
     },
     pinChatMessage(p) {
       const m = chats.get(p.chat_id)?.messages.get(p.message_id) || bad('message to pin not found');
