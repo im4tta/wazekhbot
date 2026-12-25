@@ -17,6 +17,7 @@ const nameOf = (u) => cut((u?.first_name || 'Member').replace(/[\s\u0000-\u001f]
 const spot = (i) => `\u0001${i}\u0001`; // where a name goes in a stored post
 const btn = (text, data) => ({ text, callback_data: data });
 const link = (text, url) => ({ text, url });
+const page = (text, url) => ({ text, web_app: { url } }); // opens inside Telegram; private chats only
 const LIVE = ['open', 'taken', 'high'];
 
 // A plain grey 640 x 360 picture. It takes the place of a member's photo.
@@ -187,13 +188,32 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
 
   const visible = async () => (await allCards()).filter((c) => !c.hidden);
 
-  function cardView(card, L, { question = null, cards = null } = {}) {
+  const pageUrl = (what) => `${config.learnUrl}${config.learnUrl.includes('?') ? '&' : '?'}open=${what}`;
+
+  /**
+   * A button that opens the lessons page at one lesson. In a private chat it
+   * opens at once. Telegram doesn't allow that button in groups, so there it is
+   * a link: straight to the page when BotFather has it as the bot's main Mini
+   * App, and otherwise by way of the private chat.
+   */
+  async function lessonButton(ctx, lesson) {
+    if (!config.learnUrl || !lesson) return null;
+    const what = `${lesson}_${ctx.L}`;
+    const text = lesson === 'home' ? T[ctx.L].lessons : T[ctx.L].lesson;
+    if (ctx.isPrivate) return page(text, pageUrl(what));
+    const main = await quietly(() => remember('mainapp', 600, async () => Boolean((await api.getMe({})).has_main_web_app)));
+    const url = main ? `https://t.me/${await username()}?startapp=${what}` : await privateUrl(`lesson_${what}`);
+    return url && link(text, url);
+  }
+
+  async function cardView(ctx, card, { question = null, cards = null } = {}) {
+    const L = ctx.L;
     const t = T[L];
     const text = `<b>${esc(card.title[L])}</b>\n\n${card.body[L]}${card.pending ? `\n\n${t.pending}` : ''}`;
     const rows = [];
     if (card.voice) rows.push([btn(t.listen, `v:${card.key}`)]);
     for (const l of card.links || []) rows.push([link(l[L], l.url)]);
-    if (card.key === 'learn' && config.learnUrl) rows.unshift([link(t.lessons, config.learnUrl)]);
+    rows.unshift([await lessonButton(ctx, card.lesson)]);
     if (card.key === 'learn' && config.roadCheckUrl) rows.push([link(t.roadCheck, config.roadCheckUrl)]);
     for (const c of cards || []) rows.push([btn(c.title[L], `c:${c.key}`)]);
     rows.push([btn(t.more, 'm'), question ? btn(t.notThis, `n:${question}`) : null]);
@@ -223,7 +243,7 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
       await store.count('hit', day());
       const id = await store.addQuestion(text, 'hit');
       const others = found.slice(1).filter((r) => r.score >= GOOD).map((r) => r.card);
-      const [body, rows] = cardView(found[0].card, ctx.L, { question: id, cards: others });
+      const [body, rows] = await cardView(ctx, found[0].card, { question: id, cards: others });
       return say(ctx, body, rows);
     }
     const id = await store.addQuestion(text, 'miss');
@@ -838,7 +858,7 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
   async function firstSteps(ctx) {
     await store.count('steps', day());
     const card = (await allCards()).find((c) => c.key === 'start');
-    return say(ctx, ...cardView(card, ctx.L), { edit: false });
+    return say(ctx, ...(await cardView(ctx, card)), { edit: false });
   }
 
   async function welcome(m) {
@@ -923,8 +943,10 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
         if (args === 'quiz') return quiz(ctx, 0);
         if (args === 'open') return openList(ctx);
         const card = args.startsWith('card_') && (await visible()).find((c) => c.key === args.slice(5));
-        if (card) return say(ctx, ...cardView(card, ctx.L));
-        return say(ctx, t.hello(esc(nameOf(ctx.user))), [[btn(t.firstSteps, 's')], [btn(t.allTopics, 'ma')], [btn('ខ្មែរ', 'l:km'), btn('English', 'l:en')]]);
+        if (card) return say(ctx, ...(await cardView(ctx, card)));
+        const lesson = /^lesson_([a-z]+)(?:_(?:km|en))?$/.exec(args)?.[1];
+        if (lesson && config.learnUrl) return say(ctx, t.lessonReady, [[await lessonButton(ctx, lesson)], [btn(t.allTopics, 'ma')]]);
+        return say(ctx, t.hello(esc(nameOf(ctx.user))), [[btn(t.firstSteps, 's')], [await lessonButton(ctx, 'home')], [btn(t.allTopics, 'ma')], [btn('ខ្មែរ', 'l:km'), btn('English', 'l:en')]]);
       }
       case 'help': return answer(ctx, args);
       case 'fix': return startReport(ctx, args);
@@ -971,7 +993,7 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
       case 'ma': return say(ctx, ctx.isPrivate ? t.menuPrivate : t.menu, menuRows(await visible(), ctx.L, true, Number(a) || 0), opt);
       case 'c': {
         const card = (await visible()).find((c) => c.key === a);
-        return card ? say(ctx, ...cardView(card, ctx.L), opt) : toast(ctx, t.gone);
+        return card ? say(ctx, ...(await cardView(ctx, card)), opt) : toast(ctx, t.gone);
       }
       case 'v': {
         const card = (await visible()).find((c) => c.key === a);
@@ -1118,6 +1140,8 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
         await api.setMyCommands({ commands: list([...COMMANDS.member, ...COMMANDS.admin], true), scope: { type: 'all_chat_administrators' }, ...lc });
       }
     }
+    // The button beside the message box in private chats.
+    await quietly(() => api.setChatMenuButton({ menu_button: config.learnUrl ? { type: 'web_app', text: T[config.defaultLang].lessonsShort, web_app: { url: config.learnUrl } } : { type: 'commands' } }));
     return `@${me.username}`;
   }
 

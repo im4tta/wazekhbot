@@ -1,13 +1,14 @@
 {
   "name": "map-help-bot",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "description": "Map Help: an unofficial Telegram bot for people who edit the Waze map of Cambodia",
   "scripts": {
     "test": "node --no-warnings --import ./tests/setup.mjs --test tests/*.test.mjs",
+    "site": "node tools/make_site.mjs",
     "practice": "node tools/make_practice.mjs",
-    "deploy": "tgcloud push",
+    "deploy": "node tools/make_site.mjs && tgcloud push",
     "status": "tgcloud status",
     "run": "tgcloud run"
   },

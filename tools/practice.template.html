@@ -52,6 +52,11 @@ section > h2 { font-size: 15px; margin: 0; padding: 10px 14px 6px; }
 .opt { display: block; width: 100%; text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 7px 10px; margin-top: 5px; }
 .opt.right { background: #d6efdf; border-color: #69b58a; } .opt.wrong { background: #fbe3df; border-color: #d98f82; }
 .why { margin-top: 6px; color: var(--soft); }
+#app { position: fixed; inset: 0; z-index: 20; background: #0008; display: grid; grid-template-rows: auto 1fr; justify-items: center; }
+#app[hidden] { display: none; }
+.appbar { width: min(440px, 100%); display: flex; align-items: center; justify-content: space-between; background: #154D2A; color: #fff; padding: 4px 6px 4px 14px; margin-top: 2vh; border-radius: 12px 12px 0 0; }
+.appbar button { border: 0; background: none; color: #fff; min-width: 44px; min-height: 44px; font-size: 18px; }
+#app iframe { width: min(440px, 100%); height: 94%; border: 0; background: #fff; }
 .flash { animation: flash 1.6s; } @keyframes flash { 0%, 60% { box-shadow: 0 0 0 4px #7cc5a5; border-radius: 12px; } }
 .tries { display: flex; gap: 6px; overflow-x: auto; padding: 8px 12px 0; }
 .tries .pill { white-space: nowrap; }
@@ -97,6 +102,7 @@ form button { border: 0; background: var(--accent); color: #fff; border-radius: 
     <form id="dmForm"><input autocomplete="off" aria-label="Message to the bot"><button data-t="send"></button></form>
   </section>
 </main>
+<div id="app" hidden><div class="appbar"><b></b><button type="button" aria-label="Close">✕</button></div><iframe title="Lessons"></iframe></div>
 <div id="toast" role="status"></div>
 <script>/*SQL*/</script>
 <script id="wasm" type="text/plain">/*WASM*/</script>
@@ -166,6 +172,17 @@ function toast(text) { const t = $('#toast'); t.textContent = text; t.classList.
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 
+// The lessons page opens over this one, as a Mini App does in Telegram. It is
+// the real page from the site folder, so keep that folder beside this file.
+const LESSONS = 'https://lessons.practice/';
+M.config.config.learnUrl = LESSONS;
+function openApp(what) {
+  $('#app b').textContent = 'Map Help';
+  $('#app iframe').src = 'site/index.html' + (what ? '?open=' + what : '');
+  $('#app').hidden = false;
+}
+$('#app button').onclick = () => { $('#app').hidden = true; $('#app iframe').src = 'about:blank'; };
+
 /** Telegram HTML to nodes; only the few tags the bot uses. */
 function rich(html) {
   const doc = new DOMParser().parseFromString(html, 'text/html');
@@ -204,7 +221,7 @@ function bubble(m, hiddenOne) {
       const r = el('div');
       for (const x of row) {
         const e = el(x.url ? 'a' : 'button', '', x.text);
-        if (x.url) wire(e, x.url); else e.onclick = () => press(m, x.callback_data);
+        if (x.url) wire(e, x.url); else if (x.web_app) e.onclick = () => openApp(new URL(x.web_app.url).searchParams.get('open')); else e.onclick = () => press(m, x.callback_data);
         r.append(e);
       }
       k.append(r);

@@ -23,7 +23,7 @@ export function plain(html) {
   return out.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
 }
 
-function checkMarkup(m) {
+function checkMarkup(m, chat) {
   if ((m?.inline_keyboard || []).flat().length > 100) bad('reply markup is too long');
   for (const row of m?.inline_keyboard || []) {
     if (!row.length || row.length > 8) bad('bad keyboard row');
@@ -31,7 +31,9 @@ function checkMarkup(m) {
       if (!b.text) bad('button text is empty');
       if (b.callback_data !== undefined && (bytes(b.callback_data) < 1 || bytes(b.callback_data) > 64)) bad('BUTTON_DATA_INVALID');
       if (b.url !== undefined && !/^https:\/\//.test(b.url)) bad('BUTTON_URL_INVALID');
-      if ((b.url === undefined) === (b.callback_data === undefined)) bad('button needs one action');
+      if (b.web_app && chat?.type !== 'private') bad('BUTTON_TYPE_INVALID');
+      if (b.web_app && !/^https:\/\//.test(b.web_app.url)) bad('BUTTON_URL_INVALID');
+      if ([b.url, b.callback_data, b.web_app].filter((x) => x !== undefined).length !== 1) bad('button needs one action');
     }
   }
 }
@@ -72,7 +74,7 @@ export function makeTelegram({ now, onChange = () => {}, me = { id: 999, is_bot:
     if (!t && key === 'text') bad('message text is empty');
     const text = p.parse_mode === 'HTML' ? plain(t || '') : t || '';
     if (text.length > max) bad('message is too long');
-    checkMarkup(p.reply_markup);
+    checkMarkup(p.reply_markup, p.ephemeral_message_parameters ? null : chats.get(p.chat_id)?.chat);
     return { [key]: text, html: t, reply_markup: p.reply_markup };
   }
 
@@ -160,6 +162,10 @@ export function makeTelegram({ now, onChange = () => {}, me = { id: 999, is_bot:
     setMyName: () => true,
     setMyDescription: (p) => p.description.length <= 512 || bad('too long'),
     setMyShortDescription: (p) => p.short_description.length <= 120 || bad('too long'),
+    setChatMenuButton(p) {
+      if (p.menu_button.type === 'web_app' && !(p.menu_button.text && /^https:\/\//.test(p.menu_button.web_app?.url))) bad('BUTTON_URL_INVALID');
+      return true;
+    },
     setMyCommands(p) {
       if (p.commands.length > 100) bad('too many commands');
       for (const c of p.commands) if (!/^[a-z0-9_]{1,32}$/.test(c.command) || !c.description || c.description.length > 256) bad('BOT_COMMAND_INVALID');
