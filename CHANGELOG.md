@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **My Waze (preview).** A private screen with one small editing task a day, progress to the next level, a weekly goal, an optional reminder and steps into the official Waze forum and courses. Only chosen people see it for now.
 - **A test group beside the real one.** It has its own requests, cards, questions and numbers, and gets no timed posts. In private chats, test mode is marked 🧪 and ends after a day.
 - **Tips and Tricks topic.** A button in the setup creates the topic and sends the weekly tip there.
 - **Buttons instead of commands.** One menu leads to everything, and every screen leads back to it. Private chats have a menu button and a location button under the message box. Admins set up the group, manage requests and cards, and see the numbers with buttons. An admin can post and pin the menu in a topic, and move the bot to another group. Telegram's command list now shows only /menu, plus /fix in groups and /setup and /save for admins. The old commands still work.

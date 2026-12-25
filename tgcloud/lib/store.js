@@ -14,6 +14,9 @@ export function makeStore(db, now) {
       if (value === null) return db.run('DELETE FROM settings WHERE key = :k', { ':k': key });
       return db.run('INSERT INTO settings (key, value) VALUES (:k, :v) ON CONFLICT(key) DO UPDATE SET value = excluded.value', { ':k': key, ':v': String(value) });
     },
+    async settingsLike(start) {
+      return db.all('SELECT key, value FROM settings WHERE substr(key, 1, :n) = :s ORDER BY key', { ':n': start.length, ':s': start });
+    },
     async home() {
       const rows = await db.all("SELECT key, value FROM settings WHERE key IN ('chat','reports','help','tips')", {});
       const o = Object.fromEntries(rows.map((r) => [r.key, Number(r.value)]));
@@ -36,6 +39,7 @@ export function makeStore(db, now) {
         if (people.some((q) => q?.[0] === userId)) await s.setPeople(x.id, people.map((q) => (q?.[0] === userId ? null : q)));
       }
       await db.run('DELETE FROM members WHERE id = :id', p);
+      await s.setSetting(`me:${userId}`, null);
       await db.run('DELETE FROM drafts WHERE user_id = :id', p);
       await db.run("UPDATE requests SET status = 'open', taken_at = NULL WHERE helper_id = :id AND status = 'taken'", p);
       await db.run('UPDATE requests SET asker_id = NULL, asker_name = NULL, note = NULL, photo = NULL WHERE asker_id = :id', p);

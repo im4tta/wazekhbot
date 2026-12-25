@@ -10,6 +10,7 @@ import { rank, isSmallTalk, cut, issueType, aboutEditing, GOOD, MAYBE } from './
 import { placeFromMessage, inCambodia, metresBetween, editorUrl, appUrl, groupMessageUrl, cleanNote, latinDigits } from './link.js';
 import { provinceAt, provinceName } from './provinces.js';
 import { makeStore } from './store.js';
+import { makeCoach } from './coach.js';
 import { isRich, classic, messageText, blocks, h, foot, quote, fold, facts, table, map } from './rich.js';
 
 const DAY = 86400;
@@ -191,6 +192,8 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
 
   // ------------------------------------------------------------------- menu
 
+  const coach = makeCoach({ store, now, utcOffsetHours: config.utcOffsetHours, say, toast, btn, link, latinDigits });
+
   /** The two buttons under the message box in a private chat. */
   const keyboard = (L) => ({ keyboard: [[{ text: T[L].kbMenu }, { text: T[L].kbPlace, request_location: true }]], resize_keyboard: true, is_persistent: true });
 
@@ -212,7 +215,8 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
     const t = T[ctx.L];
     const home = await store.home();
     const admin = (await isAdmin(ctx, home.chat)) || (!ctx.isPrivate && (await isAdmin(ctx, ctx.chatId)));
-    return say({ ...ctx, atHome: true }, t.mainMenu, [...(await menuButtons(ctx)), [btn(t.mSettings, 'h:set'), admin ? btn(t.mAdmin, 'ad') : null], [testing && ctx.isPrivate ? { ...btn(t.leaveTest, 'h'), as: 'live' } : null]], opt);
+    const mine = ctx.isPrivate && (await coach.allowed(ctx.userId));
+    return say({ ...ctx, atHome: true }, t.mainMenu, [[mine ? coach.button(ctx.L) : null], ...(await menuButtons(ctx)), [btn(t.mSettings, 'h:set'), admin ? btn(t.mAdmin, 'ad') : null], [testing && ctx.isPrivate ? { ...btn(t.leaveTest, 'h'), as: 'live' } : null]], opt);
   }
 
   async function menuTap(ctx, what) {
@@ -1227,6 +1231,10 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
       return startReport({ ...ctx, message: { ...m, reply_to_message: undefined } }, undefined, { quietIfNoLink: true });
     }
     if (m.text && [T.km.kbMenu, T.en.kbMenu].includes(m.text.trim())) return mainMenu(ctx);
+    if (m.text) {
+      const count = await coach.typed(ctx, m.text);
+      if (count) return count;
+    }
     const got = placeFromMessage(m);
     // An album arrives as one message per picture. The first one is enough.
     if (m.media_group_id && cache) {
@@ -1316,6 +1324,7 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
     };
     switch (k) {
       case 'h': return menuTap(ctx, a);
+      case 'y': return coach.tap(ctx, a, b);
       case 'ad': return adminTap(ctx, a, b, c);
       case 'su': return setupTap(ctx, a, b);
       case 'm': return say(ctx, ctx.isPrivate ? t.menuPrivate : t.menu, menuRows(await visible(), ctx.L), opt);
@@ -1427,6 +1436,14 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
     return api.sendPoll({ ...at, ...pollFor(card, 'km'), disable_notification: true });
   }
 
+  /** Every day, 7 PM: today's small task, for those who asked to be reminded. */
+  async function remind() {
+    for (const { userId, build } of await coach.reminders()) {
+      const [text, rows] = build((await store.lang(userId)) || config.defaultLang);
+      await quietly(() => send({ chat_id: userId, ...base(text, rows) }));
+    }
+  }
+
   /** Every night: open stale requests again and remove what is past its time. */
   async function nightly({ round = 0 } = {}) {
     const stale = await store.stale(now() - config.staleDays * DAY, config.batch);
@@ -1478,5 +1495,5 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
     return `@${me.username}`;
   }
 
-  return { onMessage, onCallback, weekly, tip, nightly, cleanup, install, store };
+  return { onMessage, onCallback, weekly, tip, remind, nightly, cleanup, install, store };
 }

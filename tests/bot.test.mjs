@@ -565,5 +565,5 @@ test('handlers and tasks load on the platform’s own imports', async () => {
   await (await import('../tgcloud/handlers/message.js')).default(telegram.message(2, dara, { text: '/start' }));
   assert.match([...telegram.chats.get(2).messages.values()].at(-2).text, /Waze KH Help Bot/);
   await (await import('../tgcloud/handlers/callback_query.js')).default(telegram.press([...telegram.chats.get(2).messages.values()].at(-1), dara, 'm'));
-  for (const t of ['weekly', 'tip', 'nightly', 'cleanup', 'install']) await (await import(`../tgcloud/tasks/${t}.js`)).default({});
+  for (const t of ['weekly', 'tip', 'remind', 'nightly', 'cleanup', 'install']) await (await import(`../tgcloud/tasks/${t}.js`)).default({});
 });

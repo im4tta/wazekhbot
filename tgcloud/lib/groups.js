@@ -101,6 +101,7 @@ export function createBots({ db, cache = null, later = null, now = () => Math.fl
     // Nobody needs timed posts in the test group.
     weekly: () => live.weekly(),
     tip: () => live.tip(),
+    remind: () => live.remind(),
     install: () => live.install(),
     cleanup: (input = {}) => (input.test ? test : live).cleanup(input),
     async nightly(input = {}) {

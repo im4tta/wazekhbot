@@ -147,10 +147,12 @@ These follow the plan's suggestions. All of them are in `tgcloud/lib/config.js` 
 ## For developers
 
 ```sh
-npm test            # 86 tests, no internet needed
+npm test            # 90 tests, no internet needed
 npm run site        # rebuild site/index.html from lessons/
 npm i --no-save sql.js && npm run practice   # rebuild practice.html
 ```
+
+**🌱 My Waze** (`tgcloud/lib/coach.js`) helps one editor in private: a small task a day, progress to the next level, a weekly goal, and links into Waze's own forum and courses. It reads nothing from Waze; members type in their edit count. Only the Telegram IDs in the setting `preview` see it, or everyone when it is `all`.
 
 To try things without disturbing members, connect a second group: send `/setup` there and tap **🧪 Use as the test group**. `tgcloud/lib/groups.js` runs a second copy of the bot for it, with its own `test_` tables. New code still reaches both groups at once.
 
