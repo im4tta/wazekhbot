@@ -6,7 +6,7 @@ import { runInNewContext } from 'node:vm';
 import { config } from '../tgcloud/lib/config.js';
 import { CARDS } from '../tgcloud/lib/cards.js';
 import { buildSite } from '../tools/make_site.mjs';
-import { world, admin, dara, GROUP, REPORTS } from './support/world.mjs';
+import { world, admin, dara, sophea, GROUP, REPORTS } from './support/world.mjs';
 
 const root = new URL('../', import.meta.url);
 const URL_ = 'https://app123.tgcloud.ai/';
@@ -135,4 +135,76 @@ test('a place or an answer can be read from a rich message', async () => {
   const m = { rich_message: { blocks: [{ type: 'heading', text: 'T', size: 3 }, { type: 'table', cells: [[{ text: 'x', is_header: true }, { text: [{ type: 'code', text: '13.3633, 103.8564' }, ' ', { type: 'button', button: { text: 'Copy' } }] }]] }, { type: 'blockquote', blocks: [{ type: 'paragraph', text: 'q' }], credit: 'Dara' }] } };
   assert.match(messageText(m), /T.*x.*13\.3633, 103\.8564.*q Dara/);
   assert.equal(messageText(undefined), '');
+});
+
+const ED = 'https://www.waze.com/editor?env=row&lat=13.3633&lon=103.8564';
+const GM = 'https://www.google.com/maps/@11.5564,104.9282,17z';
+const cardsIn = (w, topic) => [...w.tg.chats.get(GROUP).messages.values()].filter((m) => m.from.id === w.tg.me.id && m.message_thread_id === topic);
+const count = async (w) => (await w.db.get('SELECT count(*) AS n FROM requests', {})).n;
+
+test('watching the chat: problems at a place become requests, other talk is left alone', async () => {
+  const yes = [
+    [`ផ្លូវនេះដាច់ ${ED}`, 'connect'], [`ជួយមើលផង ល្បឿនខុស ${ED}`, 'speed'], [`this road is missing ${GM}`, 'missing'],
+    ['13.3633, 103.8564 ផ្លូវបត់ឆ្វេងមិនបាន ខុស', 'direction'], [`សូមជួយពិនិត្យការកែផង ${ED}`, 'review'], [`តើកន្លែងនេះត្រូវធ្វើម៉េច ${ED}`, 'other'], [`ខ្វះផ្លូវ ${GM}`, 'missing'],
+  ];
+  for (const [text, type] of yes) {
+    const w = await world();
+    await w.inTopic(dara, null, { text });
+    const r = await w.req(1);
+    assert.equal(r?.type, type, text);
+    assert.equal(r.asker_id, dara.id);
+    assert.equal((await w.cardOf(1)).message_thread_id, 11);
+    const reply = w.last(GROUP);
+    assert.ok(!reply.message_thread_id && reply.reply_markup.inline_keyboard.flat().some((b) => /\/c\//.test(b.url || '')));
+    await assert.doesNotReject(w.press(reply, dara, 'k:1'));
+    assert.equal((await w.req(1)).status, 'closed');
+  }
+  const w = await world();
+  const before = w.tg.chats.get(GROUP).messages.size;
+  const no = [`ជួបគ្នានៅហាងកាហ្វេ ${GM}`, `turn left at the shop ${GM}`, `ឈ្មោះហាង ABC ${GM}`, ED, `កែរួចហើយ ${ED}`, `fixed the speed here ${ED}`, 'អរគុណបង', 'តោះញ៉ាំបាយ', 'ញ៉ាំបាយនៅឯណា?', 'how are you?', 'ផ្លូវស្ទះណាស់ថ្ងៃនេះ', 'Where are you going tonight?', `wrong https://www.waze.com/editor?env=row&lat=48.85&lon=2.35`];
+  for (const text of no) await w.inTopic(dara, null, { text });
+  assert.equal(await count(w), 0);
+  assert.equal(w.tg.chats.get(GROUP).messages.size, before + no.length, 'the bot said nothing');
+  assert.equal((await w.db.get('SELECT count(*) AS n FROM questions', {})).n, 0, 'nothing is stored');
+  assert.equal((await w.db.get('SELECT count(*) AS n FROM drafts', {})).n, 0);
+});
+
+test('watching the chat: in the topic for requests, duplicates, limits and the switch', async () => {
+  const w = await world();
+  await w.inTopic(dara, 11, { text: `សូមមើលកន្លែងនេះ ${ED}` });
+  assert.equal((await w.req(1)).type, 'other');
+  assert.equal(cardsIn(w, 11).at(-1).message_id, (await w.req(1)).message_id, 'the card is enough in its own topic');
+  await w.inTopic(sophea, null, { text: `ផ្លូវដាច់ ${ED}` });
+  assert.equal(await count(w), 1);
+  assert.match(w.last(GROUP).text, /1/);
+  for (let i = 1; i < 9; i++) await w.inTopic(dara, null, { text: `ផ្លូវដាច់ ${ED.replace('13.3633', `13.${400 + i}`)}` });
+  assert.equal(await count(w), 5, 'the daily limit holds');
+  await w.dm(admin, '/start');
+  await w.inTopic(dara, null, { text: '/setup watch off' });
+  await w.inTopic(sophea, null, { text: `ផ្លូវដាច់ ${ED.replace('13.3633', '12.1')}` });
+  assert.equal(await count(w), 6, 'only admins can switch it off');
+  await w.inTopic(admin, null, { text: '/setup watch off' });
+  await w.inTopic(sophea, null, { text: `ផ្លូវដាច់ ${ED.replace('13.3633', '12.2')}` });
+  assert.equal(await count(w), 6);
+  await w.inTopic(admin, null, { text: '/setup watch on' });
+  await w.inTopic(sophea, null, { text: `ផ្លូវដាច់ ${ED.replace('13.3633', '12.2')}` });
+  assert.equal(await count(w), 7);
+});
+
+test('watching the chat: questions about editing go to the topic for questions', async () => {
+  const w = await world();
+  for (const [text, extra] of [['ធ្វើម៉េចប្ដូរពី mph ទៅ km/h?', {}], ['How do I add a new place in waze editor?', { }]]) {
+    const n = cardsIn(w, 12).length;
+    await w.inTopic(dara, null, { text, ...extra });
+    assert.equal(cardsIn(w, 12).length, n + 1, text);
+    assert.ok(cardsIn(w, 12).at(-1).text.includes(text));
+  }
+  const n = cardsIn(w, 12).length;
+  await w.inTopic(dara, 12, { text: 'ធ្វើម៉េចប្ដូរពី mph ទៅ km/h?' });
+  const said = w.last(GROUP);
+  await w.inTopic(dara, null, { text: 'ធ្វើម៉េចប្ដូរពី mph ទៅ km/h?', reply_to_message: { message_id: 5, from: sophea, text: 'x' } });
+  assert.equal(cardsIn(w, 12).length, n, 'not from the topic itself, and not from a conversation');
+  assert.equal(w.last(GROUP).message_id, said.message_id);
+  await w.dm(dara, '/forget'); await w.press(w.last(dara.id), dara, '^g$');
+  assert.ok(!cardsIn(w, 12).some((m) => /Dara/.test(m.text)), '/forget takes the name off');
 });

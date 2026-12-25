@@ -82,3 +82,35 @@ export function isSmallTalk(text) {
   const t = tight(text).replace(/(បង|ប្អូន|admin|bot|បាទ|ចាស|ច្រើន|ណា)+$/, '');
   return t.length < 25 && HELLO.includes(t);
 }
+
+// ------------------------------------------------- reading the group's chat
+
+// Words that say what is wrong at a place. The first line that fits decides.
+const ISSUES = [
+  ['review', /ពិនិត្យ(?:ការកែ|មើលការកែ|ឱ្យ|អោយ|ផង)|យល់ព្រម|\b(?:review|approve|approval)\b/i],
+  ['speed', /ល្បឿន|\b(?:speed|mph|km\/?h)\b/i],
+  ['direction', /ទិស|បត់|ច្រាស|ឯកទិស|\b(?:one[- ]?way|two[- ]?way|turns?|direction|u-?turn)\b/i],
+  ['connect', /(?:មិន|អត់)(?:ទាន់)?(?:ភ្ជាប់|ជាប់|តភ្ជាប់)|ដាច់|\b(?:disconnected|unconnected|not (?:connected|joined)|gap)\b/i],
+  ['missing', /ខ្វះផ្លូវ|(?:គ្មាន|អត់មាន|មិនមាន|អត់ទាន់មាន|មិនទាន់មាន)ផ្លូវ|ផ្លូវថ្មី|\b(?:missing|new road|no road|not on the map)\b/i],
+  ['name', /ឈ្មោះ|\b(?:name|named|spelling|misspelled)\b/i],
+  ['other', /ខុស|បញ្ហា|ជួយកែ|សូមកែ|មិនត្រូវ|មិនត្រឹមត្រូវ|បិទផ្លូវ|ផ្លូវបិទ|ខូច|\b(?:wrong|errors?|mistakes?|problems?|issues?|incorrect|broken|fix|road (?:is )?closed|closure)\b/i],
+];
+const FINISHED = /រួចហើយ|រួចរាល់|កែរួច|បានកែ|\b(?:fixed|done|solved|resolved)\b/i;
+const EDITING = /\b(?:waze|wme|map editor|segments?|junctions?|mph|speed limit|permalink)\b|កែផែនទី|ល្បឿនកំណត់/i;
+
+const TROUBLE = ISSUES.filter(([k]) => ['connect', 'missing', 'other'].includes(k)).map(([, re]) => re);
+
+/**
+ * What a message about a place reports: a request type, 'done' for a fix that
+ * is finished, or null. strict: the words must say that something is wrong,
+ * because people also share places to meet at.
+ */
+export function issueType(text, { strict = false } = {}) {
+  const t = (text || '').normalize('NFC').replace(/[\u200b-\u200d]/g, '');
+  if (strict && !EDITING.test(t) && !TROUBLE.some((re) => re.test(t))) return null;
+  const type = ISSUES.find(([, re]) => re.test(t))?.[0] || null;
+  return type !== 'review' && FINISHED.test(t) ? 'done' : type;
+}
+
+/** Is this about editing the map? ranked: what rank() returned for it. */
+export const aboutEditing = (text, ranked) => EDITING.test(text) || (ranked[0]?.score >= 1.06 && ranked[0].key !== 'learn');

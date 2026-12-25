@@ -912,6 +912,8 @@ const T = {
     photoAdded: 'បានដាក់រូបថតជាមួយហើយ។',
     asQuestion: 'នេះជាសំណួរ មិនមែនកំណត់ចំណាំទេ',
     cancelMine: 'ដកសំណើនេះវិញ',
+    watchedPlace: (id, type) => `📍 ខ្ញុំបានដាក់សារនេះជា<b>សំណើលេខ ${id}</b> (${type}) ក្នុង Map Issues &amp; Reports។ បើខុស អ្នកផ្ញើអាចដកវិញបាន។`,
+    watchedQuestion: '❓ ខ្ញុំបានដាក់សំណួរនេះក្នុង Help &amp; Support ដើម្បីឱ្យអ្នកផ្សេងជួយឆ្លើយ។',
     withdrawn: (id) => `បានដក<b>សំណើលេខ ${id}</b> វិញហើយ។`,
     notFixed: 'មិនទាន់ត្រឹមត្រូវ បើកឡើងវិញ',
     mineTitle: 'សំណើរបស់អ្នក៖',
@@ -927,7 +929,7 @@ const T = {
     forgetAsk: 'លុបអ្វីដែលខ្ញុំរក្សាទុកអំពីអ្នកមែនទេ? សំណើរបស់អ្នកនៅក្នុងបញ្ជី ប៉ុន្តែឈ្មោះ លេខសម្គាល់ រូបថត និងកំណត់ចំណាំរបស់អ្នកនឹងត្រូវដកចេញ។ ឈ្មោះអ្នកក្នុងសារផ្សេងរបស់ខ្ញុំក្នុងក្រុម ក៏ត្រូវដកចេញដែរ។',
     forgetYes: 'បាទ/ចាស លុប',
     forgetDone: 'បានលុបហើយ។ កាតក្នុងក្រុមអាចត្រូវការពេលពីរបីនាទី។',
-    privacy: (d) => `${h('ឯកជនភាព')}${fold('អ្វីដែលខ្ញុំឃើញ', p(`ពាក្យបញ្ជា សារដែលផ្ញើមកខ្ញុំ ការឆ្លើយតបទៅសាររបស់ខ្ញុំ ការចុចប៊ូតុង និងពេលមានសមាជិកថ្មីចូល។ ខ្ញុំមិនអានការជជែកទាំងមូលទេ។`))}${fold('អ្វីដែលខ្ញុំរក្សាទុក', p(`ទីតាំង តំណ ប្រភេទ កំណត់ចំណាំ រូបថត និងស្ថានភាពនៃសំណើ សារសំឡេងដែលអ្នកគ្រប់គ្រងរក្សាទុកជាកាត ឈ្មោះខ្លី និងលេខសម្គាល់ Telegram របស់អ្នកស្នើ និងអ្នកជួយ ព្រមទាំងភាសាដែលអ្នកជ្រើស។ សំណួរដែលឆ្លើយមិនបាន ត្រូវរក្សាទុកដោយគ្មានឈ្មោះ។ ពេលខ្ញុំបង្ហោះសារដែលមានឈ្មោះអ្នកក្នុងក្រុម (សំណួររបស់អ្នក ពាក្យស្វាគមន៍ ឬពាក្យអរគុណ) ខ្ញុំចាំថាសារណា ដើម្បីអាចដកឈ្មោះចេញវិញ។`))}${fold('រយៈពេល', p(`ឈ្មោះ លេខសម្គាល់ រូបថត និងកំណត់ចំណាំ ត្រូវដកចេញ ${d} ថ្ងៃក្រោយពេលសំណើបិទ។ ឈ្មោះក្នុងសារផ្សេងទៀត ត្រូវដកចេញ ${d} ថ្ងៃក្រោយពេលបង្ហោះ។`))}${fold('លុបភ្លាម', p(`ផ្ញើ /forget។`))}${fold('អ្នកណាឃើញ', p(`ក្រុមឃើញកាតសំណើ រួមទាំងឈ្មោះខ្លីរបស់អ្នកស្នើ និងអ្នកជួយ។ អ្នកគ្រប់គ្រងអាចទាញយកច្បាប់ចម្លង ដែលគ្មានឈ្មោះ និងលេខសម្គាល់។ ទិន្នន័យស្ថិតលើប្រព័ន្ធរបស់ Telegram ហើយមិនត្រូវបានលក់ទេ។`))}${fold('ទំព័រមេរៀន', p(`ចម្លើយ និងវឌ្ឍនភាពរបស់អ្នក នៅតែលើឧបករណ៍របស់អ្នកប៉ុណ្ណោះ។ ខ្ញុំមិនឃើញទេ។`))}`,
+    privacy: (d) => `${h('ឯកជនភាព')}${fold('អ្វីដែលខ្ញុំឃើញ', p(`ពាក្យបញ្ជា សារដែលផ្ញើមកខ្ញុំ ការឆ្លើយតបទៅសាររបស់ខ្ញុំ ការចុចប៊ូតុង និងពេលមានសមាជិកថ្មីចូល។ ពេលខ្ញុំជាអ្នកគ្រប់គ្រងក្រុម ខ្ញុំក៏ឃើញសារផ្សេងទៀតក្នុងក្រុម ដើម្បីរកបញ្ហាផែនទី និងសំណួរអំពីការកែផែនទី ហើយដាក់វាក្នុង topic ត្រឹមត្រូវ ជាមួយឈ្មោះខ្លីរបស់អ្នក។ សារផ្សេងទៀត ខ្ញុំមិនរក្សាទុកទេ។`))}${fold('អ្វីដែលខ្ញុំរក្សាទុក', p(`ទីតាំង តំណ ប្រភេទ កំណត់ចំណាំ រូបថត និងស្ថានភាពនៃសំណើ សារសំឡេងដែលអ្នកគ្រប់គ្រងរក្សាទុកជាកាត ឈ្មោះខ្លី និងលេខសម្គាល់ Telegram របស់អ្នកស្នើ និងអ្នកជួយ ព្រមទាំងភាសាដែលអ្នកជ្រើស។ សំណួរដែលឆ្លើយមិនបាន ត្រូវរក្សាទុកដោយគ្មានឈ្មោះ។ ពេលខ្ញុំបង្ហោះសារដែលមានឈ្មោះអ្នកក្នុងក្រុម (សំណួររបស់អ្នក ពាក្យស្វាគមន៍ ឬពាក្យអរគុណ) ខ្ញុំចាំថាសារណា ដើម្បីអាចដកឈ្មោះចេញវិញ។`))}${fold('រយៈពេល', p(`ឈ្មោះ លេខសម្គាល់ រូបថត និងកំណត់ចំណាំ ត្រូវដកចេញ ${d} ថ្ងៃក្រោយពេលសំណើបិទ។ ឈ្មោះក្នុងសារផ្សេងទៀត ត្រូវដកចេញ ${d} ថ្ងៃក្រោយពេលបង្ហោះ។`))}${fold('លុបភ្លាម', p(`ផ្ញើ /forget។`))}${fold('អ្នកណាឃើញ', p(`ក្រុមឃើញកាតសំណើ រួមទាំងឈ្មោះខ្លីរបស់អ្នកស្នើ និងអ្នកជួយ។ អ្នកគ្រប់គ្រងអាចទាញយកច្បាប់ចម្លង ដែលគ្មានឈ្មោះ និងលេខសម្គាល់។ ទិន្នន័យស្ថិតលើប្រព័ន្ធរបស់ Telegram ហើយមិនត្រូវបានលក់ទេ។`))}${fold('ទំព័រមេរៀន', p(`ចម្លើយ និងវឌ្ឍនភាពរបស់អ្នក នៅតែលើឧបករណ៍របស់អ្នកប៉ុណ្ណោះ។ ខ្ញុំមិនឃើញទេ។`))}`,
     tooFast: 'សូមរង់ចាំបន្តិច រួចសាកម្ដងទៀត។',
     unknown: 'ខ្ញុំមិនស្គាល់ពាក្យបញ្ជានេះទេ។ សាក /help។',
     adminsOnly: 'ពាក្យបញ្ជានេះសម្រាប់អ្នកគ្រប់គ្រងក្រុម។',
@@ -1029,6 +1031,8 @@ const T = {
     photoAdded: 'The photo is added.',
     asQuestion: 'This is a question, not a note',
     cancelMine: 'Take this request back',
+    watchedPlace: (id, type) => `📍 I posted this as <b>request ${id}</b> (${type}) in Map Issues &amp; Reports. If that’s wrong, the sender can take it back.`,
+    watchedQuestion: '❓ I posted this question in Help &amp; Support, so others can help answer it.',
     withdrawn: (id) => `<b>Request ${id}</b> is taken back.`,
     notFixed: 'Not right yet, open it again',
     mineTitle: 'Your requests:',
@@ -1044,7 +1048,7 @@ const T = {
     forgetAsk: 'Delete what I store about you? Your requests stay on the list, but your name, ID, photos and notes come off them. Your name also comes off my other messages in the group.',
     forgetYes: 'Yes, delete',
     forgetDone: 'Deleted. The cards in the group may take a few minutes to follow.',
-    privacy: (d) => `${h('Privacy')}${fold('What I see', p(`commands, messages sent to me, replies to my messages, button taps, and when someone new joins. I don’t read the whole chat.`))}${fold('What I store', p(`the place, link, type, note, photo and status of a request, voice notes that an admin saves as a help card, the first name and Telegram ID of the people who asked and helped, and your language. Questions I can’t answer are kept without a name. When I post a message with your name in the group (your question, a welcome or a thank-you), I remember which one, so that I can take your name off again.`))}${fold('How long', p(`names, IDs, photos and notes come off a request ${d} days after it closes. Names in other messages come off ${d} days after they are posted.`))}${fold('Delete it now', p(`send /forget.`))}${fold('Who sees it', p(`the group sees the request card, with the first name of the person who asked and the person helping. Admins can download a backup, without names or IDs. The data sits on Telegram’s own hosting and is never sold.`))}${fold('Lessons page', p(`your answers and progress stay on your own device. I don’t see them.`))}`,
+    privacy: (d) => `${h('Privacy')}${fold('What I see', p(`commands, messages sent to me, replies to my messages, button taps, and when someone new joins. When I’m an admin of the group, I also see its other messages. I look for map problems and questions about editing, and post those in the right topic with your first name. I don’t store any other message.`))}${fold('What I store', p(`the place, link, type, note, photo and status of a request, voice notes that an admin saves as a help card, the first name and Telegram ID of the people who asked and helped, and your language. Questions I can’t answer are kept without a name. When I post a message with your name in the group (your question, a welcome or a thank-you), I remember which one, so that I can take your name off again.`))}${fold('How long', p(`names, IDs, photos and notes come off a request ${d} days after it closes. Names in other messages come off ${d} days after they are posted.`))}${fold('Delete it now', p(`send /forget.`))}${fold('Who sees it', p(`the group sees the request card, with the first name of the person who asked and the person helping. Admins can download a backup, without names or IDs. The data sits on Telegram’s own hosting and is never sold.`))}${fold('Lessons page', p(`your answers and progress stay on your own device. I don’t see them.`))}`,
     tooFast: 'Please wait a moment, then try again.',
     unknown: 'I don’t know that command. Try /help.',
     adminsOnly: 'This command is for the group’s admins.',
@@ -1071,7 +1075,7 @@ const GROUP = {
 // Admin replies are in the admin's own language but short.
 const ADMIN = {
   km: {
-    setupHelp: (rows) => `${h('ការកំណត់')}${facts(rows)}${p('ផ្ញើពាក្យទាំងនេះ <u>ក្នុង topic នីមួយៗ</u>៖')}${table(['ពាក្យបញ្ជា', 'សម្រាប់'], [[code('/setup reports'), 'Map Issues &amp; Reports'], [code('/setup help'), 'Help &amp; Support'], [code('/setup tips'), 'Tips &amp; Resources'], [code('/setup tips off'), 'បិទចំណេះដឹងប្រចាំសប្ដាហ៍'], [code('/setup reset'), 'ផ្ដាច់ក្រុមនេះ']])}`,
+    setupHelp: (rows) => `${h('ការកំណត់')}${facts(rows)}${p('ផ្ញើពាក្យទាំងនេះ <u>ក្នុង topic នីមួយៗ</u>៖')}${table(['ពាក្យបញ្ជា', 'សម្រាប់'], [[code('/setup reports'), 'Map Issues &amp; Reports'], [code('/setup help'), 'Help &amp; Support'], [code('/setup tips'), 'Tips &amp; Resources'], [code('/setup tips off'), 'បិទចំណេះដឹងប្រចាំសប្ដាហ៍'], [code('/setup watch off'), 'ឈប់រកបញ្ហា និងសំណួរក្នុងការជជែក'], [code('/setup reset'), 'ផ្ដាច់ក្រុមនេះ']])}`,
     set: (what) => `បានកំណត់ topic នេះសម្រាប់៖ <b>${what}</b>។`,
     tipsOff: 'បានបិទចំណេះដឹងប្រចាំសប្ដាហ៍។',
     otherGroup: 'Bot នេះភ្ជាប់ទៅក្រុមផ្សេងរួចហើយ។',
@@ -1079,7 +1083,9 @@ const ADMIN = {
     erased: 'បានលុបសំណើ និងសំណួរទាំងអស់។',
     eraseHow: p(`វាលុបសំណើ និងសំណួរទាំងអស់ ហើយយកមកវិញមិនបានទេ។ សូមផ្ញើ ${code('/setup reset')} ជាមុន រួច ${code('/setup erase yes')}។`),
     groupOnly: 'សូមផ្ញើពាក្យបញ្ជានេះក្នុងក្រុម។',
-    parts: { reports: 'សំណើកែផែនទី', help: 'សំណួរ', tips: 'ចំណេះដឹងប្រចាំសប្ដាហ៍' },
+    parts: { reports: 'សំណើកែផែនទី', help: 'សំណួរ', tips: 'ចំណេះដឹងប្រចាំសប្ដាហ៍', watch: 'អានការជជែក' },
+    on: 'បើក', off: 'បិទ', needsAdmin: 'ត្រូវតែងតាំង bot ជាអ្នកគ្រប់គ្រង',
+    watchOn: 'ខ្ញុំនឹងរកបញ្ហាផែនទី និងសំណួរក្នុងការជជែក ហើយដាក់ក្នុង topic ត្រឹមត្រូវ។', watchOff: 'ខ្ញុំឈប់រកបញ្ហា និងសំណួរក្នុងការជជែកហើយ។ បើកវិញ៖ <code>/setup watch on</code>',
     notSet: 'មិនទាន់កំណត់', isSet: 'កំណត់រួច',
     noRequest: (n) => `រកមិនឃើញ<b>សំណើលេខ ${n || '?'}</b> ទេ។`,
     closeHow: p(`របៀបប្រើ៖ ${code('/close 12')} ឬ ${code('/close 12 14 មូលហេតុ')}។ អ្នកស្នើនឹងឃើញមូលហេតុនោះ។`),
@@ -1104,7 +1110,7 @@ const ADMIN = {
     hours: (h) => (h < 48 ? `${h} ម៉ោង` : `${Math.round(h / 24)} ថ្ងៃ`),
   },
   en: {
-    setupHelp: (rows) => `${h('Setup')}${facts(rows)}${p('Send each of these <u>inside its topic</u>:')}${table(['Command', 'For'], [[code('/setup reports'), 'Map Issues &amp; Reports'], [code('/setup help'), 'Help &amp; Support'], [code('/setup tips'), 'Tips &amp; Resources'], [code('/setup tips off'), 'Stops the weekly tip'], [code('/setup reset'), 'Disconnects this group']])}`,
+    setupHelp: (rows) => `${h('Setup')}${facts(rows)}${p('Send each of these <u>inside its topic</u>:')}${table(['Command', 'For'], [[code('/setup reports'), 'Map Issues &amp; Reports'], [code('/setup help'), 'Help &amp; Support'], [code('/setup tips'), 'Tips &amp; Resources'], [code('/setup tips off'), 'Stops the weekly tip'], [code('/setup watch off'), 'Stops looking for problems and questions in the chat'], [code('/setup reset'), 'Disconnects this group']])}`,
     set: (what) => `This topic is now used for: <b>${what}</b>.`,
     tipsOff: 'The weekly tip is off.',
     otherGroup: 'This bot is already connected to another group.',
@@ -1112,7 +1118,9 @@ const ADMIN = {
     erased: 'All requests and questions are erased.',
     eraseHow: p(`This erases every request and question, and can’t be undone. First send ${code('/setup reset')}, then ${code('/setup erase yes')}.`),
     groupOnly: 'Please send this command in the group.',
-    parts: { reports: 'map requests', help: 'questions', tips: 'the weekly tip' },
+    parts: { reports: 'map requests', help: 'questions', tips: 'the weekly tip', watch: 'reading the chat' },
+    on: 'on', off: 'off', needsAdmin: 'make the bot an admin first',
+    watchOn: 'I’ll look for map problems and questions in the chat, and post them in the right topic.', watchOff: 'I’ve stopped looking for problems and questions in the chat. To start again: <code>/setup watch on</code>',
     notSet: 'not set', isSet: 'set',
     noRequest: (n) => `There is no <b>request ${n || '?'}</b>.`,
     closeHow: p(`How to use it: ${code('/close 12')}, or ${code('/close 12 14 reason')}. The person who asked sees the reason.`),
@@ -1261,7 +1269,39 @@ function isSmallTalk(text) {
   return t.length < 25 && HELLO.includes(t);
 }
 
-return { normalise, rank, cut, GOOD, MAYBE, isSmallTalk };
+// ------------------------------------------------- reading the group's chat
+
+// Words that say what is wrong at a place. The first line that fits decides.
+const ISSUES = [
+  ['review', /ពិនិត្យ(?:ការកែ|មើលការកែ|ឱ្យ|អោយ|ផង)|យល់ព្រម|\b(?:review|approve|approval)\b/i],
+  ['speed', /ល្បឿន|\b(?:speed|mph|km\/?h)\b/i],
+  ['direction', /ទិស|បត់|ច្រាស|ឯកទិស|\b(?:one[- ]?way|two[- ]?way|turns?|direction|u-?turn)\b/i],
+  ['connect', /(?:មិន|អត់)(?:ទាន់)?(?:ភ្ជាប់|ជាប់|តភ្ជាប់)|ដាច់|\b(?:disconnected|unconnected|not (?:connected|joined)|gap)\b/i],
+  ['missing', /ខ្វះផ្លូវ|(?:គ្មាន|អត់មាន|មិនមាន|អត់ទាន់មាន|មិនទាន់មាន)ផ្លូវ|ផ្លូវថ្មី|\b(?:missing|new road|no road|not on the map)\b/i],
+  ['name', /ឈ្មោះ|\b(?:name|named|spelling|misspelled)\b/i],
+  ['other', /ខុស|បញ្ហា|ជួយកែ|សូមកែ|មិនត្រូវ|មិនត្រឹមត្រូវ|បិទផ្លូវ|ផ្លូវបិទ|ខូច|\b(?:wrong|errors?|mistakes?|problems?|issues?|incorrect|broken|fix|road (?:is )?closed|closure)\b/i],
+];
+const FINISHED = /រួចហើយ|រួចរាល់|កែរួច|បានកែ|\b(?:fixed|done|solved|resolved)\b/i;
+const EDITING = /\b(?:waze|wme|map editor|segments?|junctions?|mph|speed limit|permalink)\b|កែផែនទី|ល្បឿនកំណត់/i;
+
+const TROUBLE = ISSUES.filter(([k]) => ['connect', 'missing', 'other'].includes(k)).map(([, re]) => re);
+
+/**
+ * What a message about a place reports: a request type, 'done' for a fix that
+ * is finished, or null. strict: the words must say that something is wrong,
+ * because people also share places to meet at.
+ */
+function issueType(text, { strict = false } = {}) {
+  const t = (text || '').normalize('NFC').replace(/[\u200b-\u200d]/g, '');
+  if (strict && !EDITING.test(t) && !TROUBLE.some((re) => re.test(t))) return null;
+  const type = ISSUES.find(([, re]) => re.test(t))?.[0] || null;
+  return type !== 'review' && FINISHED.test(t) ? 'done' : type;
+}
+
+/** Is this about editing the map? ranked: what rank() returned for it. */
+const aboutEditing = (text, ranked) => EDITING.test(text) || (ranked[0]?.score >= 1.06 && ranked[0].key !== 'learn');
+
+return { normalise, rank, cut, GOOD, MAYBE, isSmallTalk, issueType, aboutEditing };
 })();
 M.link = (() => {
 // Finds a place in what a member sent: a Waze link, a Google Maps link, a
@@ -1841,7 +1881,7 @@ M.bot = (() => {
 const { config } = M.config;
 const { CARDS } = M.cards;
 const { T, ADMIN, GROUP, TYPES, CARD_TYPES, STATUS, COMMANDS, PROFILE } = M.texts;
-const { rank, isSmallTalk, cut, GOOD, MAYBE } = M.match;
+const { rank, isSmallTalk, cut, issueType, aboutEditing, GOOD, MAYBE } = M.match;
 const { placeFromMessage, inCambodia, metresBetween, editorUrl, appUrl, groupMessageUrl, cleanNote, latinDigits } = M.link;
 const { provinceAt, provinceName } = M.provinces;
 const { makeStore } = M.store;
@@ -2334,6 +2374,13 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
     const no = await refuse(ctx, draft, home);
     if (no) return no;
     if (!(await store.claimDraft(draftId, ctx.userId))) return null;
+    const { r, url } = await postRequest(ctx, home, draft, type);
+    if (!r) return say(ctx, t.postFailed);
+    return say(ctx, t.created(r.id, TYPES[type][ctx.L], placeName(r, ctx.L), coordsOf(r)), [url ? [link(t.seePost, url)] : [], [btn(t.cancelMine, `k:${r.id}`)]]);
+  }
+
+  /** Stores a request and puts its card in the topic for requests. */
+  async function postRequest(ctx, home, draft, type) {
     const r = await store.addRequest({
       ...draft, type, province: provinceAt(draft.lat, draft.lon), askerId: ctx.userId, askerName: nameOf(ctx.user),
     });
@@ -2345,11 +2392,69 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
     if (!sent) sent = await quietly(() => send({ ...where, ...base(text, rows) }));
     if (!sent) {
       await store.dropRequest(r.id);
-      return say(ctx, t.postFailed);
+      return {};
     }
     await store.setPosted(r.id, home.chat, home.reports, sent.message_id, withPhoto);
-    const url = groupMessageUrl(home.chat, sent.message_id, home.reports);
-    return say(ctx, t.created(r.id, TYPES[type][ctx.L], placeName(r, ctx.L), coordsOf(r)), [url ? [link(t.seePost, url)] : [], [btn(t.cancelMine, `k:${r.id}`)]]);
+    return { r, url: groupMessageUrl(home.chat, sent.message_id, home.reports) };
+  }
+
+  /**
+   * Ordinary talk in the group, which Telegram shows the bot once it is an
+   * admin. A place with a problem becomes a request, and a question about
+   * editing goes to the topic for questions. Everything else is left alone and
+   * nothing of it is stored.
+   */
+  async function watch(ctx) {
+    const m = ctx.message;
+    if (m.sender_chat || m.is_automatic_forward || !messageText(m)) return null;
+    const { place, bad, note } = placeFromMessage(m);
+    // In a topic, Telegram marks every message as a reply to the topic itself.
+    const isReply = m.reply_to_message && !m.reply_to_message.forum_topic_created && m.reply_to_message.message_id !== m.message_thread_id;
+    const asks = looksLikeQuestion(note);
+    if (!place && (bad || isReply || !asks || note.length < 8)) return null;
+    const home = await store.home();
+    if (home.chat !== ctx.chatId || (await store.getSetting('watch')) === 'off') return null;
+    return place ? watchPlace(ctx, home, place, note, asks) : watchQuestion(ctx, home, note);
+  }
+
+  async function watchPlace(ctx, home, place, note, asks) {
+    const t = T[ctx.L];
+    if (home.reports === null || !inCambodia(place.lat, place.lon)) return null;
+    const photo = photoOf(ctx.message);
+    const here = (ctx.threadId || 0) === home.reports;
+    // In the topic for requests, any place with a few words or a photo is one.
+    const strict = !here && place.kind !== 'editor';
+    const type = issueType(note, { strict }) || ((asks && !strict) || (here && (note || photo)) ? 'other' : null);
+    if (!type || type === 'done') return null;
+    if ((await store.countToday(ctx.userId, now() - DAY)) >= config.requestsPerDay && !(await isAdmin(ctx, home.chat))) return null;
+    const same = (await store.live()).find((r) => metresBetween(place.lat, place.lon, r.lat, r.lon) <= config.nearMetres);
+    if (same) {
+      const url = groupMessageUrl(same.chat_id, same.message_id, same.thread_id);
+      return say(ctx, t.near(same.id, CARD_TYPES[same.type][ctx.L], STATUS[same.status][ctx.L]), url ? [[link(t.seeRequest, url)]] : []);
+    }
+    const { r, url } = await postRequest(ctx, home, { ...place, note: cut(note, config.noteMaxLength), photo }, type);
+    if (!r || here) return null;
+    return say(ctx, t.watchedPlace(r.id, TYPES[type][ctx.L]), [url ? [link(t.seePost, url)] : [], [btn(t.cancelMine, `k:${r.id}`)]]);
+  }
+
+  async function watchQuestion(ctx, home, note) {
+    const t = T[ctx.L];
+    if (home.help === null || (ctx.threadId || 0) === home.help) return null;
+    const cards = await visible();
+    const ranked = rank(note, cards);
+    if (!aboutEditing(note, ranked)) return null;
+    const n = cache && (await quietly(() => cache.incr(`watched:${ctx.userId}:${day()}`, 1, { ttl: DAY })));
+    if (n > config.requestsPerDay) return null;
+    const card = ranked[0]?.score >= GOOD ? cards.find((c) => c.key === ranked[0].key) : null;
+    const text = cut(note, 300);
+    const sent = await postNamed('question', { chat_id: home.chat, ...thread(home.help) }, GROUP.question(spot(0), esc(text)), [[ctx.userId, nameOf(ctx.user)]],
+      { rows: card ? [[btn(`💡 ${card.title.km}`, `c:${card.key}`)]] : [] });
+    if (!sent) return null;
+    await store.count('asked', day());
+    if (card) await store.count('hit', day());
+    await store.addQuestion(text, card ? 'hit' : 'posted');
+    const url = groupMessageUrl(home.chat, sent.message_id, home.help);
+    return say(ctx, t.watchedQuestion, [url ? [link(t.seePost, url)] : [], card ? [btn(card.title[ctx.L], `c:${card.key}`)] : []]);
   }
 
   /** The person who asked takes their own request back. */
@@ -2538,6 +2643,10 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
       await store.setSetting(what, ctx.threadId || 0);
       return say(ctx, A.set(A.parts[what]));
     }
+    if (what === 'watch' && ['on', 'off'].includes(extra)) {
+      await store.setSetting('watch', extra === 'off' ? 'off' : null);
+      return say(ctx, extra === 'off' ? A.watchOff : A.watchOn);
+    }
     if (what === 'reset' && home.chat) {
       for (const k of ['chat', 'reports', 'help', 'tips']) await store.setSetting(k, null);
       await store.setSetting('last_group', ctx.chatId);
@@ -2549,6 +2658,11 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
       return say(ctx, A.erased);
     }
     const state = ['reports', 'help', 'tips'].map((k) => [A.parts[k], home.chat && home[k] !== null ? `✅ ${A.isSet}` : `⬜ ${A.notSet}`]);
+    const off = (await store.getSetting('watch')) === 'off';
+    const me = await quietly(() => api.getMe({}));
+    const role = me && (await quietly(() => api.getChatMember({ chat_id: ctx.chatId, user_id: me.id })));
+    const reads = me?.can_read_all_group_messages || role?.status === 'administrator';
+    state.push([A.parts.watch, off ? `⬜ ${A.off}` : reads ? `✅ ${A.on}` : `⬜ ${A.needsAdmin}`]);
     return say(ctx, A.setupHelp(state));
   }
 
@@ -2771,13 +2885,17 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
     const cmd = c?.[1].toLowerCase();
     // An anonymous admin has no account the bot could answer or credit.
     if (anonymousAdmin && !COMMANDS.admin.some(([n]) => n === cmd)) return;
+    // Talk among members doesn't count towards anyone's limit.
+    if (!cmd && !ctx.isPrivate) {
+      const to = m.reply_to_message?.from;
+      if (!(to?.is_bot && to.username === (await username())) || m.reply_to_message.forum_topic_created) return watch(ctx);
+    }
     if (!anonymousAdmin && !(await notTooFast(ctx.userId))) return ctx.isPrivate || cmd ? say(ctx, T[ctx.L].tooFast) : null;
 
     if (cmd) return command(ctx, cmd, (c[3] || '').trim());
     if (!ctx.isPrivate) {
-      // Only replies to the bot get here. Act on a place, leave other talk alone.
-      const to = m.reply_to_message?.from;
-      return to?.is_bot && to.username === (await username()) ? startReport({ ...ctx, message: { ...m, reply_to_message: undefined } }, undefined, { quietIfNoLink: true }) : null;
+      // A reply to the bot. Act on a place, leave other talk alone.
+      return startReport({ ...ctx, message: { ...m, reply_to_message: undefined } }, undefined, { quietIfNoLink: true });
     }
     const got = placeFromMessage(m);
     // An album arrives as one message per picture. The first one is enough.
