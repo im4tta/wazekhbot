@@ -9,6 +9,7 @@ const dist = process.argv[2] || join(root, 'node_modules/sql.js/dist');
 const read = (p) => readFileSync(join(root, p), 'utf8');
 
 const modules = [
+  ['rich', 'tgcloud/lib/rich.js'],
   ['config', 'tgcloud/lib/config.js'], ['cards', 'tgcloud/lib/cards.js'], ['texts', 'tgcloud/lib/texts.js'],
   ['match', 'tgcloud/lib/match.js'], ['link', 'tgcloud/lib/link.js'], ['provinces', 'tgcloud/lib/provinces.js'],
   ['store', 'tgcloud/lib/store.js'], ['bot', 'tgcloud/lib/bot.js'],

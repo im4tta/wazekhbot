@@ -10,6 +10,7 @@ import { rank, isSmallTalk, cut, GOOD, MAYBE } from './match.js';
 import { placeFromMessage, inCambodia, metresBetween, editorUrl, appUrl, groupMessageUrl, cleanNote, latinDigits } from './link.js';
 import { provinceAt, provinceName } from './provinces.js';
 import { makeStore } from './store.js';
+import { isRich, classic, messageText, blocks, h, foot, quote, fold, facts, table, map } from './rich.js';
 
 const DAY = 86400;
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -18,6 +19,8 @@ const spot = (i) => `\u0001${i}\u0001`; // where a name goes in a stored post
 const btn = (text, data) => ({ text, callback_data: data });
 const link = (text, url) => ({ text, url });
 const page = (text, url) => ({ text, web_app: { url } }); // opens inside Telegram; private chats only
+const copyBtn = (text, value) => (value.length <= 256 ? { text, copy_text: { text: value } } : null); // Telegram's limit
+const coordsOf = (r) => `${r.lat}, ${r.lon}`;
 const LIVE = ['open', 'taken', 'high'];
 
 // A plain grey 640 x 360 picture. It takes the place of a member's photo.
@@ -94,10 +97,28 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
   const markup = (rows) => (rows?.length ? { inline_keyboard: rows.map((r) => r.filter(Boolean)).filter((r) => r.length) } : undefined);
 
   function base(text, rows) {
-    const p = { text, parse_mode: 'HTML', link_preview_options: { is_disabled: true } };
+    const p = isRich(text) ? { rich_message: { html: text } } : { text, parse_mode: 'HTML', link_preview_options: { is_disabled: true } };
     const m = markup(rows);
     if (m) p.reply_markup = m;
     return p;
+  }
+
+  /** The same message without the rich blocks, for when Telegram refuses them. */
+  function plainer({ rich_message, ...p }, e) {
+    if (e?.code !== 400 && e?.code !== 404) throw e;
+    if (/chat not found|not modified|expired|too old/i.test(e.description || '')) throw e;
+    log(`rich message refused: ${e.description || e.message}`);
+    return { ...p, ...base(classic(rich_message.html)), ...(p.reply_markup ? { reply_markup: p.reply_markup } : {}) };
+  }
+
+  async function send(p) {
+    if (!p.rich_message) return api.sendMessage(p);
+    try { return await api.sendRichMessage(p); } catch (e) { return api.sendMessage(plainer(p, e)); }
+  }
+
+  async function edit(method, p) {
+    if (!p.rich_message) return api[method](p);
+    try { return await api[method](p); } catch (e) { return api[method](plainer(p, e)); }
   }
 
   /** An edit that changes nothing is refused by Telegram, but it isn't a failure. */
@@ -114,33 +135,33 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
    * Telegram allows it (a hidden command or a button tap in the last 15
    * seconds); otherwise it is a quiet reply.
    */
-  async function say(ctx, text, rows, { edit = true } = {}) {
+  async function say(ctx, text, rows, { edit: inPlace = true } = {}) {
     const p = base(text, rows);
     if (ctx.isPrivate) {
-      if (ctx.cb && edit && ctx.message?.message_id && ctx.message.text) {
-        const ok = await editOr(() => api.editMessageText({ chat_id: ctx.chatId, message_id: ctx.message.message_id, ...p }));
+      if (ctx.cb && inPlace && ctx.message?.message_id && (ctx.message.text || ctx.message.rich_message)) {
+        const ok = await editOr(() => edit('editMessageText', { chat_id: ctx.chatId, message_id: ctx.message.message_id, ...p }));
         if (ok) return ok;
       }
-      return api.sendMessage({ chat_id: ctx.chatId, ...p });
+      return send({ chat_id: ctx.chatId, ...p });
     }
     if (ctx.cb) {
       const eph = ctx.message?.ephemeral_message_id;
-      if (eph && edit) {
-        const ok = await editOr(() => api.editEphemeralMessageText({ chat_id: ctx.chatId, receiver_user_id: ctx.userId, ephemeral_message_id: eph, ...p }));
+      if (eph && inPlace) {
+        const ok = await editOr(() => edit('editEphemeralMessageText', { chat_id: ctx.chatId, receiver_user_id: ctx.userId, ephemeral_message_id: eph, ...p }));
         if (ok) return ok;
       }
-      const sent = await quietly(() => api.sendMessage({ chat_id: ctx.chatId, ...p, ephemeral_message_parameters: { callback_query_id: ctx.cb.id } }));
+      const sent = await quietly(() => send({ chat_id: ctx.chatId, ...p, ephemeral_message_parameters: { callback_query_id: ctx.cb.id } }));
       if (sent) return sent;
-      return quietly(() => api.sendMessage({ chat_id: ctx.userId, ...p }));
+      return quietly(() => send({ chat_id: ctx.userId, ...p }));
     }
     if (ctx.message.ephemeral_message_id) {
       const hidden = { chat_id: ctx.chatId, ...p, ephemeral_message_parameters: { receiver_user_id: ctx.userId }, reply_parameters: { ephemeral_message_id: ctx.message.ephemeral_message_id } };
-      const sent = await quietly(() => api.sendMessage(hidden));
+      const sent = await quietly(() => send(hidden));
       if (sent) return sent;
-      const direct = await quietly(() => api.sendMessage({ chat_id: ctx.userId, ...p }));
+      const direct = await quietly(() => send({ chat_id: ctx.userId, ...p }));
       if (direct) return direct;
     }
-    return api.sendMessage({
+    return send({
       chat_id: ctx.chatId,
       ...(ctx.threadId ? { message_thread_id: ctx.threadId } : {}),
       ...p,
@@ -209,7 +230,7 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
   async function cardView(ctx, card, { question = null, cards = null } = {}) {
     const L = ctx.L;
     const t = T[L];
-    const text = `<b>${esc(card.title[L])}</b>\n\n${card.body[L]}${card.pending ? `\n\n${t.pending}` : ''}`;
+    const text = `${h(esc(card.title[L]))}${blocks(card.body[L])}${card.pending ? foot(t.pending) : ''}`;
     const rows = [];
     if (card.voice) rows.push([btn(t.listen, `v:${card.key}`)]);
     for (const l of card.links || []) rows.push([link(l[L], l.url)]);
@@ -262,7 +283,7 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
 
   /** Posts a message that names members, and remembers where the names are. */
   async function postNamed(kind, where, html, people, { rows, request = null, ...more } = {}) {
-    const sent = await quietly(() => api.sendMessage({ ...where, ...base(withNames(html, people), rows), ...more }));
+    const sent = await quietly(() => send({ ...where, ...base(withNames(html, people), rows), ...more }));
     if (sent && people.length) await store.addPost({ chatId: where.chat_id, messageId: sent.message_id, kind, request, html, people });
     return sent;
   }
@@ -272,7 +293,7 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
   /** Takes one of the bot's own messages away. After 48 hours Telegram allows only an edit. */
   async function takeAway(chatId, messageId) {
     const gone = await quietly(() => api.deleteMessage({ chat_id: chatId, message_id: messageId }));
-    if (!gone) await quietly(() => api.editMessageText({ chat_id: chatId, message_id: messageId, ...base(GROUP.removed) }));
+    if (!gone) await quietly(() => edit('editMessageText', { chat_id: chatId, message_id: messageId, ...base(GROUP.removed) }));
   }
 
   async function postQuestion(ctx, id) {
@@ -300,22 +321,28 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
     const k = T.km;
     const type = CARD_TYPES[r.type] || CARD_TYPES.other;
     const st = STATUS[r.status];
-    const lines = [
-      `<b>${k.cardTitle(r.id, type.km)}</b>`,
-      `<b>${k.place}៖</b> ${provinceName(r.province, 'km')}`,
-    ];
-    if (r.note) lines.push(`<b>${k.note}៖</b>\n<blockquote>${esc(r.note)}</blockquote>`);
-    if (r.asker_name) lines.push(`<b>${k.from}៖</b> ${esc(r.asker_name)}`);
-    if (r.helper_name && ['taken', 'done'].includes(r.status)) lines.push(`<b>${k.helper}៖</b> ${esc(r.helper_name)}`);
-    lines.push(`<b>${k.status}៖</b> ${st.mark} ${st.km}${r.status === 'merged' ? ` (លេខ ${r.merged_into})` : ''}`);
-    lines.push('', `<i>Request ${r.id}: ${type.en}, ${provinceName(r.province, 'en')}. Status: ${st.en}${r.status === 'merged' ? ` (${r.merged_into})` : ''}.</i>`);
+    const merged = r.status === 'merged';
+    const text = [
+      h(k.cardTitle(r.id, type.km)),
+      facts([
+        [k.status, `${st.mark} ${st.km}${merged ? ` (លេខ ${r.merged_into})` : ''}`],
+        [k.place, provinceName(r.province, 'km')],
+        [k.coords, `<code>${coordsOf(r)}</code>`],
+        r.asker_name && [k.from, esc(r.asker_name)],
+        r.helper_name && ['taken', 'done'].includes(r.status) && [k.helper, esc(r.helper_name)],
+      ]),
+      r.note ? quote(esc(r.note), k.note) : '',
+      map(r),
+      foot(`Request ${r.id}: ${type.en}, ${provinceName(r.province, 'en')}. Status: ${st.en}${merged ? ` (${r.merged_into})` : ''}.`),
+    ].join('');
     const rows = [];
     if (r.status === 'open') rows.push([btn(k.take, `r:${r.id}:t`), btn(k.high, `r:${r.id}:h`)]);
     if (r.status === 'taken') rows.push([btn(k.done, `r:${r.id}:d`), btn(k.high, `r:${r.id}:h`)], [btn(k.giveBack, `r:${r.id}:g`)]);
     if (r.status === 'high') rows.push([btn(k.take, `r:${r.id}:t`), btn(k.done, `r:${r.id}:d`)]);
     if (['done', 'closed', 'merged'].includes(r.status)) rows.push([btn(k.reopen, `r:${r.id}:o`)]);
     rows.push([link(k.openEditor, editorUrl(r)), link(k.openWaze, appUrl(r))]);
-    return [lines.join('\n'), rows];
+    rows.push([copyBtn(k.copyCoords, coordsOf(r)), copyBtn(k.copyLink, editorUrl(r))]);
+    return [text, rows];
   }
 
   /** Brings the card in the group in line with the database. */
@@ -324,8 +351,8 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
     if (!r?.message_id) return;
     const [text, rows] = requestCard(r);
     const at = { chat_id: r.chat_id, message_id: r.message_id };
-    if (r.has_photo) await quietly(() => api.editMessageCaption({ ...at, caption: text, parse_mode: 'HTML', reply_markup: markup(rows) }));
-    else await quietly(() => api.editMessageText({ ...at, ...base(text, rows) }));
+    if (r.has_photo) await quietly(() => api.editMessageCaption({ ...at, caption: classic(text), parse_mode: 'HTML', reply_markup: markup(rows) }));
+    else await quietly(() => edit('editMessageText', { ...at, ...base(text, rows) }));
   }
 
   /**
@@ -348,7 +375,7 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
       if (x.kind === 'notice' || x.kind === 'welcome') await takeAway(x.chat_id, x.message_id);
       else {
         const rows = x.kind === 'weekly' ? await weeklyRows() : [];
-        await quietly(() => api.editMessageText({ chat_id: x.chat_id, message_id: x.message_id, ...base(withNames(x.html, people), rows) }));
+        await quietly(() => edit('editMessageText', { chat_id: x.chat_id, message_id: x.message_id, ...base(withNames(x.html, people), rows) }));
       }
       if (slowDown.times > before) return true;
       await store.postDone(x.id, keep && x.kind !== 'notice' && x.kind !== 'welcome');
@@ -479,16 +506,16 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
     const [text, rows] = requestCard(r);
     const where = { chat_id: home.chat, ...thread(home.reports) };
     let sent = null;
-    if (r.photo) sent = await quietly(() => api.sendPhoto({ ...where, photo: r.photo, caption: text, parse_mode: 'HTML', reply_markup: markup(rows) }));
+    if (r.photo) sent = await quietly(() => api.sendPhoto({ ...where, photo: r.photo, caption: classic(text), parse_mode: 'HTML', reply_markup: markup(rows) }));
     const withPhoto = Boolean(sent);
-    if (!sent) sent = await quietly(() => api.sendMessage({ ...where, ...base(text, rows) }));
+    if (!sent) sent = await quietly(() => send({ ...where, ...base(text, rows) }));
     if (!sent) {
       await store.dropRequest(r.id);
       return say(ctx, t.postFailed);
     }
     await store.setPosted(r.id, home.chat, home.reports, sent.message_id, withPhoto);
     const url = groupMessageUrl(home.chat, sent.message_id, home.reports);
-    return say(ctx, t.created(r.id), [url ? [link(t.seePost, url)] : [], [btn(t.cancelMine, `k:${r.id}`)]]);
+    return say(ctx, t.created(r.id, TYPES[type][ctx.L], placeName(r, ctx.L), coordsOf(r)), [url ? [link(t.seePost, url)] : [], [btn(t.cancelMine, `k:${r.id}`)]]);
   }
 
   /** The person who asked takes their own request back. */
@@ -509,7 +536,7 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
     const live = list.filter((r) => LIVE.includes(r.status));
     const rows = [];
     for (let i = 0; i < live.length; i += 2) rows.push(live.slice(i, i + 2).map((r) => btn(t.mineCancel(r.id), `k:${r.id}`)));
-    return say(ctx, [`<b>${t.mineTitle}</b>`, '', ...list.map((r) => `${line(r, ctx.L)}: ${STATUS[r.status][ctx.L]}`)].join('\n'), rows);
+    return say(ctx, listOf(t.mineTitle, list, ctx.L, { withStatus: true }), rows);
   }
 
   async function act(ctx, id, action) {
@@ -556,7 +583,7 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
     if (!r.asker_id) return;
     const L = (await store.lang(r.asker_id)) || config.defaultLang;
     const url = groupMessageUrl(r.chat_id, r.message_id, r.thread_id);
-    const direct = await quietly(() => api.sendMessage({ chat_id: r.asker_id, ...base(T[L][what](r.id, extra), [
+    const direct = await quietly(() => send({ chat_id: r.asker_id, ...base(T[L][what](r.id, extra), [
       url ? [link(T[L].seePost, url)] : [],
       what === 'tellDone' ? [btn(T[L].notFixed, `r:${r.id}:o`)] : [],
     ]) }));
@@ -572,16 +599,24 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
     if (!r.helper_id) return;
     const L = (await store.lang(r.helper_id)) || config.defaultLang;
     const url = groupMessageUrl(r.chat_id, r.message_id, r.thread_id);
-    await quietly(() => api.sendMessage({ chat_id: r.helper_id, ...base(T[L][what](r.id), url ? [[link(T[L].seePost, url)]] : []) }));
+    await quietly(() => send({ chat_id: r.helper_id, ...base(T[L][what](r.id), url ? [[link(T[L].seePost, url)]] : []) }));
   }
 
   // -------------------------------------------------------------- open list
 
-  function line(r, L) {
-    const url = groupMessageUrl(r.chat_id, r.message_id, r.thread_id);
-    const title = `${r.id}. ${CARD_TYPES[r.type][L]}`;
-    const days = Math.floor((now() - r.created_at) / DAY);
-    return `${STATUS[r.status].mark} ${url ? `<a href="${url}">${title}</a>` : title}, ${provinceName(r.province, L)}, ${days ? T[L].days(days) : T[L].today}`;
+  /** Requests as a table. The number opens the card in the group. */
+  function listOf(title, list, L, { withStatus = false, extra = () => '' } = {}) {
+    const cells = (r) => {
+      const url = groupMessageUrl(r.chat_id, r.message_id, r.thread_id);
+      const days = Math.floor((now() - r.created_at) / DAY);
+      const no = `${STATUS[r.status].mark} ${r.id}`;
+      return [
+        url ? `<a href="${url}">${no}</a>` : no,
+        `${CARD_TYPES[r.type][L]}${withStatus ? `<br><i>${STATUS[r.status][L]}</i>` : ''}`,
+        `${provinceName(r.province, L)}<br><i>${days ? T[L].days(days) : T[L].today}${extra(r)}</i>`,
+      ];
+    };
+    return `${title ? h(title.replace(/[:៖]$/, '')) : ''}${table(T[L].columns, list.map(cells))}`;
   }
 
   async function openList(ctx, province = null, page = 0) {
@@ -603,9 +638,9 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
     if (!list.length) return say(ctx, t.openNone);
     const size = 8;
     const p = Math.max(0, Math.min(page, Math.ceil(list.length / size) - 1));
-    const text = [`<b>${t.openTitle(list.length)}</b>`, '', ...list.slice(p * size, p * size + size).map((r) => line(r, ctx.L)), '', `${Object.entries(STATUS).filter(([k]) => LIVE.includes(k)).map(([, s]) => `${s.mark} ${s[ctx.L]}`).join('\n')}`];
+    const text = listOf(t.openTitle(list.length), list.slice(p * size, p * size + size), ctx.L) + foot(LIVE.map((k) => `${STATUS[k].mark} ${STATUS[k][ctx.L]}`).join('<br>'));
     const key = province || 'all';
-    return say(ctx, text.join('\n'), [
+    return say(ctx, text, [
       [p > 0 ? btn(t.prev, `o:${key}:${p - 1}`) : null, (p + 1) * size < list.length ? btn(t.next, `o:${key}:${p + 1}`) : null],
       [province && counts.size > 1 && all.length > 8 ? btn(t.back, 'o') : null],
     ]);
@@ -622,7 +657,7 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
       .slice(0, 8);
     const back = [[btn(t.reportHere, `d:${draft.id}`)]];
     if (!near.length) return say(ctx, t.nearNone(config.nearbyKm), back);
-    return say(ctx, [`<b>${t.nearTitle}</b>`, '', ...near.map((x) => `${line(x.r, ctx.L)}, ${x.km < 10 ? x.km.toFixed(1) : Math.round(x.km)} km`)].join('\n'), back);
+    return say(ctx, listOf(t.nearTitle, near.map((x) => x.r), ctx.L, { extra: (r) => { const { km } = near.find((x) => x.r === r); return `, ${km < 10 ? km.toFixed(1) : Math.round(km)} km`; } }), back);
   }
 
   // ------------------------------------------------------------------- quiz
@@ -679,7 +714,7 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
       await store.eraseEverything();
       return say(ctx, A.erased);
     }
-    const state = ['reports', 'help', 'tips'].map((k) => `• ${A.parts[k]}: ${home.chat && home[k] !== null ? A.isSet : A.notSet}`).join('\n');
+    const state = ['reports', 'help', 'tips'].map((k) => [A.parts[k], home.chat && home[k] !== null ? `✅ ${A.isSet}` : `⬜ ${A.notSet}`]);
     return say(ctx, A.setupHelp(state));
   }
 
@@ -695,16 +730,15 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
       const pages = Math.ceil(cards.length / size);
       const p = Math.max(1, Math.min(Number(page[0]) || 1, pages));
       const mark = (c) => [c.hidden && 'hidden', c.pending && 'pending', c.own ? 'new' : c.changed && 'edited'].filter(Boolean).join(', ');
-      const list = cards.slice((p - 1) * size, p * size).map((c) => `<code>${esc(c.key)}</code> ${esc(c.title[ctx.L])}${mark(c) ? ` <i>(${mark(c)})</i>` : ''}`);
-      if (pages > 1) list.push('', A.cardPage(p, pages));
-      return say(ctx, `${list.join('\n')}\n\n${A.cardHow}`);
+      const list = cards.slice((p - 1) * size, p * size).map((c) => [`<code>${esc(c.key)}</code>`, `${esc(c.title[ctx.L])}${mark(c) ? ` <i>(${mark(c)})</i>` : ''}`]);
+      return say(ctx, `${facts(list)}${pages > 1 ? `<p>${A.cardPage(p, pages)}</p>` : ''}${fold('/card …', A.cardHow)}`);
     }
     const key = m[1].toLowerCase();
     const verb = (m[2] || '').toLowerCase();
     const value = (m[3] || '').trim();
     const card = cards.find((c) => c.key === key);
     if (!card) return say(ctx, A.noCard);
-    if (!verb) return say(ctx, `<code>${esc(card.key)}</code>\n<b>${esc(card.title.km)}</b>\n${card.body.km}\n\n<b>${esc(card.title.en)}</b>\n${card.body.en}`);
+    if (!verb) return say(ctx, `<p><code>${esc(card.key)}</code></p>${h(esc(card.title.km))}${blocks(card.body.km)}<hr/>${h(esc(card.title.en))}${blocks(card.body.en)}`);
     if (checkText(value)) return say(ctx, A.tooLong);
     const own = async (patch) => store.saveCard(key, patch);
     if ((verb === 'km' || verb === 'en') && value) await own({ [verb]: esc(value) });
@@ -734,7 +768,7 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
       m = [null, `card${n}`, head.trim()];
     }
     const src = ctx.message.reply_to_message;
-    const text = rest.join('\n').trim() || src?.text || src?.caption || '';
+    const text = rest.join('\n').trim() || messageText(src);
     const voice = src?.voice?.file_id || null;
     if (!m || (!text && !voice)) return say(ctx, A.saveHow);
     if (checkText(text)) return say(ctx, A.tooLong);
@@ -790,7 +824,7 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
           const at = { chat_id: r.chat_id, message_id: r.message_id };
           const text = A.deleted(r.id);
           await blankPhoto(r);
-          await quietly(() => (r.has_photo ? api.editMessageCaption({ ...at, caption: text, parse_mode: 'HTML' }) : api.editMessageText({ ...at, ...base(text) })));
+          await quietly(() => (r.has_photo ? api.editMessageCaption({ ...at, caption: text, parse_mode: 'HTML' }) : edit('editMessageText', { ...at, ...base(text) })));
         }
       }
       for (const x of await store.postsOf('notice', r.id)) {
@@ -819,11 +853,11 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
       const list = [];
       let size = 0;
       for (const r of rows) {
-        const item = `• ${esc(r.text)}`;
+        const item = `<li>${esc(r.text)}</li>`;
         if ((size += item.length) > 3800) break;
         list.push(item);
       }
-      return say(ctx, `<b>${A.missedTitle}</b>\n\n${list.join('\n')}`);
+      return say(ctx, `${h(A.missedTitle.replace(/[:៖]$/, ''))}<ul>${list.join('')}</ul>`);
     }
     if (cmd === 'stats') return say(ctx, A.stats(await stats(A)));
     if (cmd === 'export') {
@@ -866,7 +900,7 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
     const people = m.new_chat_members.filter((u) => !u.is_bot);
     if (home.chat !== m.chat.id) {
       const me = await username();
-      if (!home.chat && m.new_chat_members.some((u) => u.is_bot && u.username === me)) await quietly(() => api.sendMessage({ chat_id: m.chat.id, ...base(GROUP.added) }));
+      if (!home.chat && m.new_chat_members.some((u) => u.is_bot && u.username === me)) await quietly(() => send({ chat_id: m.chat.id, ...base(GROUP.added) }));
       return;
     }
     if (!people.length) return;
@@ -1069,12 +1103,12 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
     const done = await store.closedSince(now() - 7 * DAY);
     if (!live.length && !done.length) return null;
     const lines = [GROUP.weekly(done.length, live.length)];
-    if (live.length) lines.push(GROUP.weeklyAsk, '', ...live.slice(0, config.weeklyMaxItems).map((r) => line(r, 'km')));
+    if (live.length) lines.push(GROUP.weeklyAsk, listOf('', live.slice(0, config.weeklyMaxItems), 'km'));
     else lines.push(GROUP.weeklyClear);
     const people = [...new Map(done.filter((r) => r.helper_id && r.helper_name).map((r) => [r.helper_id, r.helper_name]))].slice(0, 12);
-    if (people.length) lines.push('', GROUP.weeklyThanks(people.map((_, i) => spot(i)).join(', ')));
-    lines.push('', GROUP.weeklyEn(done.length, live.length));
-    return postNamed('weekly', { chat_id: home.chat, ...thread(home.reports) }, lines.join('\n'), people, { rows: await weeklyRows() });
+    if (people.length) lines.push(GROUP.weeklyThanks(people.map((_, i) => spot(i)).join(', ')));
+    lines.push(GROUP.weeklyEn(done.length, live.length));
+    return postNamed('weekly', { chat_id: home.chat, ...thread(home.reports) }, lines.join(''), people, { rows: await weeklyRows() });
   }
 
   async function weeklyRows() {
@@ -1092,7 +1126,7 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
     const card = cards[n];
     const at = { chat_id: home.chat, ...thread(home.tips) };
     const url = await privateUrl('quiz');
-    await api.sendMessage({ ...at, ...base(`${GROUP.tip(esc(card.title.km))}\n\n${card.body.km}`, url ? [[link('សំណួរបន្ថែម / More questions', url)]] : []) });
+    await send({ ...at, ...base(`${GROUP.tip(esc(card.title.km))}${blocks(card.body.km)}`, url ? [[link('សំណួរបន្ថែម / More questions', url)]] : []) });
     // Only now, so a tip that couldn't be sent comes again next week.
     await store.setSetting('tip_index', n + 1);
     return api.sendPoll({ ...at, ...pollFor(card, 'km'), disable_notification: true });
@@ -1107,7 +1141,7 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
       if (r.helper_id) {
         const L = (await store.lang(r.helper_id)) || config.defaultLang;
         const url = groupMessageUrl(r.chat_id, r.message_id, r.thread_id);
-        await quietly(() => api.sendMessage({ chat_id: r.helper_id, ...base(T[L].tellStale(r.id, config.staleDays), url ? [[link(T[L].seePost, url)]] : []) }));
+        await quietly(() => send({ chat_id: r.helper_id, ...base(T[L].tellStale(r.id, config.staleDays), url ? [[link(T[L].seePost, url)]] : []) }));
       }
     }
     const before = now() - config.keepPeopleDays * DAY;

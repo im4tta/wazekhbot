@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Rich messages.** Request cards, lists, statistics, setup help and help cards use Telegram's headings, tables, quotes, folding parts and maps. Copy buttons give the coordinates, the Map Editor link and example commands. If Telegram refuses a rich message, the bot sends the same words as an ordinary one.
 - **Clearer messages.** Request numbers, places, labels and numbers are bold, and notes and questions are shown as quotes. Example commands can be copied with a tap.
 - `tasks/install` fits the hosting's 3-second limit.
 - The bot is now called Waze KH Help Bot.

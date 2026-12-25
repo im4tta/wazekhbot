@@ -9,6 +9,7 @@ const bad = (d, code = 400) => { throw new BotApiError(code, d); };
 const bytes = (s) => new TextEncoder().encode(s).length;
 
 export function plain(html) {
+  if (/^<(h3|p|table|footer)\b/.test(html)) return richPlain(html);
   const stack = [];
   const out = html.replace(/<(\/?)([a-z]+)([^>]*)>/g, (_, close, tag, attrs) => {
     if (!['b', 'i', 'u', 'code', 'a', 'blockquote'].includes(tag)) bad(`can't parse entities: unsupported tag ${tag}`);
@@ -23,6 +24,36 @@ export function plain(html) {
   return out.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
 }
 
+// The block tags and inline tags of rich messages that the bot uses. The real
+// parser is stricter about some things and looser about others; these were tried
+// on the live bot.
+const RICH = new Set(['h3', 'h4', 'p', 'table', 'tr', 'th', 'td', 'ol', 'ul', 'li', 'blockquote', 'cite', 'details', 'summary', 'footer', 'b', 'i', 'u', 'code', 'a', 'tg-button']);
+const VOID = new Set(['br', 'hr', 'tg-map']);
+export function richPlain(html) {
+  const stack = [];
+  const inline = ['th', 'td', 'p', 'h3', 'h4', 'summary', 'footer', 'cite'];
+  const out = html.replace(/<(\/?)([a-z][a-z0-9-]*)([^<>]*?)(\/?)>/g, (_, close, tag, attrs) => {
+    if (VOID.has(tag)) return tag === 'br' ? '\n' : '';
+    if (!RICH.has(tag)) bad(`unknown rich tag ${tag}`);
+    if (close) {
+      if (stack.pop() !== tag) bad(`rich tag ${tag} is not closed in order`);
+      return ['th', 'td'].includes(tag) ? ' ' : ['h3', 'h4', 'p', 'tr', 'li', 'summary', 'footer', 'blockquote'].includes(tag) ? '\n' : '';
+    }
+    if (['h3', 'h4', 'p', 'table', 'ol', 'ul', 'details', 'footer', 'blockquote'].includes(tag) && stack.some((x) => inline.includes(x))) bad(`${tag} inside ${stack.at(-1)}`);
+    if (tag === 'tg-button') {
+      const m = /^ type="copy_text" text="([^"]*)"$/.exec(attrs);
+      if (!m || !m[1] || m[1].length > 256) bad('bad copy button');
+    }
+    stack.push(tag);
+    return '';
+  });
+  if (stack.length) bad('a rich tag is not closed');
+  if (/[<>]/.test(out) || /&(?!amp;|lt;|gt;|quot;)/.test(out)) bad('character must be escaped');
+  if (out.length > 32768) bad('rich message is too long');
+  if ((html.match(/<(p|li|tr|h3|h4|details|blockquote|footer|table|ol|ul)\b/g) || []).length > 500) bad('too many blocks');
+  return out.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&').trim();
+}
+
 function checkMarkup(m, chat) {
   if ((m?.inline_keyboard || []).flat().length > 100) bad('reply markup is too long');
   for (const row of m?.inline_keyboard || []) {
@@ -31,9 +62,10 @@ function checkMarkup(m, chat) {
       if (!b.text) bad('button text is empty');
       if (b.callback_data !== undefined && (bytes(b.callback_data) < 1 || bytes(b.callback_data) > 64)) bad('BUTTON_DATA_INVALID');
       if (b.url !== undefined && !/^https:\/\//.test(b.url)) bad('BUTTON_URL_INVALID');
+      if (b.copy_text && !(b.copy_text.text.length >= 1 && b.copy_text.text.length <= 256)) bad('BUTTON_COPY_TEXT_INVALID');
       if (b.web_app && chat?.type !== 'private') bad('BUTTON_TYPE_INVALID');
       if (b.web_app && !/^https:\/\//.test(b.web_app.url)) bad('BUTTON_URL_INVALID');
-      if ([b.url, b.callback_data, b.web_app].filter((x) => x !== undefined).length !== 1) bad('button needs one action');
+      if ([b.url, b.callback_data, b.web_app, b.copy_text].filter((x) => x !== undefined).length !== 1) bad('button needs one action');
     }
   }
 }
@@ -70,12 +102,17 @@ export function makeTelegram({ now, onChange = () => {}, me = { id: 999, is_bot:
   };
 
   function body(p, key = 'text', max = 4096) {
+    if (key === 'text' && p.rich_message) {
+      if (p.text || p.parse_mode || p.link_preview_options) bad('a rich message has no text');
+      checkMarkup(p.reply_markup, p.ephemeral_message_parameters ? null : chats.get(p.chat_id)?.chat);
+      return { text: richPlain(p.rich_message.html), html: p.rich_message.html, rich: true, reply_markup: p.reply_markup };
+    }
     const t = p[key];
     if (!t && key === 'text') bad('message text is empty');
     const text = p.parse_mode === 'HTML' ? plain(t || '') : t || '';
     if (text.length > max) bad('message is too long');
     checkMarkup(p.reply_markup, p.ephemeral_message_parameters ? null : chats.get(p.chat_id)?.chat);
-    return { [key]: text, html: t, reply_markup: p.reply_markup };
+    return { [key]: text, html: t, rich: false, reply_markup: p.reply_markup };
   }
 
   function deliver(p, content) {
@@ -113,7 +150,8 @@ export function makeTelegram({ now, onChange = () => {}, me = { id: 999, is_bot:
 
   const methods = {
     getMe: () => me,
-    sendMessage: (p) => deliver(p, body(p)),
+    sendMessage: (p) => (p.rich_message ? bad('message text is empty') : deliver(p, body(p))),
+    sendRichMessage: (p) => (p.rich_message ? deliver(p, body(p)) : bad('rich message is empty')),
     sendPhoto: (p) => deliver(p, { photo: [{ file_id: p.photo }], ...body(p, 'caption', 1024) }),
     sendVoice: (p) => deliver(p, { voice: { file_id: p.voice } }),
     sendDocument: (p) => deliver(p, { document: p.document }),
@@ -177,7 +215,8 @@ export function makeTelegram({ now, onChange = () => {}, me = { id: 999, is_bot:
     get: (_, name) => async (p = {}) => {
       calls.push([name, p]);
       if (!methods[name]) throw new Error(`the bot called ${name}, which the stand-in doesn't know`);
-      if (tg.fail.has(name)) { const f = tg.fail.get(name); if (typeof f === 'string') bad(f); throw Object.assign(new BotApiError(f.code, f.description), { parameters: f.parameters }); }
+      const down = tg.fail.has(name) ? name : name === 'sendRichMessage' ? 'sendMessage' : name; // no sending at all
+      if (tg.fail.has(down)) { const f = tg.fail.get(down); if (typeof f === 'string') bad(f); throw Object.assign(new BotApiError(f.code, f.description), { parameters: f.parameters }); }
       return methods[name](p);
     },
   });

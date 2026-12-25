@@ -39,6 +39,11 @@ section > h2 { font-size: 15px; margin: 0; padding: 10px 14px 6px; }
 .empty { margin: auto; color: var(--soft); text-align: center; max-width: 30ch; }
 .msg { max-width: 88%; align-self: flex-start; }
 .msg.mine { align-self: flex-end; }
+.rich { white-space: normal; }
+.rich h3 { font-size: 17px; margin: 0 0 6px; } .rich h4 { font-size: 15px; margin: 8px 0 2px; } .rich p, .rich ol, .rich ul { margin: 4px 0; } .rich ol, .rich ul { padding-left: 22px; }
+.rich table { border-collapse: collapse; width: 100%; margin: 6px 0; font-size: 14px; } .rich th, .rich td { border: 1px solid var(--line); padding: 4px 8px; text-align: left; vertical-align: middle; } .rich tr:nth-child(odd) { background: #f4f8f6; }
+.rich footer { color: var(--soft); font-size: 13px; margin-top: 6px; } .rich summary { font-weight: 600; cursor: pointer; padding: 4px 0; } .rich cite { display: block; font-size: 13px; color: var(--soft); }
+.copy { border: 1px solid #b9cfc5; background: var(--accent-soft); border-radius: 6px; padding: 1px 6px; }
 .bub blockquote { margin: 2px 0; padding: 2px 8px; border-left: 3px solid #0b6b4b; }
 .bub { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .mine .bub { background: var(--mine); border-color: #c1e2d1; }
@@ -323,6 +328,89 @@ else if (typeof exports === 'object'){
 <script>
 'use strict';
 const M = {};
+M.rich = (() => {
+// Telegram's rich messages (Bot API 10.3): headings, tables, quotes, folding
+// parts, maps and copy buttons. A text that starts with one of the block tags
+// below is sent as a rich message; every other text is an ordinary one.
+
+const isRich = (s) => /^<(?:h3|p|table)\b/.test(s);
+
+const attr = (s) => s.replace(/"/g, '&quot;');
+/** A button inside the text that copies it. Telegram allows 256 characters. */
+const copy = (value, label = '📋') => `<tg-button type="copy_text" text="${attr(value)}">${label}</tg-button>`;
+/** Something to copy, with its button beside it. value is HTML-escaped already. */
+const code = (value) => `<code>${value}</code> ${copy(value)}`;
+
+const h = (text) => `<h3>${text}</h3>`;
+const p = (text) => `<p>${text}</p>`;
+const foot = (text) => `<footer>${text}</footer>`;
+const quote = (text, by) => `<blockquote>${text}${by ? `<cite>${by}</cite>` : ''}</blockquote>`;
+const fold = (title, inside) => `<details><summary>${title}</summary>${inside}</details>`;
+const map = (r) => `<tg-map lat="${r.lat}" long="${r.lon}" zoom="${Math.max(13, Math.min(18, r.zoom || 17))}"/>`;
+
+const row = (tag, cells) => `<tr>${cells.map((c, i) => (tag === 'th' || (tag === 'name' && i === 0) ? `<th align="left">${c}</th>` : `<td>${c}</td>`)).join('')}</tr>`;
+/** Rows of name and value. */
+const facts = (rows) => `<table bordered striped compact>${rows.filter(Boolean).map((r) => row('name', r)).join('')}</table>`;
+/** A list with a line of column names. */
+const table = (head, rows) => `<table bordered striped compact>${row('th', head)}${rows.map((r) => row('td', r)).join('')}</table>`;
+
+/** The plain text of a help card, with its numbers, dots and small titles, as blocks. */
+function blocks(text) {
+  const out = [];
+  let list = null, para = [];
+  const flush = () => {
+    if (para.length) out.push(p(para.join('<br>')));
+    if (list) out.push(`<${list.tag}>${list.items.map((x) => `<li>${x}</li>`).join('')}</${list.tag.slice(0, 2)}>`);
+    para = []; list = null;
+  };
+  for (const line of text.split('\n')) {
+    const item = /^(?:(\d{1,3})\.|[•-])\s+(.+)$/.exec(line);
+    const title = /^<b>([^<]+)<\/b>$/.exec(line);
+    if (item) {
+      const kind = item[1] ? 'ol' : 'ul';
+      if (list?.kind !== kind) {
+        flush();
+        list = { kind, tag: item[1] && item[1] !== '1' ? `ol start="${Number(item[1])}"` : kind, items: [] };
+      }
+      list.items.push(item[2]);
+    } else if (title) {
+      flush();
+      out.push(`<h4>${title[1]}</h4>`);
+    } else if (line.trim()) {
+      if (list) flush();
+      para.push(line);
+    } else flush();
+  }
+  flush();
+  return out.join('').replace(/<code>([^<]{1,250})<\/code>/g, (_, x) => code(x));
+}
+
+/** The same message in the few tags that captions and ordinary messages allow. */
+function classic(html) {
+  if (!isRich(html)) return html;
+  return html
+    .replace(/ ?<tg-button\b[^>]*>[^<]*<\/tg-button>/g, '')
+    .replace(/<\/?tg-button-row[^>]*>|<tg-map[^>]*>/g, '')
+    .replace(/<ol(?: start="(\d+)")?>([\s\S]*?)<\/ol>/g, (_, from, inside) => { let n = Number(from || 1); return `${inside.replace(/<li>/g, () => `${n++}. `)}\n`; })
+    .replace(/<li>/g, '• ').replace(/<\/li>/g, '\n').replace(/<ul>/g, '').replace(/<\/ul>/g, '\n')
+    .replace(/<\/t[hd]>(?=<t[hd])/g, (t) => `${t} `)
+    .replace(/<th[^>]*>([\s\S]*?)<\/th>/g, '<b>$1</b>').replace(/<\/?td[^>]*>/g, '')
+    .replace(/<\/tr>/g, '\n').replace(/<\/?table[^>]*>|<tr>/g, (t) => (t === '</table>' ? '\n' : ''))
+    .replace(/<h[34]>/g, '<b>').replace(/<\/h[34]>/g, '</b>\n')
+    .replace(/<summary>/g, '<b>').replace(/<\/summary>/g, '</b>\n').replace(/<\/?details>/g, '')
+    .replace(/<cite>/g, '\n— ').replace(/<\/cite>/g, '').replace(/<\/blockquote>/g, '</blockquote>\n')
+    .replace(/<footer>/g, '<i>').replace(/<\/footer>/g, '</i>\n')
+    .replace(/<br>/g, '\n').replace(/<p>/g, '').replace(/<\/p>/g, '\n\n').replace(/<hr\/>/g, '\n')
+    .replace(/\n{3,}/g, '\n\n').trim();
+}
+
+/** The words of a message, also of a rich one. */
+const PARTS = ['text', 'summary', 'caption', 'cells', 'items', 'blocks', 'credit'];
+const words = (x) => (typeof x === 'string' ? x : Array.isArray(x) ? x.map(words).join(' ') : x && typeof x === 'object' ? PARTS.map((k) => words(x[k])).filter(Boolean).join(' ') : '');
+const messageText = (m) => m?.text || m?.caption || words(m?.rich_message?.blocks);
+
+return { isRich, copy, code, h, p, foot, quote, fold, map, facts, table, blocks, classic, messageText };
+})();
 M.config = (() => {
 // Everything you may want to change is in this file.
 // After a change: npx tgcloud push, then npx tgcloud run tasks/install
@@ -682,6 +770,8 @@ return { CARDS };
 })();
 M.texts = (() => {
 // Every other text the bot says. T.km and T.en hold the same keys.
+// Texts made with h, p, facts, table and so on are rich messages: see rich.js.
+const { h, p, foot, quote, fold, facts, table, code } = M.rich;
 
 const TYPES = {
   missing: { km: 'ខ្វះផ្លូវ', en: 'missing road' },
@@ -713,7 +803,7 @@ const T = {
     // welcome and start
     welcome: (names) => `សួស្ដី <b>${names}</b>! ស្វាគមន៍មកកាន់ក្រុម Waze កម្ពុជា។ ទើបចាប់ផ្ដើមកែផែនទីមែនទេ? ចុចប៊ូតុងខាងក្រោម ដើម្បីមើល 3 ជំហានដំបូង។`,
     firstSteps: '3 ជំហានដំបូង',
-    hello: (name) => `សួស្ដី <b>${name}</b>! ខ្ញុំជា <b>Waze KH Help Bot</b> សម្រាប់ក្រុមអ្នកកែផែនទី Waze កម្ពុជា។\n\n• <b>មានសំណួរ?</b> សរសេរមកខ្ញុំធម្មតា ជាខ្មែរ ឬអង់គ្លេស។\n• <b>ឃើញផែនទីខុស?</b> ផ្ញើតំណ Waze ឬ Google Maps ឬទីតាំងមកខ្ញុំ។\n• <b>ចង់ជួយកែ?</b> ផ្ញើ /open។\n\nខ្ញុំជា bot ក្រៅផ្លូវការ មិនមែនរបស់ Waze ទេ។ ខ្ញុំរក្សាទុកតែអ្វីដែលត្រូវការ៖ /privacy`,
+    hello: (name) => `${h(`សួស្ដី ${name}! 👋`)}${p('ខ្ញុំជា <b>Waze KH Help Bot</b> សម្រាប់ក្រុមអ្នកកែផែនទី Waze កម្ពុជា។')}${facts([['មានសំណួរ?', 'សរសេរមកខ្ញុំធម្មតា ជាខ្មែរ ឬអង់គ្លេស'], ['ឃើញផែនទីខុស?', 'ផ្ញើតំណ Waze ឬ Google Maps ឬទីតាំងមកខ្ញុំ'], ['ចង់ជួយកែ?', 'ផ្ញើ /open']])}${foot('ខ្ញុំជា bot ក្រៅផ្លូវការ មិនមែនរបស់ Waze ទេ។ ខ្ញុំរក្សាទុកតែអ្វីដែលត្រូវការ៖ /privacy')}`,
     small: 'សួស្ដី! សួរខ្ញុំអំពីការកែផែនទី ឬផ្ញើតំណកន្លែងដែលត្រូវកែមក។',
     // help
     menu: 'ចង់ដឹងអំពីអ្វី? ចុចប្រធានបទ ឬសរសេរសំណួរបន្ទាប់ពី /help។',
@@ -749,7 +839,7 @@ const T = {
     what: (place) => `📍 <b>ទីតាំង៖</b> ${place}\n\n<b>មានបញ្ហាអ្វី?</b>`,
     cancel: 'បោះបង់',
     cancelled: 'បានបោះបង់។',
-    created: (id) => `អរគុណ! <b>សំណើលេខ ${id}</b> បានដាក់ក្នុង Map Issues &amp; Reports ហើយ។ ខ្ញុំនឹងប្រាប់អ្នក ពេលកែរួច។`,
+    created: (id, type, place, coords) => `${h(`✅ សំណើលេខ ${id}`)}${facts([['បញ្ហា', type], ['ទីតាំង', place], ['កូអរដោនេ', code(coords)]])}${p('អរគុណ! សំណើនេះបានដាក់ក្នុង Map Issues &amp; Reports ហើយ។ ខ្ញុំនឹងប្រាប់អ្នក ពេលកែរួច។')}`,
     seePost: 'មើលក្នុងក្រុម',
     postFailed: 'ខ្ញុំបង្ហោះសំណើនេះមិនបានទេ។ សូមសាកម្ដងទៀតបន្តិចក្រោយ។',
     noGroup: 'Bot នេះមិនទាន់ភ្ជាប់ទៅក្រុមទេ។ អ្នកគ្រប់គ្រងក្រុមត្រូវផ្ញើ <code>/setup reports</code> ក្នុង topic សម្រាប់សំណើ។',
@@ -762,6 +852,10 @@ const T = {
     // request card
     cardTitle: (id, type) => `សំណើលេខ ${id}៖ ${type}`,
     place: 'ទីតាំង',
+    coords: 'កូអរដោនេ',
+    copyCoords: '📋 កូអរដោនេ',
+    copyLink: '📋 តំណ Editor',
+    columns: ['សំណើ', 'បញ្ហា', 'ទីតាំង'],
     note: 'កំណត់ចំណាំ',
     from: 'ស្នើដោយ',
     status: 'ស្ថានភាព',
@@ -825,7 +919,7 @@ const T = {
     forgetAsk: 'លុបអ្វីដែលខ្ញុំរក្សាទុកអំពីអ្នកមែនទេ? សំណើរបស់អ្នកនៅក្នុងបញ្ជី ប៉ុន្តែឈ្មោះ លេខសម្គាល់ រូបថត និងកំណត់ចំណាំរបស់អ្នកនឹងត្រូវដកចេញ។ ឈ្មោះអ្នកក្នុងសារផ្សេងរបស់ខ្ញុំក្នុងក្រុម ក៏ត្រូវដកចេញដែរ។',
     forgetYes: 'បាទ/ចាស លុប',
     forgetDone: 'បានលុបហើយ។ កាតក្នុងក្រុមអាចត្រូវការពេលពីរបីនាទី។',
-    privacy: (d) => `<b>ឯកជនភាព</b>\n\n<b>អ្វីដែលខ្ញុំឃើញ៖</b> ពាក្យបញ្ជា សារដែលផ្ញើមកខ្ញុំ ការឆ្លើយតបទៅសាររបស់ខ្ញុំ ការចុចប៊ូតុង និងពេលមានសមាជិកថ្មីចូល។ ខ្ញុំមិនអានការជជែកទាំងមូលទេ។\n\n<b>អ្វីដែលខ្ញុំរក្សាទុក៖</b> ទីតាំង តំណ ប្រភេទ កំណត់ចំណាំ រូបថត និងស្ថានភាពនៃសំណើ សារសំឡេងដែលអ្នកគ្រប់គ្រងរក្សាទុកជាកាត ឈ្មោះខ្លី និងលេខសម្គាល់ Telegram របស់អ្នកស្នើ និងអ្នកជួយ ព្រមទាំងភាសាដែលអ្នកជ្រើស។ សំណួរដែលឆ្លើយមិនបាន ត្រូវរក្សាទុកដោយគ្មានឈ្មោះ។ ពេលខ្ញុំបង្ហោះសារដែលមានឈ្មោះអ្នកក្នុងក្រុម (សំណួររបស់អ្នក ពាក្យស្វាគមន៍ ឬពាក្យអរគុណ) ខ្ញុំចាំថាសារណា ដើម្បីអាចដកឈ្មោះចេញវិញ។\n\n<b>រយៈពេល៖</b> ឈ្មោះ លេខសម្គាល់ រូបថត និងកំណត់ចំណាំ ត្រូវដកចេញ ${d} ថ្ងៃក្រោយពេលសំណើបិទ។ ឈ្មោះក្នុងសារផ្សេងទៀត ត្រូវដកចេញ ${d} ថ្ងៃក្រោយពេលបង្ហោះ។\n\n<b>លុបភ្លាម៖</b> ផ្ញើ /forget។\n\n<b>អ្នកណាឃើញ៖</b> ក្រុមឃើញកាតសំណើ រួមទាំងឈ្មោះខ្លីរបស់អ្នកស្នើ និងអ្នកជួយ។ អ្នកគ្រប់គ្រងអាចទាញយកច្បាប់ចម្លង ដែលគ្មានឈ្មោះ និងលេខសម្គាល់។ ទិន្នន័យស្ថិតលើប្រព័ន្ធរបស់ Telegram ហើយមិនត្រូវបានលក់ទេ។\n\n<b>ទំព័រមេរៀន៖</b> ចម្លើយ និងវឌ្ឍនភាពរបស់អ្នក នៅតែលើឧបករណ៍របស់អ្នកប៉ុណ្ណោះ។ ខ្ញុំមិនឃើញទេ។`,
+    privacy: (d) => `${h('ឯកជនភាព')}${fold('អ្វីដែលខ្ញុំឃើញ', p(`ពាក្យបញ្ជា សារដែលផ្ញើមកខ្ញុំ ការឆ្លើយតបទៅសាររបស់ខ្ញុំ ការចុចប៊ូតុង និងពេលមានសមាជិកថ្មីចូល។ ខ្ញុំមិនអានការជជែកទាំងមូលទេ។`))}${fold('អ្វីដែលខ្ញុំរក្សាទុក', p(`ទីតាំង តំណ ប្រភេទ កំណត់ចំណាំ រូបថត និងស្ថានភាពនៃសំណើ សារសំឡេងដែលអ្នកគ្រប់គ្រងរក្សាទុកជាកាត ឈ្មោះខ្លី និងលេខសម្គាល់ Telegram របស់អ្នកស្នើ និងអ្នកជួយ ព្រមទាំងភាសាដែលអ្នកជ្រើស។ សំណួរដែលឆ្លើយមិនបាន ត្រូវរក្សាទុកដោយគ្មានឈ្មោះ។ ពេលខ្ញុំបង្ហោះសារដែលមានឈ្មោះអ្នកក្នុងក្រុម (សំណួររបស់អ្នក ពាក្យស្វាគមន៍ ឬពាក្យអរគុណ) ខ្ញុំចាំថាសារណា ដើម្បីអាចដកឈ្មោះចេញវិញ។`))}${fold('រយៈពេល', p(`ឈ្មោះ លេខសម្គាល់ រូបថត និងកំណត់ចំណាំ ត្រូវដកចេញ ${d} ថ្ងៃក្រោយពេលសំណើបិទ។ ឈ្មោះក្នុងសារផ្សេងទៀត ត្រូវដកចេញ ${d} ថ្ងៃក្រោយពេលបង្ហោះ។`))}${fold('លុបភ្លាម', p(`ផ្ញើ /forget។`))}${fold('អ្នកណាឃើញ', p(`ក្រុមឃើញកាតសំណើ រួមទាំងឈ្មោះខ្លីរបស់អ្នកស្នើ និងអ្នកជួយ។ អ្នកគ្រប់គ្រងអាចទាញយកច្បាប់ចម្លង ដែលគ្មានឈ្មោះ និងលេខសម្គាល់។ ទិន្នន័យស្ថិតលើប្រព័ន្ធរបស់ Telegram ហើយមិនត្រូវបានលក់ទេ។`))}${fold('ទំព័រមេរៀន', p(`ចម្លើយ និងវឌ្ឍនភាពរបស់អ្នក នៅតែលើឧបករណ៍របស់អ្នកប៉ុណ្ណោះ។ ខ្ញុំមិនឃើញទេ។`))}`,
     tooFast: 'សូមរង់ចាំបន្តិច រួចសាកម្ដងទៀត។',
     unknown: 'ខ្ញុំមិនស្គាល់ពាក្យបញ្ជានេះទេ។ សាក /help។',
     adminsOnly: 'ពាក្យបញ្ជានេះសម្រាប់អ្នកគ្រប់គ្រងក្រុម។',
@@ -834,7 +928,7 @@ const T = {
   en: {
     welcome: (names) => `Hi <b>${names}</b>! Welcome to the Waze Cambodia group. New to map editing? Tap below for your first 3 steps.`,
     firstSteps: 'First 3 steps',
-    hello: (name) => `Hi <b>${name}</b>! I’m <b>Waze KH Help Bot</b>, for the group that edits the Waze map of Cambodia.\n\n• <b>Got a question?</b> Just write to me, in Khmer or English.\n• <b>See something wrong on the map?</b> Send me a Waze or Google Maps link, or a location.\n• <b>Want to help fix things?</b> Send /open.\n\nI’m an unofficial bot, not made by Waze. I keep only what I need: /privacy`,
+    hello: (name) => `${h(`Hi ${name}! 👋`)}${p('I’m <b>Waze KH Help Bot</b>, for the group that edits the Waze map of Cambodia.')}${facts([['Got a question?', 'Just write to me, in Khmer or English'], ['Something wrong on the map?', 'Send me a Waze or Google Maps link, or a location'], ['Want to help fix things?', 'Send /open']])}${foot('I’m an unofficial bot, not made by Waze. I keep only what I need: /privacy')}`,
     small: 'Hi! Ask me about map editing, or send me a link to a place that needs fixing.',
     menu: 'What would you like to know? Tap a topic, or write your question after /help.',
     menuPrivate: 'What would you like to know? Tap a topic, or write me your question.',
@@ -868,7 +962,7 @@ const T = {
     what: (place) => `📍 <b>Place:</b> ${place}\n\n<b>What is wrong?</b>`,
     cancel: 'Cancel',
     cancelled: 'Cancelled.',
-    created: (id) => `Thank you! <b>Request ${id}</b> is now in Map Issues &amp; Reports. I’ll tell you when it’s fixed.`,
+    created: (id, type, place, coords) => `${h(`✅ Request ${id}`)}${facts([['Problem', type], ['Place', place], ['Coordinates', code(coords)]])}${p('Thank you! It’s now in Map Issues &amp; Reports. I’ll tell you when it’s fixed.')}`,
     seePost: 'See it in the group',
     postFailed: 'I couldn’t post this request. Please try again in a moment.',
     noGroup: 'This bot isn’t connected to a group yet. A group admin has to send <code>/setup reports</code> in the topic for requests.',
@@ -880,6 +974,10 @@ const T = {
     nearTitle: 'Open requests near here:',
     cardTitle: (id, type) => `Request ${id}: ${type}`,
     place: 'Place',
+    coords: 'Coordinates',
+    copyCoords: '📋 Coordinates',
+    copyLink: '📋 Editor link',
+    columns: ['Request', 'Problem', 'Place'],
     note: 'Note',
     from: 'Asked by',
     status: 'Status',
@@ -939,7 +1037,7 @@ const T = {
     forgetAsk: 'Delete what I store about you? Your requests stay on the list, but your name, ID, photos and notes come off them. Your name also comes off my other messages in the group.',
     forgetYes: 'Yes, delete',
     forgetDone: 'Deleted. The cards in the group may take a few minutes to follow.',
-    privacy: (d) => `<b>Privacy</b>\n\n<b>What I see:</b> commands, messages sent to me, replies to my messages, button taps, and when someone new joins. I don’t read the whole chat.\n\n<b>What I store:</b> the place, link, type, note, photo and status of a request, voice notes that an admin saves as a help card, the first name and Telegram ID of the people who asked and helped, and your language. Questions I can’t answer are kept without a name. When I post a message with your name in the group (your question, a welcome or a thank-you), I remember which one, so that I can take your name off again.\n\n<b>How long:</b> names, IDs, photos and notes come off a request ${d} days after it closes. Names in other messages come off ${d} days after they are posted.\n\n<b>Delete it now:</b> send /forget.\n\n<b>Who sees it:</b> the group sees the request card, with the first name of the person who asked and the person helping. Admins can download a backup, without names or IDs. The data sits on Telegram’s own hosting and is never sold.\n\n<b>Lessons page:</b> your answers and progress stay on your own device. I don’t see them.`,
+    privacy: (d) => `${h('Privacy')}${fold('What I see', p(`commands, messages sent to me, replies to my messages, button taps, and when someone new joins. I don’t read the whole chat.`))}${fold('What I store', p(`the place, link, type, note, photo and status of a request, voice notes that an admin saves as a help card, the first name and Telegram ID of the people who asked and helped, and your language. Questions I can’t answer are kept without a name. When I post a message with your name in the group (your question, a welcome or a thank-you), I remember which one, so that I can take your name off again.`))}${fold('How long', p(`names, IDs, photos and notes come off a request ${d} days after it closes. Names in other messages come off ${d} days after they are posted.`))}${fold('Delete it now', p(`send /forget.`))}${fold('Who sees it', p(`the group sees the request card, with the first name of the person who asked and the person helping. Admins can download a backup, without names or IDs. The data sits on Telegram’s own hosting and is never sold.`))}${fold('Lessons page', p(`your answers and progress stay on your own device. I don’t see them.`))}`,
     tooFast: 'Please wait a moment, then try again.',
     unknown: 'I don’t know that command. Try /help.',
     adminsOnly: 'This command is for the group’s admins.',
@@ -949,14 +1047,14 @@ const T = {
 
 // Posts in the group: Khmer first, one short English line under it.
 const GROUP = {
-  question: (name, text) => `<b>សំណួរពី ${name}៖</b>\n<blockquote>${text}</blockquote>\nបើអ្នកដឹងចម្លើយ សូមឆ្លើយតបសារនេះ។\n<i>A question from ${name}. If you know the answer, please reply to this message.</i>`,
-  weekly: (done, open) => `<b>សប្ដាហ៍នេះ៖ រួចរាល់ ${done} នៅសល់ ${open}</b>`,
-  weeklyEn: (done, open) => `<i>This week: ${done} done, ${open} open. If you travel past these places, please take a look. Please don’t use your phone while driving.</i>`,
-  weeklyAsk: 'បើអ្នកធ្វើដំណើរកាត់កន្លែងទាំងនេះ សូមជួយពិនិត្យមើលផង។ សូមកុំប្រើទូរសព្ទពេលកំពុងបើកបរ។',
-  weeklyThanks: (names) => `<b>អរគុណចំពោះអ្នកជួយសប្ដាហ៍នេះ៖</b> ${names}`,
-  weeklyClear: 'គ្មានសំណើនៅសល់ទេ។ អរគុណអ្នកទាំងអស់គ្នា!',
-  tip: (title) => `<b>ចំណេះដឹងប្រចាំសប្ដាហ៍៖ ${title}</b>`,
-  added: '<b>សួស្ដី!</b> អ្នកគ្រប់គ្រង សូមផ្ញើ <code>/setup reports</code> ក្នុង topic សម្រាប់សំណើកែផែនទី។\n<i>Admins: please send <code>/setup reports</code> in the topic for map requests.</i>',
+  question: (name, text) => `${h(`❓ សំណួរពី ${name}`)}${quote(text, name)}${p('បើអ្នកដឹងចម្លើយ សូមឆ្លើយតបសារនេះ។')}${foot(`A question from ${name}. If you know the answer, please reply to this message.`)}`,
+  weekly: (done, open) => `${h('📋 សប្ដាហ៍នេះ')}${facts([['🟢 រួចរាល់', done], ['🟡 នៅសល់', open]])}`,
+  weeklyEn: (done, open) => foot(`This week: ${done} done, ${open} open. If you travel past these places, please take a look. Please don’t use your phone while driving.`),
+  weeklyAsk: p('បើអ្នកធ្វើដំណើរកាត់កន្លែងទាំងនេះ សូមជួយពិនិត្យមើលផង។ សូមកុំប្រើទូរសព្ទពេលកំពុងបើកបរ។'),
+  weeklyThanks: (names) => p(`<b>អរគុណចំពោះអ្នកជួយសប្ដាហ៍នេះ៖</b> ${names}`),
+  weeklyClear: p('គ្មានសំណើនៅសល់ទេ។ អរគុណអ្នកទាំងអស់គ្នា!'),
+  tip: (title) => h(`💡 ${title}`),
+  added: `${h('សួស្ដី! 👋')}${p(`អ្នកគ្រប់គ្រង សូមផ្ញើ ${code('/setup reports')} ក្នុង topic សម្រាប់សំណើកែផែនទី។`)}${foot('Admins: please send /setup reports in the topic for map requests.')}`,
   someone: 'សមាជិកម្នាក់',
   removed: '<i>សារនេះត្រូវបានដកចេញ។ / This message was removed.</i>',
   openList: 'មើលសំណើ / See requests',
@@ -966,69 +1064,69 @@ const GROUP = {
 // Admin replies are in the admin's own language but short.
 const ADMIN = {
   km: {
-    setupHelp: (s) => `<b>ការកំណត់</b>\n${s}\n\nផ្ញើពាក្យទាំងនេះ <u>ក្នុង topic នីមួយៗ</u>៖\n<code>/setup reports</code> ក្នុង Map Issues &amp; Reports\n<code>/setup help</code> ក្នុង Help &amp; Support\n<code>/setup tips</code> ក្នុង Tips &amp; Resources\n\n<code>/setup tips off</code> បិទចំណេះដឹងប្រចាំសប្ដាហ៍\n<code>/setup reset</code> ផ្ដាច់ក្រុមនេះ`,
+    setupHelp: (rows) => `${h('ការកំណត់')}${facts(rows)}${p('ផ្ញើពាក្យទាំងនេះ <u>ក្នុង topic នីមួយៗ</u>៖')}${table(['ពាក្យបញ្ជា', 'សម្រាប់'], [[code('/setup reports'), 'Map Issues &amp; Reports'], [code('/setup help'), 'Help &amp; Support'], [code('/setup tips'), 'Tips &amp; Resources'], [code('/setup tips off'), 'បិទចំណេះដឹងប្រចាំសប្ដាហ៍'], [code('/setup reset'), 'ផ្ដាច់ក្រុមនេះ']])}`,
     set: (what) => `បានកំណត់ topic នេះសម្រាប់៖ <b>${what}</b>។`,
     tipsOff: 'បានបិទចំណេះដឹងប្រចាំសប្ដាហ៍។',
     otherGroup: 'Bot នេះភ្ជាប់ទៅក្រុមផ្សេងរួចហើយ។',
-    reset: 'បានផ្ដាច់ក្រុមនេះ។ សំណើចាស់នៅតែរក្សាទុក។ ដើម្បីលុបសំណើសាកល្បងទាំងអស់ ផ្ញើ <code>/setup erase yes</code>។',
+    reset: p(`បានផ្ដាច់ក្រុមនេះ។ សំណើចាស់នៅតែរក្សាទុក។ ដើម្បីលុបសំណើសាកល្បងទាំងអស់ ផ្ញើ ${code('/setup erase yes')}។`),
     erased: 'បានលុបសំណើ និងសំណួរទាំងអស់។',
-    eraseHow: 'វាលុបសំណើ និងសំណួរទាំងអស់ ហើយយកមកវិញមិនបានទេ។ សូមផ្ញើ <code>/setup reset</code> ជាមុន រួច <code>/setup erase yes</code>។',
+    eraseHow: p(`វាលុបសំណើ និងសំណួរទាំងអស់ ហើយយកមកវិញមិនបានទេ។ សូមផ្ញើ ${code('/setup reset')} ជាមុន រួច ${code('/setup erase yes')}។`),
     groupOnly: 'សូមផ្ញើពាក្យបញ្ជានេះក្នុងក្រុម។',
     parts: { reports: 'សំណើកែផែនទី', help: 'សំណួរ', tips: 'ចំណេះដឹងប្រចាំសប្ដាហ៍' },
     notSet: 'មិនទាន់កំណត់', isSet: 'កំណត់រួច',
     noRequest: (n) => `រកមិនឃើញ<b>សំណើលេខ ${n || '?'}</b> ទេ។`,
-    closeHow: 'របៀបប្រើ៖ <code>/close 12</code> ឬ <code>/close 12 14 មូលហេតុ</code>។ អ្នកស្នើនឹងឃើញមូលហេតុនោះ។',
-    deleteHow: 'របៀបប្រើ៖ <code>/delete 12</code>',
+    closeHow: p(`របៀបប្រើ៖ ${code('/close 12')} ឬ ${code('/close 12 14 មូលហេតុ')}។ អ្នកស្នើនឹងឃើញមូលហេតុនោះ។`),
+    deleteHow: p(`របៀបប្រើ៖ ${code('/delete 12')}`),
     notLive: (n) => `<b>សំណើលេខ ${n}</b> មិនបើកទេ។ បើចាំបាច់ សូមបើកវាឡើងវិញជាមុន។`,
     ownAccount: 'សូមផ្ញើពាក្យបញ្ជានេះមកខ្ញុំក្នុងសារឯកជន ពីគណនីផ្ទាល់ខ្លួនរបស់អ្នក។ នៅទីនេះ អ្នកទាំងអស់គ្នានឹងឃើញចម្លើយ។',
     cardPage: (p, all) => `ទំព័រ ${p}/${all}។ ទំព័រផ្សេង៖ /card ${p < all ? p + 1 : 1}`,
     closed: (n) => `បានបិទ<b>សំណើលេខ ${n}</b>។`,
     deleted: (n) => `បានលុប<b>សំណើលេខ ${n}</b>។`,
     merged: (a, b) => `<b>សំណើលេខ ${a}</b> ត្រូវបានបញ្ចូលទៅ<b>លេខ ${b}</b>។`,
-    mergeHow: 'របៀបប្រើ៖ <code>/merge 12 9</code> (លេខ 12 ដូចគ្នានឹងលេខ 9)',
-    cardHow: 'មើលកាត៖ <code>/card none</code>\nប្ដូរអត្ថបទខ្មែរ៖ <code>/card none km អត្ថបទថ្មី</code>\nប្ដូរអង់គ្លេស៖ <code>/card none en new text</code>\nប្ដូរចំណងជើង៖ <code>/card none title ចំណងជើង</code>\nបន្ថែមពាក្យសម្រាប់ស្វែងរក៖ <code>/card none add ពាក្យ, ពាក្យ</code>\nលាក់ ឬបង្ហាញ៖ <code>/card none hide</code> ឬ <code>/card none show</code>\nបញ្ជាក់វិធាន៖ <code>/card alley approve</code>\nត្រឡប់ទៅដើម៖ <code>/card none reset</code>',
+    mergeHow: p(`របៀបប្រើ៖ ${code('/merge 12 9')} (លេខ 12 ដូចគ្នានឹងលេខ 9)`),
+    cardHow: facts([['មើលកាត', `${code('/card none')}`], ['ប្ដូរអត្ថបទខ្មែរ', `${code('/card none km អត្ថបទថ្មី')}`], ['ប្ដូរអង់គ្លេស', `${code('/card none en new text')}`], ['ប្ដូរចំណងជើង', `${code('/card none title ចំណងជើង')}`], ['បន្ថែមពាក្យសម្រាប់ស្វែងរក', `${code('/card none add ពាក្យ, ពាក្យ')}`], ['លាក់ ឬបង្ហាញ', `${code('/card none hide')} ឬ ${code('/card none show')}`], ['បញ្ជាក់វិធាន', `${code('/card alley approve')}`], ['ត្រឡប់ទៅដើម', `${code('/card none reset')}`]]),
     noCard: 'រកមិនឃើញកាតនេះទេ។ ផ្ញើ /card ដើម្បីមើលបញ្ជី។',
     cardSaved: (t, key) => `បានរក្សាទុកកាត៖ <b>${t}</b> (<code>${key}</code>)`,
-    saveHow: 'ឆ្លើយតបទៅសារ ឬសារសំឡេងដែលមានចម្លើយ ដោយ៖\n<code>/save parking ចំណតរថយន្ត</code>\n\nពាក្យទីមួយជាអក្សរឡាតាំង (ឈ្មោះកាត) បន្ទាប់មកជាចំណងជើង។ បើសរសេរតែចំណងជើងជាខ្មែរ ខ្ញុំនឹងដាក់ឈ្មោះកាតឱ្យ។ អត្ថបទនៅបន្ទាត់ទីពីរ នឹងប្រើជំនួសសារនោះ។ សូមសុំការយល់ព្រមពីម្ចាស់សំឡេងជាមុន។',
+    saveHow: `${p('ឆ្លើយតបទៅសារ ឬសារសំឡេងដែលមានចម្លើយ ដោយ៖')}${p(code('/save parking ចំណតរថយន្ត'))}${p('ពាក្យទីមួយជាអក្សរឡាតាំង (ឈ្មោះកាត) បន្ទាប់មកជាចំណងជើង។ បើសរសេរតែចំណងជើងជាខ្មែរ ខ្ញុំនឹងដាក់ឈ្មោះកាតឱ្យ។ អត្ថបទនៅបន្ទាត់ទីពីរ នឹងប្រើជំនួសសារនោះ។ សូមសុំការយល់ព្រមពីម្ចាស់សំឡេងជាមុន។')}`,
     tooLong: 'អត្ថបទវែងពេក។ សូមឱ្យខ្លីជាង 1500 តួអក្សរ។',
     missedNone: 'គ្មានសំណួរដែលមិនទាន់មានចម្លើយទេ។',
     missedTitle: 'សំណួរដែលខ្ញុំឆ្លើយមិនបាន៖',
     exportSent: 'បានផ្ញើឯកសារទៅសារឯកជនរបស់អ្នក។',
     exportFail: 'សូមបើកសារឯកជនជាមួយខ្ញុំ ចុច Start រួចផ្ញើ /export ម្ដងទៀត។',
-    stats: (s) => `<b>28 ថ្ងៃចុងក្រោយ</b>\nសំណើថ្មី៖ <b>${s.made}</b>\nបានបិទ៖ <b>${s.done} (${s.share})</b>\nរយៈពេលពាក់កណ្ដាលមុនមានអ្នកទទួល៖ <b>${s.median}</b>\nសំណួរ៖ <b>${s.asked}</b> មានចម្លើយ <b>${s.hit}</b>\nសមាជិកថ្មី៖ <b>${s.joined}</b> បើកមើលជំហានដំបូង <b>${s.steps}</b> ដង\n\nគោលដៅ៖ បិទ 7 ក្នុង 10, ទទួលក្រោម 2 ថ្ងៃ, ឆ្លើយបាន 8 ក្នុង 10`,
+    stats: (s) => `${h('28 ថ្ងៃចុងក្រោយ')}${table(['', 'ចំនួន', 'គោលដៅ'], [['សំណើថ្មី', s.made, ''], ['បានបិទ', `${s.done} (${s.share})`, '7 ក្នុង 10'], ['រយៈពេលពាក់កណ្ដាលមុនមានអ្នកទទួល', s.median, 'ក្រោម 2 ថ្ងៃ'], ['សំណួរ', s.asked, ''], ['មានចម្លើយ', s.hit, '8 ក្នុង 10'], ['សមាជិកថ្មី', s.joined, ''], ['បើកមើលជំហានដំបូង', s.steps, '']])}`,
     hours: (h) => (h < 48 ? `${h} ម៉ោង` : `${Math.round(h / 24)} ថ្ងៃ`),
   },
   en: {
-    setupHelp: (s) => `<b>Setup</b>\n${s}\n\nSend each of these <u>inside its topic</u>:\n<code>/setup reports</code> in Map Issues &amp; Reports\n<code>/setup help</code> in Help &amp; Support\n<code>/setup tips</code> in Tips &amp; Resources\n\n<code>/setup tips off</code> stops the weekly tip\n<code>/setup reset</code> disconnects this group`,
+    setupHelp: (rows) => `${h('Setup')}${facts(rows)}${p('Send each of these <u>inside its topic</u>:')}${table(['Command', 'For'], [[code('/setup reports'), 'Map Issues &amp; Reports'], [code('/setup help'), 'Help &amp; Support'], [code('/setup tips'), 'Tips &amp; Resources'], [code('/setup tips off'), 'Stops the weekly tip'], [code('/setup reset'), 'Disconnects this group']])}`,
     set: (what) => `This topic is now used for: <b>${what}</b>.`,
     tipsOff: 'The weekly tip is off.',
     otherGroup: 'This bot is already connected to another group.',
-    reset: 'This group is disconnected. The old requests are still stored. To erase all test requests, send <code>/setup erase yes</code>.',
+    reset: p(`This group is disconnected. The old requests are still stored. To erase all test requests, send ${code('/setup erase yes')}.`),
     erased: 'All requests and questions are erased.',
-    eraseHow: 'This erases every request and question, and can’t be undone. First send <code>/setup reset</code>, then <code>/setup erase yes</code>.',
+    eraseHow: p(`This erases every request and question, and can’t be undone. First send ${code('/setup reset')}, then ${code('/setup erase yes')}.`),
     groupOnly: 'Please send this command in the group.',
     parts: { reports: 'map requests', help: 'questions', tips: 'the weekly tip' },
     notSet: 'not set', isSet: 'set',
     noRequest: (n) => `There is no <b>request ${n || '?'}</b>.`,
-    closeHow: 'How to use it: <code>/close 12</code>, or <code>/close 12 14 reason</code>. The person who asked sees the reason.',
-    deleteHow: 'How to use it: <code>/delete 12</code>',
+    closeHow: p(`How to use it: ${code('/close 12')}, or ${code('/close 12 14 reason')}. The person who asked sees the reason.`),
+    deleteHow: p(`How to use it: ${code('/delete 12')}`),
     notLive: (n) => `<b>Request ${n}</b> isn’t open. If you need to, open it again first.`,
     ownAccount: 'Please send me this command in a private chat, from your own account. Here, everyone would see the answer.',
     cardPage: (p, all) => `Page ${p} of ${all}. Another page: /card ${p < all ? p + 1 : 1}`,
     closed: (n) => `<b>Request ${n}</b> is closed.`,
     deleted: (n) => `<b>Request ${n}</b> is deleted.`,
     merged: (a, b) => `<b>Request ${a}</b> is merged into <b>request ${b}</b>.`,
-    mergeHow: 'How to use it: <code>/merge 12 9</code> (request 12 is the same as request 9)',
-    cardHow: 'See a card: <code>/card none</code>\nChange the Khmer: <code>/card none km new text</code>\nChange the English: <code>/card none en new text</code>\nChange the title: <code>/card none title new title</code>\nAdd search words: <code>/card none add word, word</code>\nHide or show: <code>/card none hide</code> or <code>/card none show</code>\nConfirm the rule: <code>/card alley approve</code>\nBack to the original: <code>/card none reset</code>',
+    mergeHow: p(`How to use it: ${code('/merge 12 9')} (request 12 is the same as request 9)`),
+    cardHow: facts([['See a card', `${code('/card none')}`], ['Change the Khmer', `${code('/card none km new text')}`], ['Change the English', `${code('/card none en new text')}`], ['Change the title', `${code('/card none title new title')}`], ['Add search words', `${code('/card none add word, word')}`], ['Hide or show', `${code('/card none hide')} or ${code('/card none show')}`], ['Confirm the rule', `${code('/card alley approve')}`], ['Back to the original', `${code('/card none reset')}`]]),
     noCard: 'There is no such card. Send /card for the list.',
     cardSaved: (t, key) => `Card saved: <b>${t}</b> (<code>${key}</code>)`,
-    saveHow: 'Reply to the message or voice note that holds the answer with:\n<code>/save parking Parking lots</code>\n\nThe first word is the card’s short name in Latin letters, then comes the title. If you write only a Khmer title, I’ll choose the short name. Text on a second line is used in place of that message. Please ask the speaker first before saving a voice note.',
+    saveHow: `${p('Reply to the message or voice note that holds the answer with:')}${p(code('/save parking Parking lots'))}${p('The first word is the card’s short name in Latin letters, then comes the title. If you write only a Khmer title, I’ll choose the short name. Text on a second line is used in place of that message. Please ask the speaker first before saving a voice note.')}`,
     tooLong: 'The text is too long. Please keep it under 1,500 characters.',
     missedNone: 'There are no unanswered questions.',
     missedTitle: 'Questions I couldn’t answer:',
     exportSent: 'I sent the file to your private chat.',
     exportFail: 'Please open a private chat with me, press Start, then send /export again.',
-    stats: (s) => `<b>Last 28 days</b>\nNew requests: <b>${s.made}</b>\nClosed: <b>${s.done} (${s.share})</b>\nMedian time until someone takes one: <b>${s.median}</b>\nQuestions: <b>${s.asked}</b>, answered <b>${s.hit}</b>\nNew members: <b>${s.joined}</b>, first steps opened <b>${s.steps}</b> times\n\nTargets: close 7 in 10, take within 2 days, answer 8 in 10`,
+    stats: (s) => `${h('Last 28 days')}${table(['', 'Number', 'Target'], [['New requests', s.made, ''], ['Closed', `${s.done} (${s.share})`, '7 in 10'], ['Median time until someone takes one', s.median, 'within 2 days'], ['Questions', s.asked, ''], ['Answered', s.hit, '8 in 10'], ['New members', s.joined, ''], ['First steps opened', s.steps, '']])}`,
     hours: (h) => (h < 48 ? `${h} hours` : `${Math.round(h / 24)} days`),
   },
 };
@@ -1162,6 +1260,8 @@ M.link = (() => {
 // Finds a place in what a member sent: a Waze link, a Google Maps link, a
 // Telegram location or typed coordinates. It only reads the text of the link.
 // Nothing is ever fetched from Waze or Google.
+
+const { messageText } = M.rich;
 
 const HOSTS = new Set(['waze.com', 'www.waze.com', 'beta.waze.com', 'ul.waze.com']);
 const GOOGLE = new Set(['maps.google.com', 'www.google.com', 'google.com', 'maps.google.com.kh', 'www.google.com.kh', 'google.com.kh']);
@@ -1313,14 +1413,14 @@ function typedPlace(text) {
  * null, and note is the member's own text with links and the command removed.
  */
 function placeFromMessage(m, args) {
-  const body = args !== undefined ? args : m?.text || m?.caption || '';
+  const body = args !== undefined ? args : messageText(m);
   const note = cleanNote(body);
   const loc = m?.location || m?.venue?.location;
   if (loc) {
     const p = point(loc.latitude, loc.longitude);
     if (p) return { place: { ...p, zoom: 17, objects: {}, kind: 'location' }, note };
   }
-  const urls = (m?.text || m?.caption || body).match(URL_RE) || [];
+  const urls = (messageText(m) || body).match(URL_RE) || [];
   for (const e of [...(m?.entities || []), ...(m?.caption_entities || [])]) if (e.type === 'text_link' && e.url) urls.push(e.url);
   let bad;
   for (const raw of urls) {
@@ -1738,6 +1838,7 @@ const { rank, isSmallTalk, cut, GOOD, MAYBE } = M.match;
 const { placeFromMessage, inCambodia, metresBetween, editorUrl, appUrl, groupMessageUrl, cleanNote, latinDigits } = M.link;
 const { provinceAt, provinceName } = M.provinces;
 const { makeStore } = M.store;
+const { isRich, classic, messageText, blocks, h, foot, quote, fold, facts, table, map } = M.rich;
 
 const DAY = 86400;
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -1746,6 +1847,8 @@ const spot = (i) => `\u0001${i}\u0001`; // where a name goes in a stored post
 const btn = (text, data) => ({ text, callback_data: data });
 const link = (text, url) => ({ text, url });
 const page = (text, url) => ({ text, web_app: { url } }); // opens inside Telegram; private chats only
+const copyBtn = (text, value) => (value.length <= 256 ? { text, copy_text: { text: value } } : null); // Telegram's limit
+const coordsOf = (r) => `${r.lat}, ${r.lon}`;
 const LIVE = ['open', 'taken', 'high'];
 
 // A plain grey 640 x 360 picture. It takes the place of a member's photo.
@@ -1822,10 +1925,28 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
   const markup = (rows) => (rows?.length ? { inline_keyboard: rows.map((r) => r.filter(Boolean)).filter((r) => r.length) } : undefined);
 
   function base(text, rows) {
-    const p = { text, parse_mode: 'HTML', link_preview_options: { is_disabled: true } };
+    const p = isRich(text) ? { rich_message: { html: text } } : { text, parse_mode: 'HTML', link_preview_options: { is_disabled: true } };
     const m = markup(rows);
     if (m) p.reply_markup = m;
     return p;
+  }
+
+  /** The same message without the rich blocks, for when Telegram refuses them. */
+  function plainer({ rich_message, ...p }, e) {
+    if (e?.code !== 400 && e?.code !== 404) throw e;
+    if (/chat not found|not modified|expired|too old/i.test(e.description || '')) throw e;
+    log(`rich message refused: ${e.description || e.message}`);
+    return { ...p, ...base(classic(rich_message.html)), ...(p.reply_markup ? { reply_markup: p.reply_markup } : {}) };
+  }
+
+  async function send(p) {
+    if (!p.rich_message) return api.sendMessage(p);
+    try { return await api.sendRichMessage(p); } catch (e) { return api.sendMessage(plainer(p, e)); }
+  }
+
+  async function edit(method, p) {
+    if (!p.rich_message) return api[method](p);
+    try { return await api[method](p); } catch (e) { return api[method](plainer(p, e)); }
   }
 
   /** An edit that changes nothing is refused by Telegram, but it isn't a failure. */
@@ -1842,33 +1963,33 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
    * Telegram allows it (a hidden command or a button tap in the last 15
    * seconds); otherwise it is a quiet reply.
    */
-  async function say(ctx, text, rows, { edit = true } = {}) {
+  async function say(ctx, text, rows, { edit: inPlace = true } = {}) {
     const p = base(text, rows);
     if (ctx.isPrivate) {
-      if (ctx.cb && edit && ctx.message?.message_id && ctx.message.text) {
-        const ok = await editOr(() => api.editMessageText({ chat_id: ctx.chatId, message_id: ctx.message.message_id, ...p }));
+      if (ctx.cb && inPlace && ctx.message?.message_id && (ctx.message.text || ctx.message.rich_message)) {
+        const ok = await editOr(() => edit('editMessageText', { chat_id: ctx.chatId, message_id: ctx.message.message_id, ...p }));
         if (ok) return ok;
       }
-      return api.sendMessage({ chat_id: ctx.chatId, ...p });
+      return send({ chat_id: ctx.chatId, ...p });
     }
     if (ctx.cb) {
       const eph = ctx.message?.ephemeral_message_id;
-      if (eph && edit) {
-        const ok = await editOr(() => api.editEphemeralMessageText({ chat_id: ctx.chatId, receiver_user_id: ctx.userId, ephemeral_message_id: eph, ...p }));
+      if (eph && inPlace) {
+        const ok = await editOr(() => edit('editEphemeralMessageText', { chat_id: ctx.chatId, receiver_user_id: ctx.userId, ephemeral_message_id: eph, ...p }));
         if (ok) return ok;
       }
-      const sent = await quietly(() => api.sendMessage({ chat_id: ctx.chatId, ...p, ephemeral_message_parameters: { callback_query_id: ctx.cb.id } }));
+      const sent = await quietly(() => send({ chat_id: ctx.chatId, ...p, ephemeral_message_parameters: { callback_query_id: ctx.cb.id } }));
       if (sent) return sent;
-      return quietly(() => api.sendMessage({ chat_id: ctx.userId, ...p }));
+      return quietly(() => send({ chat_id: ctx.userId, ...p }));
     }
     if (ctx.message.ephemeral_message_id) {
       const hidden = { chat_id: ctx.chatId, ...p, ephemeral_message_parameters: { receiver_user_id: ctx.userId }, reply_parameters: { ephemeral_message_id: ctx.message.ephemeral_message_id } };
-      const sent = await quietly(() => api.sendMessage(hidden));
+      const sent = await quietly(() => send(hidden));
       if (sent) return sent;
-      const direct = await quietly(() => api.sendMessage({ chat_id: ctx.userId, ...p }));
+      const direct = await quietly(() => send({ chat_id: ctx.userId, ...p }));
       if (direct) return direct;
     }
-    return api.sendMessage({
+    return send({
       chat_id: ctx.chatId,
       ...(ctx.threadId ? { message_thread_id: ctx.threadId } : {}),
       ...p,
@@ -1937,7 +2058,7 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
   async function cardView(ctx, card, { question = null, cards = null } = {}) {
     const L = ctx.L;
     const t = T[L];
-    const text = `<b>${esc(card.title[L])}</b>\n\n${card.body[L]}${card.pending ? `\n\n${t.pending}` : ''}`;
+    const text = `${h(esc(card.title[L]))}${blocks(card.body[L])}${card.pending ? foot(t.pending) : ''}`;
     const rows = [];
     if (card.voice) rows.push([btn(t.listen, `v:${card.key}`)]);
     for (const l of card.links || []) rows.push([link(l[L], l.url)]);
@@ -1990,7 +2111,7 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
 
   /** Posts a message that names members, and remembers where the names are. */
   async function postNamed(kind, where, html, people, { rows, request = null, ...more } = {}) {
-    const sent = await quietly(() => api.sendMessage({ ...where, ...base(withNames(html, people), rows), ...more }));
+    const sent = await quietly(() => send({ ...where, ...base(withNames(html, people), rows), ...more }));
     if (sent && people.length) await store.addPost({ chatId: where.chat_id, messageId: sent.message_id, kind, request, html, people });
     return sent;
   }
@@ -2000,7 +2121,7 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
   /** Takes one of the bot's own messages away. After 48 hours Telegram allows only an edit. */
   async function takeAway(chatId, messageId) {
     const gone = await quietly(() => api.deleteMessage({ chat_id: chatId, message_id: messageId }));
-    if (!gone) await quietly(() => api.editMessageText({ chat_id: chatId, message_id: messageId, ...base(GROUP.removed) }));
+    if (!gone) await quietly(() => edit('editMessageText', { chat_id: chatId, message_id: messageId, ...base(GROUP.removed) }));
   }
 
   async function postQuestion(ctx, id) {
@@ -2028,22 +2149,28 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
     const k = T.km;
     const type = CARD_TYPES[r.type] || CARD_TYPES.other;
     const st = STATUS[r.status];
-    const lines = [
-      `<b>${k.cardTitle(r.id, type.km)}</b>`,
-      `<b>${k.place}៖</b> ${provinceName(r.province, 'km')}`,
-    ];
-    if (r.note) lines.push(`<b>${k.note}៖</b>\n<blockquote>${esc(r.note)}</blockquote>`);
-    if (r.asker_name) lines.push(`<b>${k.from}៖</b> ${esc(r.asker_name)}`);
-    if (r.helper_name && ['taken', 'done'].includes(r.status)) lines.push(`<b>${k.helper}៖</b> ${esc(r.helper_name)}`);
-    lines.push(`<b>${k.status}៖</b> ${st.mark} ${st.km}${r.status === 'merged' ? ` (លេខ ${r.merged_into})` : ''}`);
-    lines.push('', `<i>Request ${r.id}: ${type.en}, ${provinceName(r.province, 'en')}. Status: ${st.en}${r.status === 'merged' ? ` (${r.merged_into})` : ''}.</i>`);
+    const merged = r.status === 'merged';
+    const text = [
+      h(k.cardTitle(r.id, type.km)),
+      facts([
+        [k.status, `${st.mark} ${st.km}${merged ? ` (លេខ ${r.merged_into})` : ''}`],
+        [k.place, provinceName(r.province, 'km')],
+        [k.coords, `<code>${coordsOf(r)}</code>`],
+        r.asker_name && [k.from, esc(r.asker_name)],
+        r.helper_name && ['taken', 'done'].includes(r.status) && [k.helper, esc(r.helper_name)],
+      ]),
+      r.note ? quote(esc(r.note), k.note) : '',
+      map(r),
+      foot(`Request ${r.id}: ${type.en}, ${provinceName(r.province, 'en')}. Status: ${st.en}${merged ? ` (${r.merged_into})` : ''}.`),
+    ].join('');
     const rows = [];
     if (r.status === 'open') rows.push([btn(k.take, `r:${r.id}:t`), btn(k.high, `r:${r.id}:h`)]);
     if (r.status === 'taken') rows.push([btn(k.done, `r:${r.id}:d`), btn(k.high, `r:${r.id}:h`)], [btn(k.giveBack, `r:${r.id}:g`)]);
     if (r.status === 'high') rows.push([btn(k.take, `r:${r.id}:t`), btn(k.done, `r:${r.id}:d`)]);
     if (['done', 'closed', 'merged'].includes(r.status)) rows.push([btn(k.reopen, `r:${r.id}:o`)]);
     rows.push([link(k.openEditor, editorUrl(r)), link(k.openWaze, appUrl(r))]);
-    return [lines.join('\n'), rows];
+    rows.push([copyBtn(k.copyCoords, coordsOf(r)), copyBtn(k.copyLink, editorUrl(r))]);
+    return [text, rows];
   }
 
   /** Brings the card in the group in line with the database. */
@@ -2052,8 +2179,8 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
     if (!r?.message_id) return;
     const [text, rows] = requestCard(r);
     const at = { chat_id: r.chat_id, message_id: r.message_id };
-    if (r.has_photo) await quietly(() => api.editMessageCaption({ ...at, caption: text, parse_mode: 'HTML', reply_markup: markup(rows) }));
-    else await quietly(() => api.editMessageText({ ...at, ...base(text, rows) }));
+    if (r.has_photo) await quietly(() => api.editMessageCaption({ ...at, caption: classic(text), parse_mode: 'HTML', reply_markup: markup(rows) }));
+    else await quietly(() => edit('editMessageText', { ...at, ...base(text, rows) }));
   }
 
   /**
@@ -2076,7 +2203,7 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
       if (x.kind === 'notice' || x.kind === 'welcome') await takeAway(x.chat_id, x.message_id);
       else {
         const rows = x.kind === 'weekly' ? await weeklyRows() : [];
-        await quietly(() => api.editMessageText({ chat_id: x.chat_id, message_id: x.message_id, ...base(withNames(x.html, people), rows) }));
+        await quietly(() => edit('editMessageText', { chat_id: x.chat_id, message_id: x.message_id, ...base(withNames(x.html, people), rows) }));
       }
       if (slowDown.times > before) return true;
       await store.postDone(x.id, keep && x.kind !== 'notice' && x.kind !== 'welcome');
@@ -2207,16 +2334,16 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
     const [text, rows] = requestCard(r);
     const where = { chat_id: home.chat, ...thread(home.reports) };
     let sent = null;
-    if (r.photo) sent = await quietly(() => api.sendPhoto({ ...where, photo: r.photo, caption: text, parse_mode: 'HTML', reply_markup: markup(rows) }));
+    if (r.photo) sent = await quietly(() => api.sendPhoto({ ...where, photo: r.photo, caption: classic(text), parse_mode: 'HTML', reply_markup: markup(rows) }));
     const withPhoto = Boolean(sent);
-    if (!sent) sent = await quietly(() => api.sendMessage({ ...where, ...base(text, rows) }));
+    if (!sent) sent = await quietly(() => send({ ...where, ...base(text, rows) }));
     if (!sent) {
       await store.dropRequest(r.id);
       return say(ctx, t.postFailed);
     }
     await store.setPosted(r.id, home.chat, home.reports, sent.message_id, withPhoto);
     const url = groupMessageUrl(home.chat, sent.message_id, home.reports);
-    return say(ctx, t.created(r.id), [url ? [link(t.seePost, url)] : [], [btn(t.cancelMine, `k:${r.id}`)]]);
+    return say(ctx, t.created(r.id, TYPES[type][ctx.L], placeName(r, ctx.L), coordsOf(r)), [url ? [link(t.seePost, url)] : [], [btn(t.cancelMine, `k:${r.id}`)]]);
   }
 
   /** The person who asked takes their own request back. */
@@ -2237,7 +2364,7 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
     const live = list.filter((r) => LIVE.includes(r.status));
     const rows = [];
     for (let i = 0; i < live.length; i += 2) rows.push(live.slice(i, i + 2).map((r) => btn(t.mineCancel(r.id), `k:${r.id}`)));
-    return say(ctx, [`<b>${t.mineTitle}</b>`, '', ...list.map((r) => `${line(r, ctx.L)}: ${STATUS[r.status][ctx.L]}`)].join('\n'), rows);
+    return say(ctx, listOf(t.mineTitle, list, ctx.L, { withStatus: true }), rows);
   }
 
   async function act(ctx, id, action) {
@@ -2284,7 +2411,7 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
     if (!r.asker_id) return;
     const L = (await store.lang(r.asker_id)) || config.defaultLang;
     const url = groupMessageUrl(r.chat_id, r.message_id, r.thread_id);
-    const direct = await quietly(() => api.sendMessage({ chat_id: r.asker_id, ...base(T[L][what](r.id, extra), [
+    const direct = await quietly(() => send({ chat_id: r.asker_id, ...base(T[L][what](r.id, extra), [
       url ? [link(T[L].seePost, url)] : [],
       what === 'tellDone' ? [btn(T[L].notFixed, `r:${r.id}:o`)] : [],
     ]) }));
@@ -2300,16 +2427,24 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
     if (!r.helper_id) return;
     const L = (await store.lang(r.helper_id)) || config.defaultLang;
     const url = groupMessageUrl(r.chat_id, r.message_id, r.thread_id);
-    await quietly(() => api.sendMessage({ chat_id: r.helper_id, ...base(T[L][what](r.id), url ? [[link(T[L].seePost, url)]] : []) }));
+    await quietly(() => send({ chat_id: r.helper_id, ...base(T[L][what](r.id), url ? [[link(T[L].seePost, url)]] : []) }));
   }
 
   // -------------------------------------------------------------- open list
 
-  function line(r, L) {
-    const url = groupMessageUrl(r.chat_id, r.message_id, r.thread_id);
-    const title = `${r.id}. ${CARD_TYPES[r.type][L]}`;
-    const days = Math.floor((now() - r.created_at) / DAY);
-    return `${STATUS[r.status].mark} ${url ? `<a href="${url}">${title}</a>` : title}, ${provinceName(r.province, L)}, ${days ? T[L].days(days) : T[L].today}`;
+  /** Requests as a table. The number opens the card in the group. */
+  function listOf(title, list, L, { withStatus = false, extra = () => '' } = {}) {
+    const cells = (r) => {
+      const url = groupMessageUrl(r.chat_id, r.message_id, r.thread_id);
+      const days = Math.floor((now() - r.created_at) / DAY);
+      const no = `${STATUS[r.status].mark} ${r.id}`;
+      return [
+        url ? `<a href="${url}">${no}</a>` : no,
+        `${CARD_TYPES[r.type][L]}${withStatus ? `<br><i>${STATUS[r.status][L]}</i>` : ''}`,
+        `${provinceName(r.province, L)}<br><i>${days ? T[L].days(days) : T[L].today}${extra(r)}</i>`,
+      ];
+    };
+    return `${title ? h(title.replace(/[:៖]$/, '')) : ''}${table(T[L].columns, list.map(cells))}`;
   }
 
   async function openList(ctx, province = null, page = 0) {
@@ -2331,9 +2466,9 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
     if (!list.length) return say(ctx, t.openNone);
     const size = 8;
     const p = Math.max(0, Math.min(page, Math.ceil(list.length / size) - 1));
-    const text = [`<b>${t.openTitle(list.length)}</b>`, '', ...list.slice(p * size, p * size + size).map((r) => line(r, ctx.L)), '', `${Object.entries(STATUS).filter(([k]) => LIVE.includes(k)).map(([, s]) => `${s.mark} ${s[ctx.L]}`).join('\n')}`];
+    const text = listOf(t.openTitle(list.length), list.slice(p * size, p * size + size), ctx.L) + foot(LIVE.map((k) => `${STATUS[k].mark} ${STATUS[k][ctx.L]}`).join('<br>'));
     const key = province || 'all';
-    return say(ctx, text.join('\n'), [
+    return say(ctx, text, [
       [p > 0 ? btn(t.prev, `o:${key}:${p - 1}`) : null, (p + 1) * size < list.length ? btn(t.next, `o:${key}:${p + 1}`) : null],
       [province && counts.size > 1 && all.length > 8 ? btn(t.back, 'o') : null],
     ]);
@@ -2350,7 +2485,7 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
       .slice(0, 8);
     const back = [[btn(t.reportHere, `d:${draft.id}`)]];
     if (!near.length) return say(ctx, t.nearNone(config.nearbyKm), back);
-    return say(ctx, [`<b>${t.nearTitle}</b>`, '', ...near.map((x) => `${line(x.r, ctx.L)}, ${x.km < 10 ? x.km.toFixed(1) : Math.round(x.km)} km`)].join('\n'), back);
+    return say(ctx, listOf(t.nearTitle, near.map((x) => x.r), ctx.L, { extra: (r) => { const { km } = near.find((x) => x.r === r); return `, ${km < 10 ? km.toFixed(1) : Math.round(km)} km`; } }), back);
   }
 
   // ------------------------------------------------------------------- quiz
@@ -2407,7 +2542,7 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
       await store.eraseEverything();
       return say(ctx, A.erased);
     }
-    const state = ['reports', 'help', 'tips'].map((k) => `• ${A.parts[k]}: ${home.chat && home[k] !== null ? A.isSet : A.notSet}`).join('\n');
+    const state = ['reports', 'help', 'tips'].map((k) => [A.parts[k], home.chat && home[k] !== null ? `✅ ${A.isSet}` : `⬜ ${A.notSet}`]);
     return say(ctx, A.setupHelp(state));
   }
 
@@ -2423,16 +2558,15 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
       const pages = Math.ceil(cards.length / size);
       const p = Math.max(1, Math.min(Number(page[0]) || 1, pages));
       const mark = (c) => [c.hidden && 'hidden', c.pending && 'pending', c.own ? 'new' : c.changed && 'edited'].filter(Boolean).join(', ');
-      const list = cards.slice((p - 1) * size, p * size).map((c) => `<code>${esc(c.key)}</code> ${esc(c.title[ctx.L])}${mark(c) ? ` <i>(${mark(c)})</i>` : ''}`);
-      if (pages > 1) list.push('', A.cardPage(p, pages));
-      return say(ctx, `${list.join('\n')}\n\n${A.cardHow}`);
+      const list = cards.slice((p - 1) * size, p * size).map((c) => [`<code>${esc(c.key)}</code>`, `${esc(c.title[ctx.L])}${mark(c) ? ` <i>(${mark(c)})</i>` : ''}`]);
+      return say(ctx, `${facts(list)}${pages > 1 ? `<p>${A.cardPage(p, pages)}</p>` : ''}${fold('/card …', A.cardHow)}`);
     }
     const key = m[1].toLowerCase();
     const verb = (m[2] || '').toLowerCase();
     const value = (m[3] || '').trim();
     const card = cards.find((c) => c.key === key);
     if (!card) return say(ctx, A.noCard);
-    if (!verb) return say(ctx, `<code>${esc(card.key)}</code>\n<b>${esc(card.title.km)}</b>\n${card.body.km}\n\n<b>${esc(card.title.en)}</b>\n${card.body.en}`);
+    if (!verb) return say(ctx, `<p><code>${esc(card.key)}</code></p>${h(esc(card.title.km))}${blocks(card.body.km)}<hr/>${h(esc(card.title.en))}${blocks(card.body.en)}`);
     if (checkText(value)) return say(ctx, A.tooLong);
     const own = async (patch) => store.saveCard(key, patch);
     if ((verb === 'km' || verb === 'en') && value) await own({ [verb]: esc(value) });
@@ -2462,7 +2596,7 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
       m = [null, `card${n}`, head.trim()];
     }
     const src = ctx.message.reply_to_message;
-    const text = rest.join('\n').trim() || src?.text || src?.caption || '';
+    const text = rest.join('\n').trim() || messageText(src);
     const voice = src?.voice?.file_id || null;
     if (!m || (!text && !voice)) return say(ctx, A.saveHow);
     if (checkText(text)) return say(ctx, A.tooLong);
@@ -2518,7 +2652,7 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
           const at = { chat_id: r.chat_id, message_id: r.message_id };
           const text = A.deleted(r.id);
           await blankPhoto(r);
-          await quietly(() => (r.has_photo ? api.editMessageCaption({ ...at, caption: text, parse_mode: 'HTML' }) : api.editMessageText({ ...at, ...base(text) })));
+          await quietly(() => (r.has_photo ? api.editMessageCaption({ ...at, caption: text, parse_mode: 'HTML' }) : edit('editMessageText', { ...at, ...base(text) })));
         }
       }
       for (const x of await store.postsOf('notice', r.id)) {
@@ -2547,11 +2681,11 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
       const list = [];
       let size = 0;
       for (const r of rows) {
-        const item = `• ${esc(r.text)}`;
+        const item = `<li>${esc(r.text)}</li>`;
         if ((size += item.length) > 3800) break;
         list.push(item);
       }
-      return say(ctx, `<b>${A.missedTitle}</b>\n\n${list.join('\n')}`);
+      return say(ctx, `${h(A.missedTitle.replace(/[:៖]$/, ''))}<ul>${list.join('')}</ul>`);
     }
     if (cmd === 'stats') return say(ctx, A.stats(await stats(A)));
     if (cmd === 'export') {
@@ -2594,7 +2728,7 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
     const people = m.new_chat_members.filter((u) => !u.is_bot);
     if (home.chat !== m.chat.id) {
       const me = await username();
-      if (!home.chat && m.new_chat_members.some((u) => u.is_bot && u.username === me)) await quietly(() => api.sendMessage({ chat_id: m.chat.id, ...base(GROUP.added) }));
+      if (!home.chat && m.new_chat_members.some((u) => u.is_bot && u.username === me)) await quietly(() => send({ chat_id: m.chat.id, ...base(GROUP.added) }));
       return;
     }
     if (!people.length) return;
@@ -2797,12 +2931,12 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
     const done = await store.closedSince(now() - 7 * DAY);
     if (!live.length && !done.length) return null;
     const lines = [GROUP.weekly(done.length, live.length)];
-    if (live.length) lines.push(GROUP.weeklyAsk, '', ...live.slice(0, config.weeklyMaxItems).map((r) => line(r, 'km')));
+    if (live.length) lines.push(GROUP.weeklyAsk, listOf('', live.slice(0, config.weeklyMaxItems), 'km'));
     else lines.push(GROUP.weeklyClear);
     const people = [...new Map(done.filter((r) => r.helper_id && r.helper_name).map((r) => [r.helper_id, r.helper_name]))].slice(0, 12);
-    if (people.length) lines.push('', GROUP.weeklyThanks(people.map((_, i) => spot(i)).join(', ')));
-    lines.push('', GROUP.weeklyEn(done.length, live.length));
-    return postNamed('weekly', { chat_id: home.chat, ...thread(home.reports) }, lines.join('\n'), people, { rows: await weeklyRows() });
+    if (people.length) lines.push(GROUP.weeklyThanks(people.map((_, i) => spot(i)).join(', ')));
+    lines.push(GROUP.weeklyEn(done.length, live.length));
+    return postNamed('weekly', { chat_id: home.chat, ...thread(home.reports) }, lines.join(''), people, { rows: await weeklyRows() });
   }
 
   async function weeklyRows() {
@@ -2820,7 +2954,7 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
     const card = cards[n];
     const at = { chat_id: home.chat, ...thread(home.tips) };
     const url = await privateUrl('quiz');
-    await api.sendMessage({ ...at, ...base(`${GROUP.tip(esc(card.title.km))}\n\n${card.body.km}`, url ? [[link('សំណួរបន្ថែម / More questions', url)]] : []) });
+    await send({ ...at, ...base(`${GROUP.tip(esc(card.title.km))}${blocks(card.body.km)}`, url ? [[link('សំណួរបន្ថែម / More questions', url)]] : []) });
     // Only now, so a tip that couldn't be sent comes again next week.
     await store.setSetting('tip_index', n + 1);
     return api.sendPoll({ ...at, ...pollFor(card, 'km'), disable_notification: true });
@@ -2835,7 +2969,7 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
       if (r.helper_id) {
         const L = (await store.lang(r.helper_id)) || config.defaultLang;
         const url = groupMessageUrl(r.chat_id, r.message_id, r.thread_id);
-        await quietly(() => api.sendMessage({ chat_id: r.helper_id, ...base(T[L].tellStale(r.id, config.staleDays), url ? [[link(T[L].seePost, url)]] : []) }));
+        await quietly(() => send({ chat_id: r.helper_id, ...base(T[L].tellStale(r.id, config.staleDays), url ? [[link(T[L].seePost, url)]] : []) }));
       }
     }
     const before = now() - config.keepPeopleDays * DAY;
@@ -3030,6 +3164,7 @@ const bad = (d, code = 400) => { throw new BotApiError(code, d); };
 const bytes = (s) => new TextEncoder().encode(s).length;
 
 function plain(html) {
+  if (/^<(h3|p|table|footer)\b/.test(html)) return richPlain(html);
   const stack = [];
   const out = html.replace(/<(\/?)([a-z]+)([^>]*)>/g, (_, close, tag, attrs) => {
     if (!['b', 'i', 'u', 'code', 'a', 'blockquote'].includes(tag)) bad(`can't parse entities: unsupported tag ${tag}`);
@@ -3044,6 +3179,36 @@ function plain(html) {
   return out.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
 }
 
+// The block tags and inline tags of rich messages that the bot uses. The real
+// parser is stricter about some things and looser about others; these were tried
+// on the live bot.
+const RICH = new Set(['h3', 'h4', 'p', 'table', 'tr', 'th', 'td', 'ol', 'ul', 'li', 'blockquote', 'cite', 'details', 'summary', 'footer', 'b', 'i', 'u', 'code', 'a', 'tg-button']);
+const VOID = new Set(['br', 'hr', 'tg-map']);
+function richPlain(html) {
+  const stack = [];
+  const inline = ['th', 'td', 'p', 'h3', 'h4', 'summary', 'footer', 'cite'];
+  const out = html.replace(/<(\/?)([a-z][a-z0-9-]*)([^<>]*?)(\/?)>/g, (_, close, tag, attrs) => {
+    if (VOID.has(tag)) return tag === 'br' ? '\n' : '';
+    if (!RICH.has(tag)) bad(`unknown rich tag ${tag}`);
+    if (close) {
+      if (stack.pop() !== tag) bad(`rich tag ${tag} is not closed in order`);
+      return ['th', 'td'].includes(tag) ? ' ' : ['h3', 'h4', 'p', 'tr', 'li', 'summary', 'footer', 'blockquote'].includes(tag) ? '\n' : '';
+    }
+    if (['h3', 'h4', 'p', 'table', 'ol', 'ul', 'details', 'footer', 'blockquote'].includes(tag) && stack.some((x) => inline.includes(x))) bad(`${tag} inside ${stack.at(-1)}`);
+    if (tag === 'tg-button') {
+      const m = /^ type="copy_text" text="([^"]*)"$/.exec(attrs);
+      if (!m || !m[1] || m[1].length > 256) bad('bad copy button');
+    }
+    stack.push(tag);
+    return '';
+  });
+  if (stack.length) bad('a rich tag is not closed');
+  if (/[<>]/.test(out) || /&(?!amp;|lt;|gt;|quot;)/.test(out)) bad('character must be escaped');
+  if (out.length > 32768) bad('rich message is too long');
+  if ((html.match(/<(p|li|tr|h3|h4|details|blockquote|footer|table|ol|ul)\b/g) || []).length > 500) bad('too many blocks');
+  return out.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&').trim();
+}
+
 function checkMarkup(m, chat) {
   if ((m?.inline_keyboard || []).flat().length > 100) bad('reply markup is too long');
   for (const row of m?.inline_keyboard || []) {
@@ -3052,9 +3217,10 @@ function checkMarkup(m, chat) {
       if (!b.text) bad('button text is empty');
       if (b.callback_data !== undefined && (bytes(b.callback_data) < 1 || bytes(b.callback_data) > 64)) bad('BUTTON_DATA_INVALID');
       if (b.url !== undefined && !/^https:\/\//.test(b.url)) bad('BUTTON_URL_INVALID');
+      if (b.copy_text && !(b.copy_text.text.length >= 1 && b.copy_text.text.length <= 256)) bad('BUTTON_COPY_TEXT_INVALID');
       if (b.web_app && chat?.type !== 'private') bad('BUTTON_TYPE_INVALID');
       if (b.web_app && !/^https:\/\//.test(b.web_app.url)) bad('BUTTON_URL_INVALID');
-      if ([b.url, b.callback_data, b.web_app].filter((x) => x !== undefined).length !== 1) bad('button needs one action');
+      if ([b.url, b.callback_data, b.web_app, b.copy_text].filter((x) => x !== undefined).length !== 1) bad('button needs one action');
     }
   }
 }
@@ -3091,12 +3257,17 @@ function makeTelegram({ now, onChange = () => {}, me = { id: 999, is_bot: true, 
   };
 
   function body(p, key = 'text', max = 4096) {
+    if (key === 'text' && p.rich_message) {
+      if (p.text || p.parse_mode || p.link_preview_options) bad('a rich message has no text');
+      checkMarkup(p.reply_markup, p.ephemeral_message_parameters ? null : chats.get(p.chat_id)?.chat);
+      return { text: richPlain(p.rich_message.html), html: p.rich_message.html, rich: true, reply_markup: p.reply_markup };
+    }
     const t = p[key];
     if (!t && key === 'text') bad('message text is empty');
     const text = p.parse_mode === 'HTML' ? plain(t || '') : t || '';
     if (text.length > max) bad('message is too long');
     checkMarkup(p.reply_markup, p.ephemeral_message_parameters ? null : chats.get(p.chat_id)?.chat);
-    return { [key]: text, html: t, reply_markup: p.reply_markup };
+    return { [key]: text, html: t, rich: false, reply_markup: p.reply_markup };
   }
 
   function deliver(p, content) {
@@ -3134,7 +3305,8 @@ function makeTelegram({ now, onChange = () => {}, me = { id: 999, is_bot: true, 
 
   const methods = {
     getMe: () => me,
-    sendMessage: (p) => deliver(p, body(p)),
+    sendMessage: (p) => (p.rich_message ? bad('message text is empty') : deliver(p, body(p))),
+    sendRichMessage: (p) => (p.rich_message ? deliver(p, body(p)) : bad('rich message is empty')),
     sendPhoto: (p) => deliver(p, { photo: [{ file_id: p.photo }], ...body(p, 'caption', 1024) }),
     sendVoice: (p) => deliver(p, { voice: { file_id: p.voice } }),
     sendDocument: (p) => deliver(p, { document: p.document }),
@@ -3198,7 +3370,8 @@ function makeTelegram({ now, onChange = () => {}, me = { id: 999, is_bot: true, 
     get: (_, name) => async (p = {}) => {
       calls.push([name, p]);
       if (!methods[name]) throw new Error(`the bot called ${name}, which the stand-in doesn't know`);
-      if (tg.fail.has(name)) { const f = tg.fail.get(name); if (typeof f === 'string') bad(f); throw Object.assign(new BotApiError(f.code, f.description), { parameters: f.parameters }); }
+      const down = tg.fail.has(name) ? name : name === 'sendRichMessage' ? 'sendMessage' : name; // no sending at all
+      if (tg.fail.has(down)) { const f = tg.fail.get(down); if (typeof f === 'string') bad(f); throw Object.assign(new BotApiError(f.code, f.description), { parameters: f.parameters }); }
       return methods[name](p);
     },
   });
@@ -3220,7 +3393,7 @@ function makeCache(now) {
   };
 }
 
-return { BotApiError, plain, makeTelegram, makeCache };
+return { BotApiError, plain, richPlain, makeTelegram, makeCache };
 })();
 
 (async () => {
@@ -3297,12 +3470,15 @@ function openApp(what) {
 }
 $('#app button').onclick = () => { $('#app').hidden = true; $('#app iframe').src = 'about:blank'; };
 
+const copyText = (text) => { navigator.clipboard?.writeText(text).catch(() => {}); toast('📋 ' + text); };
 /** Telegram HTML to nodes; only the few tags the bot uses. */
 function rich(html) {
-  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const doc = new DOMParser().parseFromString(html.replace(/(<tg-map[^>]*)\/>/g, '$1></tg-map>'), 'text/html');
   const copy = (from, to) => { for (const n of from.childNodes) {
     if (n.nodeType === 3) to.append(n.data);
-    else if (['B', 'I', 'U', 'CODE', 'A', 'BLOCKQUOTE'].includes(n.tagName)) { const e = document.createElement(n.tagName); if (n.tagName === 'A') wire(e, n.getAttribute('href')); copy(n, e); to.append(e); }
+    else if (n.tagName === 'TG-BUTTON') { const e = el('button', 'copy', n.textContent); e.type = 'button'; e.onclick = () => copyText(n.getAttribute('text')); to.append(e); }
+    else if (n.tagName === 'TG-MAP') to.append(el('div', 'photo', `🗺️ ${n.getAttribute('lat')}, ${n.getAttribute('long')}`));
+    else if (['B', 'I', 'U', 'CODE', 'A', 'BLOCKQUOTE', 'CITE', 'H3', 'H4', 'P', 'TABLE', 'TBODY', 'TR', 'TH', 'TD', 'OL', 'UL', 'LI', 'DETAILS', 'SUMMARY', 'FOOTER', 'BR', 'HR'].includes(n.tagName)) { const e = document.createElement(n.tagName); if (n.start > 1) e.start = n.start; if (n.tagName === 'A') wire(e, n.getAttribute('href')); copy(n, e); to.append(e); }
   } };
   const f = document.createDocumentFragment(); copy(doc.body, f); return f;
 }
@@ -3321,7 +3497,7 @@ function bubble(m, hiddenOne) {
   if (m.message_id) box.dataset.id = m.message_id;
   if (hiddenOne) box.append(el('div', 'name', UI[ui].only));
   else if (!mine) box.append(el('div', 'name', m.from.is_bot ? 'Map Help (bot)' : m.from.first_name));
-  const b = el('div', 'bub');
+  const b = el('div', 'bub' + (m.rich ? ' rich' : ''));
   if (m.photo) b.append(el('div', 'photo', UI[ui].photo));
   if (m.voice) b.append(UI[ui].voice);
   if (m.document) b.append(UI[ui].file + ': ' + m.document.name);
@@ -3335,7 +3511,7 @@ function bubble(m, hiddenOne) {
       const r = el('div');
       for (const x of row) {
         const e = el(x.url ? 'a' : 'button', '', x.text);
-        if (x.url) wire(e, x.url); else if (x.web_app) e.onclick = () => openApp(new URL(x.web_app.url).searchParams.get('open')); else e.onclick = () => press(m, x.callback_data);
+        if (x.url) wire(e, x.url); else if (x.copy_text) e.onclick = () => copyText(x.copy_text.text); else if (x.web_app) e.onclick = () => openApp(new URL(x.web_app.url).searchParams.get('open')); else e.onclick = () => press(m, x.callback_data);
         r.append(e);
       }
       k.append(r);
