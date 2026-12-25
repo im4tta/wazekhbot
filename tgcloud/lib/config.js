@@ -3,7 +3,7 @@
 
 export const config = {
   // Name and texts shown on the bot's profile (set by tasks/install).
-  name: { km: 'ជំនួយផែនទី', en: 'Map Help' },
+  name: { km: 'Waze KH Help Bot', en: 'Waze KH Help Bot' },
 
   // Language for people who haven't chosen one: 'km' or 'en'.
   defaultLang: 'km',

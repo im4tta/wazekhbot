@@ -86,3 +86,15 @@ test('the page opens at the right place and tidies its address', () => {
   assert.deepEqual(p.seen.opened, [['telegram', 'https://t.me/example'], ['out', 'https://www.waze.com/editor']]);
   assert.equal(open({ search: '?open=join_km', version: 6 }).back, null);
 });
+
+test('pop-ups never show HTML tags, and every other text is valid HTML', async () => {
+  const { T, ADMIN, GROUP } = await import('../tgcloud/lib/texts.js');
+  const { plain } = await import('./support/telegram.mjs');
+  for (const L of ['km', 'en']) {
+    const t = T[L];
+    for (const x of [t.tooFast, t.changed, t.gaveBack, t.gone, t.markedDone, t.markedHigh, t.membersOnly, t.notYours, t.oops, t.reopened, t.tookIt(1), t.takenBy('A')]) assert.doesNotMatch(x, /[<>&]/);
+  }
+  for (const set of [T.km, T.en, ADMIN.km, ADMIN.en, GROUP]) {
+    for (const v of Object.values(set)) if (typeof v !== 'object') plain(String(typeof v === 'function' ? v('1', '2', '3') : v));
+  }
+});

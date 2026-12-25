@@ -1,5 +1,12 @@
 # What changed
 
+## Unreleased
+
+- **Clearer messages.** Request numbers, places, labels and numbers are bold, and notes and questions are shown as quotes. Example commands can be copied with a tap.
+- `tasks/install` fits the hosting's 3-second limit.
+- The bot is now called Waze KH Help Bot.
+- The bot is live, and `learnUrl` holds the address of its lessons page.
+
 ## 1.2.0, 25 December 2026
 
 - **The lessons page opens inside Telegram** as a Mini App, hosted by Telegram beside the bot. Your page is unchanged in `lessons/lessons.html`.

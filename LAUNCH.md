@@ -1,10 +1,10 @@
 # Launch message
 
-Post this only when the group owner has agreed and the test group worked. Replace @BOT with the bot's username.
+Post this only when the group owner has agreed and the test group worked. Replace @wazekhbot with the bot's username.
 
 ## ខ្មែរ
 
-សួស្ដីបងប្អូនទាំងអស់គ្នា! ចាប់ពីថ្ងៃនេះ ក្រុមយើងមាន bot ជំនួយមួយ ឈ្មោះ ជំនួយផែនទី (@BOT)។
+សួស្ដីបងប្អូនទាំងអស់គ្នា! ចាប់ពីថ្ងៃនេះ ក្រុមយើងមាន bot ជំនួយមួយ ឈ្មោះ Waze KH Help Bot (@wazekhbot)។
 
 • មានសំណួរអំពីការកែផែនទី៖ ផ្ញើ /help រួចសរសេរសំណួរជាខ្មែរ ឬអង់គ្លេស។ មានតែអ្នកឃើញចម្លើយ។
 • ឃើញផ្លូវខុស ឬខ្វះ៖ ផ្ញើ /fix ជាមួយតំណ ឬផ្ញើទីតាំង និងរូបថតទៅ bot ក្នុងសារឯកជន។ មើលសំណើរបស់អ្នកដោយផ្ញើ /mine។
@@ -15,7 +15,7 @@ Bot នេះក្រៅផ្លូវការ មិនមែនរបស់
 
 ## English
 
-Hello everyone! From today our group has a helper bot, Map Help (@BOT).
+Hello everyone! From today our group has a helper bot, Waze KH Help Bot (@wazekhbot).
 
 • A question about map editing: send /help and your question in Khmer or English. Only you see the answer.
 • A wrong or missing road: send /fix with the link, or send the location and a photo to the bot in a private message. See your own requests with /mine.

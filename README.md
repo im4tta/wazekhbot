@@ -1,4 +1,4 @@
-# ជំនួយផែនទី / Map Help
+# Waze KH Help Bot
 
 An unofficial Telegram bot for people who edit the Waze map of Cambodia. It answers map-editing questions in Khmer or English, and turns "please fix this road" into a numbered list that somebody finishes.
 
@@ -126,7 +126,7 @@ Any admin of the group can use these. Send `/card`, `/missed`, `/stats` and `/ex
 
 These follow the plan's suggestions. All of them are in `tgcloud/lib/config.js` or one command away.
 
-- Name: ជំនួយផែនទី (Map Help), "unofficial" in its description, no Waze logo
+- Name: Waze KH Help Bot, "unofficial" in its description, no Waze logo
 - Reads only what is sent to it
 - Khmer first, English by choice
 - 5 requests a day for each member (admins have no limit)
@@ -146,7 +146,7 @@ These follow the plan's suggestions. All of them are in `tgcloud/lib/config.js` 
 ## For developers
 
 ```sh
-npm test            # 68 tests, no internet needed
+npm test            # 69 tests, no internet needed
 npm run site        # rebuild site/index.html from lessons/
 npm i --no-save sql.js && npm run practice   # rebuild practice.html
 ```

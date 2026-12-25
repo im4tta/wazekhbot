@@ -39,6 +39,7 @@ section > h2 { font-size: 15px; margin: 0; padding: 10px 14px 6px; }
 .empty { margin: auto; color: var(--soft); text-align: center; max-width: 30ch; }
 .msg { max-width: 88%; align-self: flex-start; }
 .msg.mine { align-self: flex-end; }
+.bub blockquote { margin: 2px 0; padding: 2px 8px; border-left: 3px solid #0b6b4b; }
 .bub { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .mine .bub { background: var(--mine); border-color: #c1e2d1; }
 .only .bub { background: var(--hidden); border-color: var(--hidden-line); }
@@ -188,7 +189,7 @@ function rich(html) {
   const doc = new DOMParser().parseFromString(html, 'text/html');
   const copy = (from, to) => { for (const n of from.childNodes) {
     if (n.nodeType === 3) to.append(n.data);
-    else if (['B', 'I', 'U', 'CODE', 'A'].includes(n.tagName)) { const e = document.createElement(n.tagName); if (n.tagName === 'A') wire(e, n.getAttribute('href')); copy(n, e); to.append(e); }
+    else if (['B', 'I', 'U', 'CODE', 'A', 'BLOCKQUOTE'].includes(n.tagName)) { const e = document.createElement(n.tagName); if (n.tagName === 'A') wire(e, n.getAttribute('href')); copy(n, e); to.append(e); }
   } };
   const f = document.createDocumentFragment(); copy(doc.body, f); return f;
 }
