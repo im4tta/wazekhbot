@@ -192,7 +192,9 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
 
   // ------------------------------------------------------------------- menu
 
-  const coach = makeCoach({ store, now, utcOffsetHours: config.utcOffsetHours, say, toast, btn, link, latinDigits });
+  const coach = makeCoach({ store, now, utcOffsetHours: config.utcOffsetHours, say, toast, btn, link, latinDigits, cut, esc,
+    provinceOf: (r, L) => provinceName(provinceAt(r.lat, r.lon), L),
+    sendPhoto: (ctx, photo) => quietly(() => api.sendPhoto({ chat_id: ctx.chatId, photo })) });
 
   /** The two buttons under the message box in a private chat. */
   const keyboard = (L) => ({ keyboard: [[{ text: T[L].kbMenu }, { text: T[L].kbPlace, request_location: true }]], resize_keyboard: true, is_persistent: true });
@@ -203,6 +205,15 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
     const [fix, ask] = ctx.isPrivate ? [] : [await privateUrl('fix'), await privateUrl('ask')];
     const go = (text, data, url) => (url ? link(text, url) : btn(text, data));
     const lessons = await lessonButton(ctx, 'home');
+    // Without a group the bot is a personal helper.
+    if (ctx.isPrivate && !(await store.home()).chat && (await coach.allowed(ctx.userId))) {
+      return [
+        coach.placeButtons(ctx.L),
+        [btn(t.mAsk, 'h:ask'), btn(t.mTopics, 'm')],
+        [btn(t.mQuiz, 'u:0'), lessons && { ...lessons, text: t.mLessons }],
+        [btn(t.mScript, 'c:roadcheck')],
+      ];
+    }
     return [
       [go(t.mReport, 'h:fix', fix), go(t.mAsk, 'h:ask', ask)],
       [btn(t.mOpen, 'o'), btn(t.mMine, 'h:mine')],
@@ -226,6 +237,7 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
       case 'fix':
       case 'ask': {
         const url = ctx.isPrivate ? null : await privateUrl(what);
+        if (what === 'fix' && !url && !(await store.home()).chat && (await coach.allowed(ctx.userId))) return coach.tap(ctx, 'add');
         return say(ctx, what === 'fix' ? t.reportNow : t.askNow, [url ? [link(what === 'fix' ? t.mReport : t.mAsk, url)] : what === 'fix' ? [btn(t.howLink, 'c:link')] : [btn(t.mTopics, 'm')]]);
       }
       case 'mine': return mine(ctx);
@@ -463,6 +475,14 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
   }
 
   /** /fix, a pasted link or a location. */
+  /** There is no group to work with, or it is paused. */
+  async function notConnected(ctx, home) {
+    const t = T[ctx.L];
+    if (!home.paused) return say(ctx, t.noGroup);
+    const url = ctx.isPrivate ? null : await privateUrl('menu');
+    return say(ctx, t.groupPaused, url ? [[link(t.openPrivate, url)]] : []);
+  }
+
   async function startReport(ctx, args, { quietIfNoLink = false } = {}) {
     const t = T[ctx.L];
     const home = await store.home();
@@ -486,9 +506,11 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
       const text = found.bad === 'short' ? t.linkShort : found.bad ? t.linkNoPlace : ctx.isPrivate ? t.needLinkPrivate : t.needLink;
       return say(ctx, asFile ? `${text}\n\n${t.photoAsFile}` : text, [[btn(t.howLink, 'c:link')]]);
     }
-    if (!home.chat || home.reports === null) return say(ctx, t.noGroup);
+    const personal = !home.chat && ctx.isPrivate && (await coach.allowed(ctx.userId));
+    if (!personal && (!home.chat || home.reports === null)) return notConnected(ctx, home);
     if (!inCambodia(found.place.lat, found.place.lon)) return say(ctx, t.outside, [[btn(t.howLink, 'c:link')]]);
     const waiting = await store.takeWaitingDraft(ctx.userId, now() - 1800);
+    if (personal) return coach.savePlace(ctx, found.place, note || waiting?.note, photo || waiting?.photo);
     const draft = await store.addDraft({ userId: ctx.userId, ...found.place, note: note || waiting?.note, photo: photo || waiting?.photo });
     // A bare location can also mean "what is open around me?".
     if (found.place.kind === 'location' && args === undefined && !waiting) {
@@ -557,7 +579,7 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
     const draft = await store.draft(draftId, ctx.userId);
     if (!draft || draft.lat == null || !Object.keys(TYPES).includes(type)) { await toast(ctx, t.gone); return null; }
     const home = await store.home();
-    if (!home.chat || home.reports === null) return say(ctx, t.noGroup);
+    if (!home.chat || home.reports === null) return notConnected(ctx, home);
     // Asked again here, because several places can be waiting for their type at once.
     const no = await refuse(ctx, draft, home);
     if (no) return no;
@@ -749,7 +771,7 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
   async function openList(ctx, province = null, page = 0) {
     const t = T[ctx.L];
     const home = await store.home();
-    if (!home.chat) return say(ctx, t.noGroup);
+    if (!home.chat) return notConnected(ctx, home);
     if (!(await isMember(ctx, home.chat))) return say(ctx, t.membersOnly);
     const all = await store.live();
     if (!all.length) return say(ctx, t.openNone);
@@ -776,7 +798,7 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
   async function nearList(ctx, draft) {
     const t = T[ctx.L];
     const home = await store.home();
-    if (!home.chat || !(await isMember(ctx, home.chat))) return say(ctx, home.chat ? t.membersOnly : t.noGroup);
+    if (!home.chat || !(await isMember(ctx, home.chat))) return home.chat ? say(ctx, t.membersOnly) : notConnected(ctx, home);
     const near = (await store.live())
       .map((r) => ({ r, km: metresBetween(draft.lat, draft.lon, r.lat, r.lon) / 1000 }))
       .filter((x) => x.km <= config.nearbyKm)
@@ -818,6 +840,15 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
 
   // ---------------------------------------------------------- admin commands
 
+  /** Uses this topic for one of the three jobs, and starts a paused bot again. */
+  async function connect(ctx, what) {
+    const { paused } = await store.home();
+    if (paused && paused !== ctx.chatId) for (const k of ['reports', 'help', 'tips']) await store.setSetting(k, null);
+    await store.setSetting('paused', null);
+    await store.setSetting('chat', ctx.chatId);
+    await store.setSetting(what, ctx.threadId || 0);
+  }
+
   async function setup(ctx, args) {
     const A = ADMIN[ctx.L];
     if (ctx.isPrivate) return say(ctx, A.groupOnly);
@@ -827,8 +858,7 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
     const [what, extra] = args.toLowerCase().split(/\s+/);
     if (['reports', 'help', 'tips'].includes(what)) {
       if (what === 'tips' && extra === 'off') { await store.setSetting('tips', null); return say(ctx, A.tipsOff); }
-      await store.setSetting('chat', ctx.chatId);
-      await store.setSetting(what, ctx.threadId || 0);
+      await connect(ctx, what);
       return say(ctx, A.set(A.parts[what]));
     }
     if (what === 'watch' && ['on', 'off'].includes(extra)) {
@@ -836,7 +866,7 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
       return say(ctx, extra === 'off' ? A.watchOff : A.watchOn);
     }
     if (what === 'reset' && home.chat) {
-      for (const k of ['chat', 'reports', 'help', 'tips']) await store.setSetting(k, null);
+      for (const k of ['chat', 'reports', 'help', 'tips', 'paused']) await store.setSetting(k, null);
       await store.setSetting('last_group', ctx.chatId);
       if (testing) await groups.drop();
       return say(ctx, A.reset);
@@ -861,6 +891,7 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
     state.push([A.parts.watch, off ? `⬜ ${A.off}` : reads ? `✅ ${A.on}` : `⬜ ${A.needsAdmin}`]);
     // Only a message that everyone sees is sure to be in the topic it is about.
     const inTopic = !ctx.isPrivate && !ctx.message?.ephemeral_message_id;
+    if (home.paused) return [`${h(A.pausedTitle)}<p>${A.pausedText}</p>`, home.paused === ctx.chatId && inTopic ? [[btn(A.bResume, 'su:resume')]] : []];
     return [(testing ? foot(A.testHere) : '') + A.setupHelp(state, inTopic ? A.setupTap : A.setupWhere), [
       ...(inTopic ? ['reports', 'help', 'tips'].map((k) => [btn(A.here[k], `su:${k}`)]) : []),
       ...(home.chat ? [
@@ -869,6 +900,7 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
         [home.tips === null || `${home.chat}:${home.tips}` !== (await store.getSetting('tips_topic')) ? btn(A.bNewTips, 'su:newtips') : null],
         [home.tips !== null ? btn(A.bTipsOff, 'su:tipsoff') : null],
         [groups && !testing && inTopic && !(await groups.test()) ? btn(A.bTest, 'su:test') : null],
+        [btn(A.bPause, 'su:pause')],
         [btn(testing ? A.bUntest : A.bReset, 'su:reset')],
       ] : []),
     ]];
@@ -898,6 +930,11 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
       await store.setSetting('chat', ctx.chatId);
       return show(...(await setupView(ctx)));
     }
+    if (what === 'resume') {
+      if (home.paused !== ctx.chatId) return toast(ctx, T[ctx.L].changed);
+      await store.setSetting('paused', null);
+      return show(...(await setupView(ctx)));
+    }
     if (what === 'test') {
       if (testing || !groups || ctx.isPrivate || (await groups.test())) return toast(ctx, T[ctx.L].changed);
       if (home.chat && !(await isAdmin(ctx, home.chat))) return no(A.moveNo);
@@ -907,11 +944,11 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
     if (home.chat && home.chat !== group) return no(A.otherGroup);
     if (['reports', 'help', 'tips'].includes(what)) {
       if (!inTopic) return no(A.setupWhere);
-      await store.setSetting('chat', ctx.chatId);
-      await store.setSetting(what, ctx.threadId || 0);
+      await connect(ctx, what);
       await no(A.set(A.parts[what]));
     } else if (what === 'watch') await store.setSetting('watch', extra === 'off' ? 'off' : null);
     else if (what === 'tipsoff') await store.setSetting('tips', null);
+    else if (what === 'pause' && home.chat) await store.setSetting('paused', 1);
     else if (what === 'newtips') {
       if (!home.chat) return no(A.setupWhere);
       // Turned off and on again: the topic is still there.
@@ -924,7 +961,7 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
     }
     else if (what === 'reset') return show(A.resetSure, [[btn(A.yesReset, 'su:resetyes'), btn(T[ctx.L].cancel, 'su:show')]]);
     else if (what === 'resetyes' && home.chat) {
-      for (const k of ['chat', 'reports', 'help', 'tips']) await store.setSetting(k, null);
+      for (const k of ['chat', 'reports', 'help', 'tips', 'paused']) await store.setSetting(k, null);
       await store.setSetting('last_group', home.chat);
       if (testing) await groups.drop();
       return show(A.reset);
@@ -947,7 +984,7 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
     const home = await store.home();
     const ctx = { ...plainCtx, back: 'ad' };
     if (!home.chat && !ctx.isPrivate && (await isAdmin(ctx, ctx.chatId))) return say(plainCtx, ...(await setupView({ ...ctx, message: { ephemeral_message_id: 1 } })));
-    if (!home.chat) return say(plainCtx, t.noGroup);
+    if (!home.chat) return notConnected(plainCtx, home);
     if (!(await isAdmin(ctx, home.chat))) return toast(plainCtx, t.adminsOnly, true);
     const pages = (list, page, size, key) => {
       const n = Math.max(0, Math.min(Number(page) || 0, Math.ceil(list.length / size) - 1));
@@ -1068,7 +1105,7 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
     const A = ADMIN[ctx.L];
     const home = await store.home();
     if (cmd === 'setup') return setup(ctx, args);
-    if (!home.chat) return say(ctx, T[ctx.L].noGroup);
+    if (!home.chat) return notConnected(ctx, home);
     if (!(await isAdmin(ctx, home.chat))) return say(ctx, T[ctx.L].adminsOnly);
     // "12 14 already fixed": the numbers first, then a reason.
     const lead = /^((?:#?\d+[\s,]*)*)([\s\S]*)$/.exec(latinDigits(args));
@@ -1245,6 +1282,10 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
       const added = await addToDraft(ctx);
       if (added) return added;
     }
+    if (photoOf(m) && !got.place && !got.bad) {
+      const attached = await coach.attach(ctx, photoOf(m), cut(got.note, config.noteMaxLength));
+      if (attached) return attached;
+    }
     if (got.place || got.bad || photoOf(m)) return startReport(ctx, undefined);
     if (m.text) return answer(ctx, m.text);
     if (/^image\//.test(m.document?.mime_type || '')) return say(ctx, T[ctx.L].photoAsFile);
@@ -1278,7 +1319,7 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
         const lesson = /^lesson_([a-z]+)(?:_(?:km|en))?$/.exec(args)?.[1];
         if (lesson && config.learnUrl) return say(ctx, t.lessonReady, [[await lessonButton(ctx, lesson)], [btn(t.allTopics, 'ma')]]);
         if (!ctx.isPrivate) return mainMenu(ctx);
-        await send({ chat_id: ctx.chatId, ...base(t.hello(esc(nameOf(ctx.user)))), reply_markup: keyboard(ctx.L) });
+        await send({ chat_id: ctx.chatId, ...base((await store.home()).chat ? t.hello(esc(nameOf(ctx.user))) : t.helloAlone(esc(nameOf(ctx.user)))), reply_markup: keyboard(ctx.L) });
         return mainMenu(ctx);
       }
       case 'menu': return mainMenu(ctx);
@@ -1357,7 +1398,8 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
       case 'x': {
         const draft = await store.draft(Number(a), ctx.userId);
         if (!draft) return toast(ctx, t.gone);
-        if (!(await home()).chat) return say(ctx, t.noGroup);
+        const group = await home();
+        if (!group.chat) return notConnected(ctx, group);
         if (k === 'x') {
           await store.setDraft(draft.id, { ...draft, apart: 1 });
           draft.apart = 1;

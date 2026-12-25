@@ -5,7 +5,8 @@
 //
 // Only people listed in the setting 'preview' (Telegram IDs, comma-separated;
 // or 'all') see it.
-import { h, p, facts, foot } from './rich.js';
+import { h, p, facts, foot, map } from './rich.js';
+import { editorUrl } from './link.js';
 
 const DISCUSS = 'https://www.waze.com/discuss/t/';
 export const EDITOR = 'https://www.waze.com/editor?env=row';
@@ -39,9 +40,16 @@ export const TASKS = [
   { url: `${DISCUSS}edits-to-avoid/377957`, km: 'អាន “Edits to avoid” រួចពិនិត្យការកែចុងក្រោយរបស់អ្នក។', en: 'Read “Edits to avoid”, then look over your last edits.' },
 ];
 
+// Takes the place of "take an open request" when there is no group.
+const OWN_PLACE = { places: true, km: 'កែកន្លែងមួយពីបញ្ជីរបស់អ្នក។ បើបញ្ជីទទេ សូមរក្សាទុកកន្លែងមួយដែលអ្នកឃើញខុសថ្ងៃនេះ។', en: 'Fix one place from your list. If it’s empty, save one mistake you see today.' };
+const MAX_PLACES = 100;
+const PER_PAGE = 8;
+
 const X = {
   km: {
     title: '🌱 Waze របស់ខ្ញុំ', task: '🎯 កិច្ចការថ្ងៃនេះ', count: '✏️ ដាក់ចំនួន edits', goal: '📅 គោលដៅ', steps: '🌍 Waze ផ្លូវការ', editor: '🗺 បើក Map Editor',
+    add: '📌 រក្សាទុកកន្លែងមួយ', list: '🗂 កន្លែងត្រូវកែ', saved1: '📌 បានរក្សាទុក', fixIt: '🗺 កែក្នុង Map Editor', fixed: '✅ កែរួចហើយ', drop: '🗑 យកចេញ', note1: '✏️ បន្ថែមកំណត់ចំណាំ', photo: '📷 មើលរូបថត', back: '← ត្រឡប់ក្រោយ', nextPage: 'បន្ទាប់ →',
+    addText: 'ផ្ញើទីតាំង ឬតំណ Waze ឬ Google Maps មកខ្ញុំ។ អាចបន្ថែមពាក្យខ្លីៗ ឬរូបថត។ ពេលនៅកុំព្យូទ័រ បើកបញ្ជីរបស់អ្នក ហើយកែ។', none: 'បញ្ជីរបស់អ្នកទទេ។ ពេលឃើញផែនទីខុស ផ្ញើទីតាំងមកខ្ញុំ។', full: `បញ្ជីពេញហើយ (${MAX_PLACES})។ សូមកែ ឬយកចេញខ្លះសិន។`, askNote: 'សរសេរកំណត់ចំណាំខ្លីមួយ។', nice: '👏 បានកែមួយទៀត!', gone: 'កន្លែងនេះលែងមានក្នុងបញ្ជីហើយ។', waiting: 'កន្លែងត្រូវកែ', fixedWeek: 'កែរួចសប្ដាហ៍នេះ', only: 'មានតែអ្នកទេដែលឃើញបញ្ជីនេះ។ Map Editor ត្រូវការកុំព្យូទ័រ។',
     remindOn: '⏰ រំលឹករាល់ថ្ងៃ ម៉ោង 7 យប់', remindOff: '🔕 បិទការរំលឹក', done: '✅ ធ្វើរួចហើយ', other: '🔀 កិច្ចការផ្សេង', how: '📖 របៀបធ្វើ', open: '🔗 បើក', requests: '📋 សំណើដែលនៅបើក',
     edits: 'Edits សរុប', unknown: 'មិនទាន់ដាក់', next: (n) => `ដល់កម្រិត ${n}`, left: (n) => `នៅសល់ ${n}`, auto: 'ឡើងដោយស្វ័យប្រវត្តិ', approve: 'ត្រូវមានការអនុម័តពី Waze', week: 'សប្ដាហ៍នេះ', tasks: 'កិច្ចការរួចសប្ដាហ៍នេះ', joined: 'ជំហាន Waze ផ្លូវការ',
     note: 'គុណភាពសំខាន់ជាងចំនួន។ ការកែទាំងអស់ធ្វើក្នុង Waze Map Editor។',
@@ -51,6 +59,8 @@ const X = {
   },
   en: {
     title: '🌱 My Waze', task: '🎯 Today’s task', count: '✏️ Enter my edits', goal: '📅 Goal', steps: '🌍 Official Waze', editor: '🗺 Open Map Editor',
+    add: '📌 Save a place', list: '🗂 Places to fix', saved1: '📌 Saved', fixIt: '🗺 Fix in Map Editor', fixed: '✅ Fixed', drop: '🗑 Remove', note1: '✏️ Add a note', photo: '📷 See photo', back: '← Back', nextPage: 'Next →',
+    addText: 'Send me a location, or a Waze or Google Maps link. You can add a few words or a photo. When you’re at a computer, open your list and fix it.', none: 'Your list is empty. When you see a mistake on the map, send me the location.', full: `Your list is full (${MAX_PLACES}). Fix or remove some first.`, askNote: 'Write a short note.', nice: '👏 One more fixed!', gone: 'This place is no longer on your list.', waiting: 'Places to fix', fixedWeek: 'Fixed this week', only: 'Only you see this list. Map Editor needs a computer.',
     remindOn: '⏰ Remind me daily at 7 PM', remindOff: '🔕 Stop reminding me', done: '✅ Done', other: '🔀 Another task', how: '📖 How to do it', open: '🔗 Open', requests: '📋 Open requests',
     edits: 'Total edits', unknown: 'not entered yet', next: (n) => `To level ${n}`, left: (n) => `${n} to go`, auto: 'comes by itself', approve: 'needs Waze’s approval', week: 'This week', tasks: 'Tasks done this week', joined: 'Official Waze steps',
     note: 'Good edits matter more than many. All editing happens in Waze Map Editor.',
@@ -64,7 +74,7 @@ export const COACH_TEXTS = X;
 const num = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, ',');
 const bar = (part) => { const n = Math.max(0, Math.min(10, Math.floor(part * 10))); return '▰'.repeat(n) + '▱'.repeat(10 - n); };
 
-export function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, latinDigits }) {
+export function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, latinDigits, cut, esc, provinceOf, sendPhoto }) {
   const today = () => Math.floor((now() + utcOffsetHours * 3600) / 86400);
   const weekOf = (d) => Math.floor((d + 3) / 7); // weeks start on Monday
   const key = (userId) => `me:${userId}`;
@@ -75,19 +85,24 @@ export function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, l
   }
 
   async function load(userId) {
-    const me = { edits: null, base: null, goal: 100, remind: false, steps: [], week: 0, done: 0, doneDay: 0, skip: 0, skipDay: 0, ...JSON.parse((await store.getSetting(key(userId))) || '{}') };
-    if (me.week !== weekOf(today())) Object.assign(me, { week: weekOf(today()), base: me.edits, done: 0 });
+    const me = { edits: null, base: null, goal: 100, remind: false, steps: [], week: 0, done: 0, doneDay: 0, fixed: 0, places: [], last: 0, noteFor: null, skip: 0, skipDay: 0, ...JSON.parse((await store.getSetting(key(userId))) || '{}') };
+    if (me.week !== weekOf(today())) Object.assign(me, { week: weekOf(today()), base: me.edits, done: 0, fixed: 0 });
+    me.group = Boolean((await store.home()).chat);
     return me;
   }
-  const save = (userId, me) => store.setSetting(key(userId), JSON.stringify(me));
+  const save = (userId, { group, ...me }) => store.setSetting(key(userId), JSON.stringify(me));
 
-  const taskOf = (me) => TASKS[(today() + (me.skipDay === today() ? me.skip : 0)) % TASKS.length];
+  function taskOf(me) {
+    const t = TASKS[(today() + (me.skipDay === today() ? me.skip : 0)) % TASKS.length];
+    return t.open && !me.group ? OWN_PLACE : t;
+  }
 
   function taskRows(me, x, L) {
     const t = taskOf(me);
     return [
-      [t.card ? btn(x.how, `c:${t.card}`) : null, t.url ? link(x.open, t.url) : null, t.open ? btn(x.requests, 'o') : null, t.url ? null : link(x.editor, EDITOR)],
+      [t.card ? btn(x.how, `c:${t.card}`) : null, t.url ? link(x.open, t.url) : null, t.open ? btn(x.requests, 'o') : null, t.places ? btn(x.list, 'y:places') : null, t.url || t.places ? null : link(x.editor, EDITOR)],
       me.doneDay === today() ? [] : [btn(x.done, 'y:done'), btn(x.other, 'y:other')],
+      me.places.length && !t.places ? [btn(`${x.list} (${me.places.length})`, 'y:places')] : [],
       [btn(x.title, 'y')],
     ];
   }
@@ -102,13 +117,63 @@ export function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, l
       next ? [x.next(next[0]), `${bar(me.edits / next[1])}<br>${x.left(num(next[1] - me.edits))} · ${next[0] <= 3 ? x.auto : x.approve}`] : null,
       [x.week, `${num(gained)} / ${num(me.goal)}${gained >= me.goal ? ' 🎉' : ''}`],
       [x.tasks, String(me.done)],
+      [x.waiting, String(me.places.length)],
+      [x.fixedWeek, String(me.fixed)],
       [x.joined, `${STEPS.filter((s) => me.steps.includes(s.key)).length} / ${STEPS.length}`],
     ]) + foot(x.note), [
       [btn(x.task, 'y:task'), btn(x.count, 'y:count')],
+      [btn(x.add, 'y:add'), btn(x.list, 'y:places')],
       [btn(x.steps, 'y:steps'), btn(x.goal, 'y:goal')],
       [link(x.editor, EDITOR)],
       [btn(me.remind ? x.remindOff : x.remindOn, 'y:remind')],
     ]);
+  }
+
+  function placeScreen(ctx, r, lead) {
+    const x = X[ctx.L];
+    return say({ ...ctx, back: 'y:places' }, h(lead || `📌 ${esc(provinceOf(r, ctx.L))}`) + map(r) + facts([
+      ['📍', esc(provinceOf(r, ctx.L))],
+      r.note ? ['✏️', esc(r.note)] : null,
+    ]) + foot(x.only), [
+      [link(x.fixIt, editorUrl(r))],
+      [btn(x.fixed, `y:fixed:${r.i}`), btn(x.drop, `y:drop:${r.i}`)],
+      [btn(x.note1, `y:note:${r.i}`), r.photo ? btn(x.photo, `y:photo:${r.i}`) : null],
+    ]);
+  }
+
+  function listScreen(ctx, me, page = 0, lead = '') {
+    const x = X[ctx.L];
+    const inside = { ...ctx, back: 'y' };
+    if (!me.places.length) return say(inside, h(x.list) + p(lead || x.none), [[btn(x.add, 'y:add')]]);
+    const at = Math.max(0, Math.min(page, Math.ceil(me.places.length / PER_PAGE) - 1));
+    const rows = me.places.slice(at * PER_PAGE, (at + 1) * PER_PAGE).map((r) => [btn(cut(`${r.photo ? '📷' : '📌'} ${r.note || provinceOf(r, ctx.L)}`, 50), `y:place:${r.i}`)]);
+    return say(inside, h(`${x.list} (${me.places.length})`) + (lead ? p(lead) : '') + foot(x.only), [...rows,
+      [at > 0 ? btn(x.back, `y:places:${at - 1}`) : null, (at + 1) * PER_PAGE < me.places.length ? btn(x.nextPage, `y:places:${at + 1}`) : null]]);
+  }
+
+  /** Keeps a place for this person to fix later. */
+  async function savePlace(ctx, place, note, photo) {
+    const x = X[ctx.L];
+    const me = await load(ctx.userId);
+    if (me.places.length >= MAX_PLACES) return listScreen(ctx, me, 0, x.full);
+    me.last += 1;
+    const r = { i: me.last, lat: place.lat, lon: place.lon, zoom: place.zoom, objects: place.objects, note: note || undefined, photo: photo || undefined, t: now() };
+    me.places.push(r);
+    me.noteFor = null;
+    await save(ctx.userId, me);
+    return placeScreen(ctx, r, x.saved1);
+  }
+
+  /** A photo sent right after a place belongs to it. */
+  async function attach(ctx, photo, note) {
+    if (!(await allowed(ctx.userId))) return null;
+    const me = await load(ctx.userId);
+    const r = me.places.at(-1);
+    if (me.group || !r || r.photo || r.t < now() - 1800) return null;
+    r.photo = photo;
+    if (note) r.note = note;
+    await save(ctx.userId, me);
+    return placeScreen(ctx, r, X[ctx.L].saved1);
   }
 
   async function tap(ctx, what, extra) {
@@ -119,6 +184,27 @@ export function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, l
     switch (what) {
       case undefined: return screen(ctx, me);
       case 'count': return say(inside, p(x.askCount));
+      case 'add': return say(inside, h(x.add) + p(x.addText));
+      case 'places': return listScreen(ctx, me, Number(extra) || 0);
+      case 'place':
+      case 'photo':
+      case 'note':
+      case 'fixed':
+      case 'drop': {
+        const r = me.places.find((one) => one.i === Number(extra));
+        if (!r) return listScreen(ctx, me, 0, x.gone);
+        if (what === 'place') return placeScreen(ctx, r);
+        if (what === 'photo') return r.photo ? sendPhoto(ctx, r.photo) : null;
+        if (what === 'note') {
+          me.noteFor = { i: r.i, t: now() };
+          await save(ctx.userId, me);
+          return say({ ...ctx, back: `y:place:${r.i}` }, p(x.askNote));
+        }
+        me.places = me.places.filter((one) => one !== r);
+        if (what === 'fixed') me.fixed += 1;
+        await save(ctx.userId, me);
+        return listScreen(ctx, me, 0, what === 'fixed' ? x.nice : '');
+      }
       case 'goal':
         if (!GOALS.includes(Number(extra))) return say(inside, p(x.askGoal), [GOALS.map((n) => btn(String(n), `y:goal:${n}`))]);
         me.goal = Number(extra);
@@ -151,10 +237,20 @@ export function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, l
     return screen(ctx, me);
   }
 
-  /** A message that is only a number is this person's edit count. Returns null when it isn't for us. */
+  /** A note that was asked for, or a number: this person's edit count. Returns null when it isn't for us. */
   async function typed(ctx, text) {
+    if (!(await allowed(ctx.userId))) return null;
+    const mine = await load(ctx.userId);
+    if (mine.noteFor) {
+      const r = mine.places.find((one) => one.i === mine.noteFor.i);
+      const fresh = mine.noteFor.t > now() - 600 && !/https?:\/\//.test(text);
+      mine.noteFor = null;
+      if (r && fresh) r.note = cut(text.trim(), 200);
+      await save(ctx.userId, mine);
+      if (r && fresh) return placeScreen(ctx, r, X[ctx.L].saved1);
+    }
     const digits = latinDigits(text.trim()).replace(/[,\s]/g, '');
-    if (!/^\d{1,7}$/.test(digits) || !(await allowed(ctx.userId))) return null;
+    if (!/^\d{1,7}$/.test(digits)) return null;
     const x = X[ctx.L];
     const me = await load(ctx.userId);
     const before = me.edits;
@@ -179,5 +275,5 @@ export function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, l
     return out;
   }
 
-  return { allowed, tap, typed, reminders, button: (L) => btn(X[L].title, 'y') };
+  return { allowed, tap, typed, reminders, savePlace, attach, placeButtons: (L) => [btn(X[L].add, 'y:add'), btn(X[L].list, 'y:places')], button: (L) => btn(X[L].title, 'y') };
 }

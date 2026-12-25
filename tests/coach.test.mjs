@@ -3,7 +3,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TASKS, STEPS, COACH_TEXTS } from '../tgcloud/lib/coach.js';
 import { CARDS } from '../tgcloud/lib/cards.js';
-import { world, dara, sophea, LINK } from './support/world.mjs';
+import { T } from '../tgcloud/lib/texts.js';
+import { plain } from './support/telegram.mjs';
+import { world, admin, dara, sophea, GROUP, LINK } from './support/world.mjs';
 
 const datas = (m) => (m.reply_markup?.inline_keyboard || []).flat().map((b) => b.callback_data).filter(Boolean);
 async function mine() {
@@ -84,4 +86,60 @@ test('the reminder comes only when asked for and not after the task is done; /fo
   assert.equal(await w.bot.store.getSetting(`me:${dara.id}`), null);
   await w.bot.remind();
   assert.equal(size(), n + 2);
+});
+
+async function alone() {
+  const w = await mine();
+  await w.inTopic(admin, 11, { text: '/setup' });
+  await w.press(w.last(GROUP), dara, '^su:pause$');
+  assert.equal((await w.bot.store.home()).chat, GROUP, 'members cannot pause');
+  await w.press(w.last(GROUP), admin, '^su:pause$');
+  return w;
+}
+
+test('a paused group gets nothing, and one tap brings it back', async () => {
+  const w = await alone();
+  const n = w.tg.chats.get(GROUP).messages.size;
+  await w.bot.tip(); await w.bot.weekly();
+  await w.inTopic(sophea, 11, { text: LINK });
+  assert.equal(w.tg.chats.get(GROUP).messages.size, n + 1, 'only the member’s own message');
+  await w.hidden(sophea, `/fix ${LINK}`);
+  assert.equal(w.lastHidden().text, plain(T.km.groupPaused));
+  assert.equal((await w.db.get('SELECT count(*) AS n FROM requests', {})).n, 0);
+  await w.inTopic(admin, 11, { text: '/setup' });
+  await w.press(w.last(GROUP), dara, '^su:resume$');
+  assert.equal((await w.bot.store.home()).chat, null);
+  await w.press(w.last(GROUP), admin, '^su:resume$');
+  assert.deepEqual(await w.bot.store.home(), { chat: GROUP, reports: 11, help: 12, tips: 13 });
+});
+
+test('without a group, places go on a private list', async () => {
+  const w = await alone();
+  const n = w.tg.chats.get(GROUP).messages.size;
+  const tap = async (d) => { await w.press(w.last(dara.id), dara, `^${d}$`); return w.last(dara.id); };
+  await w.dm(dara, '/start');
+  assert.ok(!datas(w.last(dara.id)).includes('o') && !datas(w.last(dara.id)).includes('h:mine'));
+  await tap('y:add');
+  await w.dm(dara, `${LINK} missing alley`);
+  assert.match(w.last(dara.id).text, /missing alley/);
+  const urls = w.last(dara.id).reply_markup.inline_keyboard.flat().map((b) => b.url).filter(Boolean);
+  assert.match(urls[0], /waze\.com\/editor\?env=row&lat=13\.3633&lon=103\.8564.*segments=123456/);
+  await w.dm(dara, { location: { latitude: 11.55, longitude: 104.91 } });
+  await w.dm(dara, { photo: [{ file_id: 'PIC', width: 900, height: 900 }] });
+  await tap('y:photo:2');
+  await w.dm(dara, '/menu'); await tap('y:places'); await tap('y:place:2'); await tap('y:note:2');
+  await w.dm(dara, '<b>one way</b> 50');
+  assert.match(w.last(dara.id).text, /<b>one way<\/b> 50|one way/);
+  assert.equal(JSON.parse(await w.bot.store.getSetting(`me:${dara.id}`)).places[1].note, '<b>one way</b> 50');
+  await tap('y:fixed:2');
+  await tap('y:place:1'); await tap('y:drop:1');
+  assert.deepEqual(JSON.parse(await w.bot.store.getSetting(`me:${dara.id}`)).places, []);
+  await tap('y');
+  for (let i = 0; i < 10; i++) await w.dm(dara, `${LINK} n${i}`);
+  await tap('y:places'); await tap('y:places:1'); await tap('y:places:0');
+  w.later(60);
+  // Every task can be shown without a group.
+  await tap('y'); await tap('y:task');
+  for (let i = 0; i < TASKS.length; i++) assert.ok(!datas(await tap('y:other')).includes('o'));
+  assert.equal(w.tg.chats.get(GROUP).messages.size, n, 'the group sees none of it');
 });

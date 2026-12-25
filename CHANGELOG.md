@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Pausing a group.** While paused, the bot reads and posts nothing there and works as a personal helper. Places sent in private go on your own list of places to fix, with notes and photos.
 - **My Waze (preview).** A private screen with one small editing task a day, progress to the next level, a weekly goal, an optional reminder and steps into the official Waze forum and courses. Only chosen people see it for now.
 - **A test group beside the real one.** It has its own requests, cards, questions and numbers, and gets no timed posts. In private chats, test mode is marked 🧪 and ends after a day.
 - **Tips and Tricks topic.** A button in the setup creates the topic and sends the weekly tip there.

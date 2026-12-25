@@ -858,6 +858,8 @@ const T = {
     created: (id, type, place, coords) => `${h(`✅ សំណើលេខ ${id}`)}${facts([['បញ្ហា', type], ['ទីតាំង', place], ['កូអរដោនេ', code(coords)]])}${p('អរគុណ! សំណើនេះបានដាក់ក្នុង Map Issues &amp; Reports ហើយ។ ខ្ញុំនឹងប្រាប់អ្នក ពេលកែរួច។')}`,
     seePost: 'មើលក្នុងក្រុម',
     postFailed: 'ខ្ញុំបង្ហោះសំណើនេះមិនបានទេ។ សូមសាកម្ដងទៀតបន្តិចក្រោយ។',
+    groupPaused: 'ផ្នែកក្រុមកំពុងផ្អាក។ អ្នកនៅតែអាចប្រើខ្ញុំក្នុងសារឯកជន៖ រក្សាទុកកន្លែងត្រូវកែ សួរសំណួរ និងរៀន។', openPrivate: '💬 បើកសារឯកជន',
+    helloAlone: (name) => `${h(`សួស្ដី ${name}! 👋`)}${p('ខ្ញុំជា <b>Waze KH Help Bot</b>។ ខ្ញុំជួយអ្នកកែផែនទី Waze កម្ពុជា បន្តិចម្ដងៗរាល់ថ្ងៃ។')}${facts([['ឃើញផែនទីខុស?', 'ផ្ញើទីតាំង ឬតំណមកខ្ញុំ ខ្ញុំរក្សាទុកសម្រាប់អ្នកកែពេលក្រោយ'], ['ចង់កែបន្ថែម?', 'ចុច 🌱 Waze របស់ខ្ញុំ សម្រាប់កិច្ចការថ្ងៃនេះ'], ['មានសំណួរ?', 'សរសេរមកខ្ញុំធម្មតា ជាខ្មែរ ឬអង់គ្លេស']])}${foot('ខ្ញុំជា bot ក្រៅផ្លូវការ មិនមែនរបស់ Waze ទេ។ ការកែទាំងអស់ធ្វើក្នុង Waze Map Editor។')}`,
     noGroup: 'Bot នេះមិនទាន់ភ្ជាប់ទៅក្រុមទេ។ អ្នកគ្រប់គ្រងក្រុមត្រូវផ្ញើ <code>/setup reports</code> ក្នុង topic សម្រាប់សំណើ។',
     membersOnly: 'មុខងារនេះសម្រាប់សមាជិកក្រុម Waze កម្ពុជា។ សូមចូលក្រុមជាមុនសិន។',
     placeChoice: (place) => `📍 <b>ទីតាំង៖</b> ${place}\n\nអ្នកចង់ធ្វើអ្វី?`,
@@ -990,6 +992,8 @@ const T = {
     created: (id, type, place, coords) => `${h(`✅ Request ${id}`)}${facts([['Problem', type], ['Place', place], ['Coordinates', code(coords)]])}${p('Thank you! It’s now in Map Issues &amp; Reports. I’ll tell you when it’s fixed.')}`,
     seePost: 'See it in the group',
     postFailed: 'I couldn’t post this request. Please try again in a moment.',
+    groupPaused: 'The group part is paused. You can still use me in a private chat: save places to fix, ask questions and learn.', openPrivate: '💬 Open the private chat',
+    helloAlone: (name) => `${h(`Hi ${name}! 👋`)}${p('I’m <b>Waze KH Help Bot</b>. I help you improve the Waze map of Cambodia, a little every day.')}${facts([['Something wrong on the map?', 'Send me a location or a link. I keep it for you to fix later'], ['Want to edit more?', 'Tap 🌱 My Waze for today’s task'], ['Got a question?', 'Just write to me, in Khmer or English']])}${foot('I’m an unofficial bot, not made by Waze. All editing happens in Waze Map Editor.')}`,
     noGroup: 'This bot isn’t connected to a group yet. A group admin has to send <code>/setup reports</code> in the topic for requests.',
     membersOnly: 'This is for members of the Waze Cambodia group. Please join the group first.',
     placeChoice: (place) => `📍 <b>Place:</b> ${place}\n\nWhat would you like to do?`,
@@ -1099,6 +1103,7 @@ const ADMIN = {
     tipsOff: 'បានបិទចំណេះដឹងប្រចាំសប្ដាហ៍។',
     bNewTips: '💡 បង្កើត topic Tips and Tricks', newTips: 'Topic Tips and Tricks រួចរាល់ហើយ។ ចំណេះដឹងប្រចាំសប្ដាហ៍នឹងនៅទីនោះ។', noNewTopic: 'ខ្ញុំបង្កើត topic មិនបានទេ។ សូមឱ្យសិទ្ធិ Manage Topics មកខ្ញុំ។',
     bTest: '🧪 ប្រើជាក្រុមសាកល្បង', bUntest: '🔌 ឈប់ប្រើជាក្រុមសាកល្បង', testHere: '🧪 នេះជាក្រុមសាកល្បង។ គ្មានអ្វីទៅដល់ក្រុមពិតទេ។', testMade: '🧪 ក្រុមនេះជាក្រុមសាកល្បងហើយ។ វាមានសំណើ កាត និងតួលេខដោយឡែក។ ផ្ញើ /setup ដើម្បីមើលការកំណត់។',
+    bPause: '⏸ ផ្អាកក្រុមនេះ', bResume: '▶️ បន្តដំណើរការ', pausedTitle: '⏸ កំពុងផ្អាក', pausedText: 'Bot មិនអាន និងមិនដាក់អ្វីក្នុងក្រុមទេ។ Topic ដែលបានកំណត់នៅតែរក្សាទុក។ ដើម្បីបន្ត សូមផ្ញើ /setup ក្នុងក្រុម។',
     otherGroup: 'Bot នេះភ្ជាប់ទៅក្រុមផ្សេងរួចហើយ។',
     reset: p(`បានផ្ដាច់ក្រុមនេះ។ សំណើចាស់នៅតែរក្សាទុក។ ដើម្បីលុបសំណើសាកល្បងទាំងអស់ ផ្ញើ ${code('/setup erase yes')}។`),
     erased: 'បានលុបសំណើ និងសំណួរទាំងអស់។',
@@ -1145,6 +1150,7 @@ const ADMIN = {
     tipsOff: 'The weekly tip is off.',
     bNewTips: '💡 Create a Tips and Tricks topic', newTips: 'The Tips and Tricks topic is ready. The weekly tip goes there.', noNewTopic: 'I can’t create a topic. Please give me the Manage Topics right.',
     bTest: '🧪 Use as the test group', bUntest: '🔌 Stop using as the test group', testHere: '🧪 This is the test group. Nothing here reaches the real group.', testMade: '🧪 This is now the test group. It has its own requests, cards and numbers. Send /setup to see the settings.',
+    bPause: '⏸ Pause this group', bResume: '▶️ Resume', pausedTitle: '⏸ Paused', pausedText: 'The bot reads and posts nothing in the group. The chosen topics are kept. To go on, send /setup in the group.',
     otherGroup: 'This bot is already connected to another group.',
     reset: p(`This group is disconnected. The old requests are still stored. To erase all test requests, send ${code('/setup erase yes')}.`),
     erased: 'All requests and questions are erased.',
@@ -1676,8 +1682,10 @@ function makeStore(db, now) {
       return db.all('SELECT key, value FROM settings WHERE substr(key, 1, :n) = :s ORDER BY key', { ':n': start.length, ':s': start });
     },
     async home() {
-      const rows = await db.all("SELECT key, value FROM settings WHERE key IN ('chat','reports','help','tips')", {});
+      const rows = await db.all("SELECT key, value FROM settings WHERE key IN ('chat','reports','help','tips','paused')", {});
       const o = Object.fromEntries(rows.map((r) => [r.key, Number(r.value)]));
+      // Paused: the topics are kept, but nothing is read from or posted in the group.
+      if (o.paused && o.chat) return { chat: null, reports: null, help: null, tips: null, paused: o.chat };
       return { chat: o.chat || null, reports: o.reports ?? null, help: o.help ?? null, tips: o.tips ?? null };
     },
 
@@ -1933,7 +1941,8 @@ M.coach = (() => {
 //
 // Only people listed in the setting 'preview' (Telegram IDs, comma-separated;
 // or 'all') see it.
-const { h, p, facts, foot } = M.rich;
+const { h, p, facts, foot, map } = M.rich;
+const { editorUrl } = M.link;
 
 const DISCUSS = 'https://www.waze.com/discuss/t/';
 const EDITOR = 'https://www.waze.com/editor?env=row';
@@ -1967,9 +1976,16 @@ const TASKS = [
   { url: `${DISCUSS}edits-to-avoid/377957`, km: 'អាន “Edits to avoid” រួចពិនិត្យការកែចុងក្រោយរបស់អ្នក។', en: 'Read “Edits to avoid”, then look over your last edits.' },
 ];
 
+// Takes the place of "take an open request" when there is no group.
+const OWN_PLACE = { places: true, km: 'កែកន្លែងមួយពីបញ្ជីរបស់អ្នក។ បើបញ្ជីទទេ សូមរក្សាទុកកន្លែងមួយដែលអ្នកឃើញខុសថ្ងៃនេះ។', en: 'Fix one place from your list. If it’s empty, save one mistake you see today.' };
+const MAX_PLACES = 100;
+const PER_PAGE = 8;
+
 const X = {
   km: {
     title: '🌱 Waze របស់ខ្ញុំ', task: '🎯 កិច្ចការថ្ងៃនេះ', count: '✏️ ដាក់ចំនួន edits', goal: '📅 គោលដៅ', steps: '🌍 Waze ផ្លូវការ', editor: '🗺 បើក Map Editor',
+    add: '📌 រក្សាទុកកន្លែងមួយ', list: '🗂 កន្លែងត្រូវកែ', saved1: '📌 បានរក្សាទុក', fixIt: '🗺 កែក្នុង Map Editor', fixed: '✅ កែរួចហើយ', drop: '🗑 យកចេញ', note1: '✏️ បន្ថែមកំណត់ចំណាំ', photo: '📷 មើលរូបថត', back: '← ត្រឡប់ក្រោយ', nextPage: 'បន្ទាប់ →',
+    addText: 'ផ្ញើទីតាំង ឬតំណ Waze ឬ Google Maps មកខ្ញុំ។ អាចបន្ថែមពាក្យខ្លីៗ ឬរូបថត។ ពេលនៅកុំព្យូទ័រ បើកបញ្ជីរបស់អ្នក ហើយកែ។', none: 'បញ្ជីរបស់អ្នកទទេ។ ពេលឃើញផែនទីខុស ផ្ញើទីតាំងមកខ្ញុំ។', full: `បញ្ជីពេញហើយ (${MAX_PLACES})។ សូមកែ ឬយកចេញខ្លះសិន។`, askNote: 'សរសេរកំណត់ចំណាំខ្លីមួយ។', nice: '👏 បានកែមួយទៀត!', gone: 'កន្លែងនេះលែងមានក្នុងបញ្ជីហើយ។', waiting: 'កន្លែងត្រូវកែ', fixedWeek: 'កែរួចសប្ដាហ៍នេះ', only: 'មានតែអ្នកទេដែលឃើញបញ្ជីនេះ។ Map Editor ត្រូវការកុំព្យូទ័រ។',
     remindOn: '⏰ រំលឹករាល់ថ្ងៃ ម៉ោង 7 យប់', remindOff: '🔕 បិទការរំលឹក', done: '✅ ធ្វើរួចហើយ', other: '🔀 កិច្ចការផ្សេង', how: '📖 របៀបធ្វើ', open: '🔗 បើក', requests: '📋 សំណើដែលនៅបើក',
     edits: 'Edits សរុប', unknown: 'មិនទាន់ដាក់', next: (n) => `ដល់កម្រិត ${n}`, left: (n) => `នៅសល់ ${n}`, auto: 'ឡើងដោយស្វ័យប្រវត្តិ', approve: 'ត្រូវមានការអនុម័តពី Waze', week: 'សប្ដាហ៍នេះ', tasks: 'កិច្ចការរួចសប្ដាហ៍នេះ', joined: 'ជំហាន Waze ផ្លូវការ',
     note: 'គុណភាពសំខាន់ជាងចំនួន។ ការកែទាំងអស់ធ្វើក្នុង Waze Map Editor។',
@@ -1979,6 +1995,8 @@ const X = {
   },
   en: {
     title: '🌱 My Waze', task: '🎯 Today’s task', count: '✏️ Enter my edits', goal: '📅 Goal', steps: '🌍 Official Waze', editor: '🗺 Open Map Editor',
+    add: '📌 Save a place', list: '🗂 Places to fix', saved1: '📌 Saved', fixIt: '🗺 Fix in Map Editor', fixed: '✅ Fixed', drop: '🗑 Remove', note1: '✏️ Add a note', photo: '📷 See photo', back: '← Back', nextPage: 'Next →',
+    addText: 'Send me a location, or a Waze or Google Maps link. You can add a few words or a photo. When you’re at a computer, open your list and fix it.', none: 'Your list is empty. When you see a mistake on the map, send me the location.', full: `Your list is full (${MAX_PLACES}). Fix or remove some first.`, askNote: 'Write a short note.', nice: '👏 One more fixed!', gone: 'This place is no longer on your list.', waiting: 'Places to fix', fixedWeek: 'Fixed this week', only: 'Only you see this list. Map Editor needs a computer.',
     remindOn: '⏰ Remind me daily at 7 PM', remindOff: '🔕 Stop reminding me', done: '✅ Done', other: '🔀 Another task', how: '📖 How to do it', open: '🔗 Open', requests: '📋 Open requests',
     edits: 'Total edits', unknown: 'not entered yet', next: (n) => `To level ${n}`, left: (n) => `${n} to go`, auto: 'comes by itself', approve: 'needs Waze’s approval', week: 'This week', tasks: 'Tasks done this week', joined: 'Official Waze steps',
     note: 'Good edits matter more than many. All editing happens in Waze Map Editor.',
@@ -1992,7 +2010,7 @@ const COACH_TEXTS = X;
 const num = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, ',');
 const bar = (part) => { const n = Math.max(0, Math.min(10, Math.floor(part * 10))); return '▰'.repeat(n) + '▱'.repeat(10 - n); };
 
-function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, latinDigits }) {
+function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, latinDigits, cut, esc, provinceOf, sendPhoto }) {
   const today = () => Math.floor((now() + utcOffsetHours * 3600) / 86400);
   const weekOf = (d) => Math.floor((d + 3) / 7); // weeks start on Monday
   const key = (userId) => `me:${userId}`;
@@ -2003,19 +2021,24 @@ function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, latinDig
   }
 
   async function load(userId) {
-    const me = { edits: null, base: null, goal: 100, remind: false, steps: [], week: 0, done: 0, doneDay: 0, skip: 0, skipDay: 0, ...JSON.parse((await store.getSetting(key(userId))) || '{}') };
-    if (me.week !== weekOf(today())) Object.assign(me, { week: weekOf(today()), base: me.edits, done: 0 });
+    const me = { edits: null, base: null, goal: 100, remind: false, steps: [], week: 0, done: 0, doneDay: 0, fixed: 0, places: [], last: 0, noteFor: null, skip: 0, skipDay: 0, ...JSON.parse((await store.getSetting(key(userId))) || '{}') };
+    if (me.week !== weekOf(today())) Object.assign(me, { week: weekOf(today()), base: me.edits, done: 0, fixed: 0 });
+    me.group = Boolean((await store.home()).chat);
     return me;
   }
-  const save = (userId, me) => store.setSetting(key(userId), JSON.stringify(me));
+  const save = (userId, { group, ...me }) => store.setSetting(key(userId), JSON.stringify(me));
 
-  const taskOf = (me) => TASKS[(today() + (me.skipDay === today() ? me.skip : 0)) % TASKS.length];
+  function taskOf(me) {
+    const t = TASKS[(today() + (me.skipDay === today() ? me.skip : 0)) % TASKS.length];
+    return t.open && !me.group ? OWN_PLACE : t;
+  }
 
   function taskRows(me, x, L) {
     const t = taskOf(me);
     return [
-      [t.card ? btn(x.how, `c:${t.card}`) : null, t.url ? link(x.open, t.url) : null, t.open ? btn(x.requests, 'o') : null, t.url ? null : link(x.editor, EDITOR)],
+      [t.card ? btn(x.how, `c:${t.card}`) : null, t.url ? link(x.open, t.url) : null, t.open ? btn(x.requests, 'o') : null, t.places ? btn(x.list, 'y:places') : null, t.url || t.places ? null : link(x.editor, EDITOR)],
       me.doneDay === today() ? [] : [btn(x.done, 'y:done'), btn(x.other, 'y:other')],
+      me.places.length && !t.places ? [btn(`${x.list} (${me.places.length})`, 'y:places')] : [],
       [btn(x.title, 'y')],
     ];
   }
@@ -2030,13 +2053,63 @@ function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, latinDig
       next ? [x.next(next[0]), `${bar(me.edits / next[1])}<br>${x.left(num(next[1] - me.edits))} · ${next[0] <= 3 ? x.auto : x.approve}`] : null,
       [x.week, `${num(gained)} / ${num(me.goal)}${gained >= me.goal ? ' 🎉' : ''}`],
       [x.tasks, String(me.done)],
+      [x.waiting, String(me.places.length)],
+      [x.fixedWeek, String(me.fixed)],
       [x.joined, `${STEPS.filter((s) => me.steps.includes(s.key)).length} / ${STEPS.length}`],
     ]) + foot(x.note), [
       [btn(x.task, 'y:task'), btn(x.count, 'y:count')],
+      [btn(x.add, 'y:add'), btn(x.list, 'y:places')],
       [btn(x.steps, 'y:steps'), btn(x.goal, 'y:goal')],
       [link(x.editor, EDITOR)],
       [btn(me.remind ? x.remindOff : x.remindOn, 'y:remind')],
     ]);
+  }
+
+  function placeScreen(ctx, r, lead) {
+    const x = X[ctx.L];
+    return say({ ...ctx, back: 'y:places' }, h(lead || `📌 ${esc(provinceOf(r, ctx.L))}`) + map(r) + facts([
+      ['📍', esc(provinceOf(r, ctx.L))],
+      r.note ? ['✏️', esc(r.note)] : null,
+    ]) + foot(x.only), [
+      [link(x.fixIt, editorUrl(r))],
+      [btn(x.fixed, `y:fixed:${r.i}`), btn(x.drop, `y:drop:${r.i}`)],
+      [btn(x.note1, `y:note:${r.i}`), r.photo ? btn(x.photo, `y:photo:${r.i}`) : null],
+    ]);
+  }
+
+  function listScreen(ctx, me, page = 0, lead = '') {
+    const x = X[ctx.L];
+    const inside = { ...ctx, back: 'y' };
+    if (!me.places.length) return say(inside, h(x.list) + p(lead || x.none), [[btn(x.add, 'y:add')]]);
+    const at = Math.max(0, Math.min(page, Math.ceil(me.places.length / PER_PAGE) - 1));
+    const rows = me.places.slice(at * PER_PAGE, (at + 1) * PER_PAGE).map((r) => [btn(cut(`${r.photo ? '📷' : '📌'} ${r.note || provinceOf(r, ctx.L)}`, 50), `y:place:${r.i}`)]);
+    return say(inside, h(`${x.list} (${me.places.length})`) + (lead ? p(lead) : '') + foot(x.only), [...rows,
+      [at > 0 ? btn(x.back, `y:places:${at - 1}`) : null, (at + 1) * PER_PAGE < me.places.length ? btn(x.nextPage, `y:places:${at + 1}`) : null]]);
+  }
+
+  /** Keeps a place for this person to fix later. */
+  async function savePlace(ctx, place, note, photo) {
+    const x = X[ctx.L];
+    const me = await load(ctx.userId);
+    if (me.places.length >= MAX_PLACES) return listScreen(ctx, me, 0, x.full);
+    me.last += 1;
+    const r = { i: me.last, lat: place.lat, lon: place.lon, zoom: place.zoom, objects: place.objects, note: note || undefined, photo: photo || undefined, t: now() };
+    me.places.push(r);
+    me.noteFor = null;
+    await save(ctx.userId, me);
+    return placeScreen(ctx, r, x.saved1);
+  }
+
+  /** A photo sent right after a place belongs to it. */
+  async function attach(ctx, photo, note) {
+    if (!(await allowed(ctx.userId))) return null;
+    const me = await load(ctx.userId);
+    const r = me.places.at(-1);
+    if (me.group || !r || r.photo || r.t < now() - 1800) return null;
+    r.photo = photo;
+    if (note) r.note = note;
+    await save(ctx.userId, me);
+    return placeScreen(ctx, r, X[ctx.L].saved1);
   }
 
   async function tap(ctx, what, extra) {
@@ -2047,6 +2120,27 @@ function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, latinDig
     switch (what) {
       case undefined: return screen(ctx, me);
       case 'count': return say(inside, p(x.askCount));
+      case 'add': return say(inside, h(x.add) + p(x.addText));
+      case 'places': return listScreen(ctx, me, Number(extra) || 0);
+      case 'place':
+      case 'photo':
+      case 'note':
+      case 'fixed':
+      case 'drop': {
+        const r = me.places.find((one) => one.i === Number(extra));
+        if (!r) return listScreen(ctx, me, 0, x.gone);
+        if (what === 'place') return placeScreen(ctx, r);
+        if (what === 'photo') return r.photo ? sendPhoto(ctx, r.photo) : null;
+        if (what === 'note') {
+          me.noteFor = { i: r.i, t: now() };
+          await save(ctx.userId, me);
+          return say({ ...ctx, back: `y:place:${r.i}` }, p(x.askNote));
+        }
+        me.places = me.places.filter((one) => one !== r);
+        if (what === 'fixed') me.fixed += 1;
+        await save(ctx.userId, me);
+        return listScreen(ctx, me, 0, what === 'fixed' ? x.nice : '');
+      }
       case 'goal':
         if (!GOALS.includes(Number(extra))) return say(inside, p(x.askGoal), [GOALS.map((n) => btn(String(n), `y:goal:${n}`))]);
         me.goal = Number(extra);
@@ -2079,10 +2173,20 @@ function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, latinDig
     return screen(ctx, me);
   }
 
-  /** A message that is only a number is this person's edit count. Returns null when it isn't for us. */
+  /** A note that was asked for, or a number: this person's edit count. Returns null when it isn't for us. */
   async function typed(ctx, text) {
+    if (!(await allowed(ctx.userId))) return null;
+    const mine = await load(ctx.userId);
+    if (mine.noteFor) {
+      const r = mine.places.find((one) => one.i === mine.noteFor.i);
+      const fresh = mine.noteFor.t > now() - 600 && !/https?:\/\//.test(text);
+      mine.noteFor = null;
+      if (r && fresh) r.note = cut(text.trim(), 200);
+      await save(ctx.userId, mine);
+      if (r && fresh) return placeScreen(ctx, r, X[ctx.L].saved1);
+    }
     const digits = latinDigits(text.trim()).replace(/[,\s]/g, '');
-    if (!/^\d{1,7}$/.test(digits) || !(await allowed(ctx.userId))) return null;
+    if (!/^\d{1,7}$/.test(digits)) return null;
     const x = X[ctx.L];
     const me = await load(ctx.userId);
     const before = me.edits;
@@ -2107,7 +2211,7 @@ function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, latinDig
     return out;
   }
 
-  return { allowed, tap, typed, reminders, button: (L) => btn(X[L].title, 'y') };
+  return { allowed, tap, typed, reminders, savePlace, attach, placeButtons: (L) => [btn(X[L].add, 'y:add'), btn(X[L].list, 'y:places')], button: (L) => btn(X[L].title, 'y') };
 }
 
 return { EDITOR, GOALS, STEPS, TASKS, COACH_TEXTS, makeCoach };
@@ -2307,7 +2411,9 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
 
   // ------------------------------------------------------------------- menu
 
-  const coach = makeCoach({ store, now, utcOffsetHours: config.utcOffsetHours, say, toast, btn, link, latinDigits });
+  const coach = makeCoach({ store, now, utcOffsetHours: config.utcOffsetHours, say, toast, btn, link, latinDigits, cut, esc,
+    provinceOf: (r, L) => provinceName(provinceAt(r.lat, r.lon), L),
+    sendPhoto: (ctx, photo) => quietly(() => api.sendPhoto({ chat_id: ctx.chatId, photo })) });
 
   /** The two buttons under the message box in a private chat. */
   const keyboard = (L) => ({ keyboard: [[{ text: T[L].kbMenu }, { text: T[L].kbPlace, request_location: true }]], resize_keyboard: true, is_persistent: true });
@@ -2318,6 +2424,15 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
     const [fix, ask] = ctx.isPrivate ? [] : [await privateUrl('fix'), await privateUrl('ask')];
     const go = (text, data, url) => (url ? link(text, url) : btn(text, data));
     const lessons = await lessonButton(ctx, 'home');
+    // Without a group the bot is a personal helper.
+    if (ctx.isPrivate && !(await store.home()).chat && (await coach.allowed(ctx.userId))) {
+      return [
+        coach.placeButtons(ctx.L),
+        [btn(t.mAsk, 'h:ask'), btn(t.mTopics, 'm')],
+        [btn(t.mQuiz, 'u:0'), lessons && { ...lessons, text: t.mLessons }],
+        [btn(t.mScript, 'c:roadcheck')],
+      ];
+    }
     return [
       [go(t.mReport, 'h:fix', fix), go(t.mAsk, 'h:ask', ask)],
       [btn(t.mOpen, 'o'), btn(t.mMine, 'h:mine')],
@@ -2341,6 +2456,7 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
       case 'fix':
       case 'ask': {
         const url = ctx.isPrivate ? null : await privateUrl(what);
+        if (what === 'fix' && !url && !(await store.home()).chat && (await coach.allowed(ctx.userId))) return coach.tap(ctx, 'add');
         return say(ctx, what === 'fix' ? t.reportNow : t.askNow, [url ? [link(what === 'fix' ? t.mReport : t.mAsk, url)] : what === 'fix' ? [btn(t.howLink, 'c:link')] : [btn(t.mTopics, 'm')]]);
       }
       case 'mine': return mine(ctx);
@@ -2578,6 +2694,14 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
   }
 
   /** /fix, a pasted link or a location. */
+  /** There is no group to work with, or it is paused. */
+  async function notConnected(ctx, home) {
+    const t = T[ctx.L];
+    if (!home.paused) return say(ctx, t.noGroup);
+    const url = ctx.isPrivate ? null : await privateUrl('menu');
+    return say(ctx, t.groupPaused, url ? [[link(t.openPrivate, url)]] : []);
+  }
+
   async function startReport(ctx, args, { quietIfNoLink = false } = {}) {
     const t = T[ctx.L];
     const home = await store.home();
@@ -2601,9 +2725,11 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
       const text = found.bad === 'short' ? t.linkShort : found.bad ? t.linkNoPlace : ctx.isPrivate ? t.needLinkPrivate : t.needLink;
       return say(ctx, asFile ? `${text}\n\n${t.photoAsFile}` : text, [[btn(t.howLink, 'c:link')]]);
     }
-    if (!home.chat || home.reports === null) return say(ctx, t.noGroup);
+    const personal = !home.chat && ctx.isPrivate && (await coach.allowed(ctx.userId));
+    if (!personal && (!home.chat || home.reports === null)) return notConnected(ctx, home);
     if (!inCambodia(found.place.lat, found.place.lon)) return say(ctx, t.outside, [[btn(t.howLink, 'c:link')]]);
     const waiting = await store.takeWaitingDraft(ctx.userId, now() - 1800);
+    if (personal) return coach.savePlace(ctx, found.place, note || waiting?.note, photo || waiting?.photo);
     const draft = await store.addDraft({ userId: ctx.userId, ...found.place, note: note || waiting?.note, photo: photo || waiting?.photo });
     // A bare location can also mean "what is open around me?".
     if (found.place.kind === 'location' && args === undefined && !waiting) {
@@ -2672,7 +2798,7 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
     const draft = await store.draft(draftId, ctx.userId);
     if (!draft || draft.lat == null || !Object.keys(TYPES).includes(type)) { await toast(ctx, t.gone); return null; }
     const home = await store.home();
-    if (!home.chat || home.reports === null) return say(ctx, t.noGroup);
+    if (!home.chat || home.reports === null) return notConnected(ctx, home);
     // Asked again here, because several places can be waiting for their type at once.
     const no = await refuse(ctx, draft, home);
     if (no) return no;
@@ -2864,7 +2990,7 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
   async function openList(ctx, province = null, page = 0) {
     const t = T[ctx.L];
     const home = await store.home();
-    if (!home.chat) return say(ctx, t.noGroup);
+    if (!home.chat) return notConnected(ctx, home);
     if (!(await isMember(ctx, home.chat))) return say(ctx, t.membersOnly);
     const all = await store.live();
     if (!all.length) return say(ctx, t.openNone);
@@ -2891,7 +3017,7 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
   async function nearList(ctx, draft) {
     const t = T[ctx.L];
     const home = await store.home();
-    if (!home.chat || !(await isMember(ctx, home.chat))) return say(ctx, home.chat ? t.membersOnly : t.noGroup);
+    if (!home.chat || !(await isMember(ctx, home.chat))) return home.chat ? say(ctx, t.membersOnly) : notConnected(ctx, home);
     const near = (await store.live())
       .map((r) => ({ r, km: metresBetween(draft.lat, draft.lon, r.lat, r.lon) / 1000 }))
       .filter((x) => x.km <= config.nearbyKm)
@@ -2933,6 +3059,15 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
 
   // ---------------------------------------------------------- admin commands
 
+  /** Uses this topic for one of the three jobs, and starts a paused bot again. */
+  async function connect(ctx, what) {
+    const { paused } = await store.home();
+    if (paused && paused !== ctx.chatId) for (const k of ['reports', 'help', 'tips']) await store.setSetting(k, null);
+    await store.setSetting('paused', null);
+    await store.setSetting('chat', ctx.chatId);
+    await store.setSetting(what, ctx.threadId || 0);
+  }
+
   async function setup(ctx, args) {
     const A = ADMIN[ctx.L];
     if (ctx.isPrivate) return say(ctx, A.groupOnly);
@@ -2942,8 +3077,7 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
     const [what, extra] = args.toLowerCase().split(/\s+/);
     if (['reports', 'help', 'tips'].includes(what)) {
       if (what === 'tips' && extra === 'off') { await store.setSetting('tips', null); return say(ctx, A.tipsOff); }
-      await store.setSetting('chat', ctx.chatId);
-      await store.setSetting(what, ctx.threadId || 0);
+      await connect(ctx, what);
       return say(ctx, A.set(A.parts[what]));
     }
     if (what === 'watch' && ['on', 'off'].includes(extra)) {
@@ -2951,7 +3085,7 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
       return say(ctx, extra === 'off' ? A.watchOff : A.watchOn);
     }
     if (what === 'reset' && home.chat) {
-      for (const k of ['chat', 'reports', 'help', 'tips']) await store.setSetting(k, null);
+      for (const k of ['chat', 'reports', 'help', 'tips', 'paused']) await store.setSetting(k, null);
       await store.setSetting('last_group', ctx.chatId);
       if (testing) await groups.drop();
       return say(ctx, A.reset);
@@ -2976,6 +3110,7 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
     state.push([A.parts.watch, off ? `⬜ ${A.off}` : reads ? `✅ ${A.on}` : `⬜ ${A.needsAdmin}`]);
     // Only a message that everyone sees is sure to be in the topic it is about.
     const inTopic = !ctx.isPrivate && !ctx.message?.ephemeral_message_id;
+    if (home.paused) return [`${h(A.pausedTitle)}<p>${A.pausedText}</p>`, home.paused === ctx.chatId && inTopic ? [[btn(A.bResume, 'su:resume')]] : []];
     return [(testing ? foot(A.testHere) : '') + A.setupHelp(state, inTopic ? A.setupTap : A.setupWhere), [
       ...(inTopic ? ['reports', 'help', 'tips'].map((k) => [btn(A.here[k], `su:${k}`)]) : []),
       ...(home.chat ? [
@@ -2984,6 +3119,7 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
         [home.tips === null || `${home.chat}:${home.tips}` !== (await store.getSetting('tips_topic')) ? btn(A.bNewTips, 'su:newtips') : null],
         [home.tips !== null ? btn(A.bTipsOff, 'su:tipsoff') : null],
         [groups && !testing && inTopic && !(await groups.test()) ? btn(A.bTest, 'su:test') : null],
+        [btn(A.bPause, 'su:pause')],
         [btn(testing ? A.bUntest : A.bReset, 'su:reset')],
       ] : []),
     ]];
@@ -3013,6 +3149,11 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
       await store.setSetting('chat', ctx.chatId);
       return show(...(await setupView(ctx)));
     }
+    if (what === 'resume') {
+      if (home.paused !== ctx.chatId) return toast(ctx, T[ctx.L].changed);
+      await store.setSetting('paused', null);
+      return show(...(await setupView(ctx)));
+    }
     if (what === 'test') {
       if (testing || !groups || ctx.isPrivate || (await groups.test())) return toast(ctx, T[ctx.L].changed);
       if (home.chat && !(await isAdmin(ctx, home.chat))) return no(A.moveNo);
@@ -3022,11 +3163,11 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
     if (home.chat && home.chat !== group) return no(A.otherGroup);
     if (['reports', 'help', 'tips'].includes(what)) {
       if (!inTopic) return no(A.setupWhere);
-      await store.setSetting('chat', ctx.chatId);
-      await store.setSetting(what, ctx.threadId || 0);
+      await connect(ctx, what);
       await no(A.set(A.parts[what]));
     } else if (what === 'watch') await store.setSetting('watch', extra === 'off' ? 'off' : null);
     else if (what === 'tipsoff') await store.setSetting('tips', null);
+    else if (what === 'pause' && home.chat) await store.setSetting('paused', 1);
     else if (what === 'newtips') {
       if (!home.chat) return no(A.setupWhere);
       // Turned off and on again: the topic is still there.
@@ -3039,7 +3180,7 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
     }
     else if (what === 'reset') return show(A.resetSure, [[btn(A.yesReset, 'su:resetyes'), btn(T[ctx.L].cancel, 'su:show')]]);
     else if (what === 'resetyes' && home.chat) {
-      for (const k of ['chat', 'reports', 'help', 'tips']) await store.setSetting(k, null);
+      for (const k of ['chat', 'reports', 'help', 'tips', 'paused']) await store.setSetting(k, null);
       await store.setSetting('last_group', home.chat);
       if (testing) await groups.drop();
       return show(A.reset);
@@ -3062,7 +3203,7 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
     const home = await store.home();
     const ctx = { ...plainCtx, back: 'ad' };
     if (!home.chat && !ctx.isPrivate && (await isAdmin(ctx, ctx.chatId))) return say(plainCtx, ...(await setupView({ ...ctx, message: { ephemeral_message_id: 1 } })));
-    if (!home.chat) return say(plainCtx, t.noGroup);
+    if (!home.chat) return notConnected(plainCtx, home);
     if (!(await isAdmin(ctx, home.chat))) return toast(plainCtx, t.adminsOnly, true);
     const pages = (list, page, size, key) => {
       const n = Math.max(0, Math.min(Number(page) || 0, Math.ceil(list.length / size) - 1));
@@ -3183,7 +3324,7 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
     const A = ADMIN[ctx.L];
     const home = await store.home();
     if (cmd === 'setup') return setup(ctx, args);
-    if (!home.chat) return say(ctx, T[ctx.L].noGroup);
+    if (!home.chat) return notConnected(ctx, home);
     if (!(await isAdmin(ctx, home.chat))) return say(ctx, T[ctx.L].adminsOnly);
     // "12 14 already fixed": the numbers first, then a reason.
     const lead = /^((?:#?\d+[\s,]*)*)([\s\S]*)$/.exec(latinDigits(args));
@@ -3360,6 +3501,10 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
       const added = await addToDraft(ctx);
       if (added) return added;
     }
+    if (photoOf(m) && !got.place && !got.bad) {
+      const attached = await coach.attach(ctx, photoOf(m), cut(got.note, config.noteMaxLength));
+      if (attached) return attached;
+    }
     if (got.place || got.bad || photoOf(m)) return startReport(ctx, undefined);
     if (m.text) return answer(ctx, m.text);
     if (/^image\//.test(m.document?.mime_type || '')) return say(ctx, T[ctx.L].photoAsFile);
@@ -3393,7 +3538,7 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
         const lesson = /^lesson_([a-z]+)(?:_(?:km|en))?$/.exec(args)?.[1];
         if (lesson && config.learnUrl) return say(ctx, t.lessonReady, [[await lessonButton(ctx, lesson)], [btn(t.allTopics, 'ma')]]);
         if (!ctx.isPrivate) return mainMenu(ctx);
-        await send({ chat_id: ctx.chatId, ...base(t.hello(esc(nameOf(ctx.user)))), reply_markup: keyboard(ctx.L) });
+        await send({ chat_id: ctx.chatId, ...base((await store.home()).chat ? t.hello(esc(nameOf(ctx.user))) : t.helloAlone(esc(nameOf(ctx.user)))), reply_markup: keyboard(ctx.L) });
         return mainMenu(ctx);
       }
       case 'menu': return mainMenu(ctx);
@@ -3472,7 +3617,8 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
       case 'x': {
         const draft = await store.draft(Number(a), ctx.userId);
         if (!draft) return toast(ctx, t.gone);
-        if (!(await home()).chat) return say(ctx, t.noGroup);
+        const group = await home();
+        if (!group.chat) return notConnected(ctx, group);
         if (k === 'x') {
           await store.setDraft(draft.id, { ...draft, apart: 1 });
           draft.apart = 1;

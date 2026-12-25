@@ -18,8 +18,10 @@ export function makeStore(db, now) {
       return db.all('SELECT key, value FROM settings WHERE substr(key, 1, :n) = :s ORDER BY key', { ':n': start.length, ':s': start });
     },
     async home() {
-      const rows = await db.all("SELECT key, value FROM settings WHERE key IN ('chat','reports','help','tips')", {});
+      const rows = await db.all("SELECT key, value FROM settings WHERE key IN ('chat','reports','help','tips','paused')", {});
       const o = Object.fromEntries(rows.map((r) => [r.key, Number(r.value)]));
+      // Paused: the topics are kept, but nothing is read from or posted in the group.
+      if (o.paused && o.chat) return { chat: null, reports: null, help: null, tips: null, paused: o.chat };
       return { chat: o.chat || null, reports: o.reports ?? null, help: o.help ?? null, tips: o.tips ?? null };
     },
 
