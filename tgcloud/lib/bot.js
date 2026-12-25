@@ -302,12 +302,12 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
     const st = STATUS[r.status];
     const lines = [
       `<b>${k.cardTitle(r.id, type.km)}</b>`,
-      `${k.place}៖ ${provinceName(r.province, 'km')}`,
+      `<b>${k.place}៖</b> ${provinceName(r.province, 'km')}`,
     ];
-    if (r.note) lines.push(`${k.note}៖ ${esc(r.note)}`);
-    if (r.asker_name) lines.push(`${k.from}៖ ${esc(r.asker_name)}`);
-    if (r.helper_name && ['taken', 'done'].includes(r.status)) lines.push(`${k.helper}៖ ${esc(r.helper_name)}`);
-    lines.push(`${k.status}៖ ${st.mark} ${st.km}${r.status === 'merged' ? ` (លេខ ${r.merged_into})` : ''}`);
+    if (r.note) lines.push(`<b>${k.note}៖</b>\n<blockquote>${esc(r.note)}</blockquote>`);
+    if (r.asker_name) lines.push(`<b>${k.from}៖</b> ${esc(r.asker_name)}`);
+    if (r.helper_name && ['taken', 'done'].includes(r.status)) lines.push(`<b>${k.helper}៖</b> ${esc(r.helper_name)}`);
+    lines.push(`<b>${k.status}៖</b> ${st.mark} ${st.km}${r.status === 'merged' ? ` (លេខ ${r.merged_into})` : ''}`);
     lines.push('', `<i>Request ${r.id}: ${type.en}, ${provinceName(r.province, 'en')}. Status: ${st.en}${r.status === 'merged' ? ` (${r.merged_into})` : ''}.</i>`);
     const rows = [];
     if (r.status === 'open') rows.push([btn(k.take, `r:${r.id}:t`), btn(k.high, `r:${r.id}:h`)]);
@@ -790,7 +790,7 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
           const at = { chat_id: r.chat_id, message_id: r.message_id };
           const text = A.deleted(r.id);
           await blankPhoto(r);
-          await quietly(() => (r.has_photo ? api.editMessageCaption({ ...at, caption: text }) : api.editMessageText({ ...at, text })));
+          await quietly(() => (r.has_photo ? api.editMessageCaption({ ...at, caption: text, parse_mode: 'HTML' }) : api.editMessageText({ ...at, ...base(text) })));
         }
       }
       for (const x of await store.postsOf('notice', r.id)) {
@@ -1132,12 +1132,15 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
       const list = (rows, hide) => rows.map((c) => ({ command: c[0], description: c[i], ...(hide && config.hiddenCommands.includes(c[0]) ? { is_ephemeral: true } : {}) }));
       for (const code of codes) {
         const lc = code ? { language_code: code } : {};
-        await quietly(() => api.setMyName({ name: config.name[L], ...lc }));
-        await quietly(() => api.setMyDescription({ description: PROFILE[L].description, ...lc }));
-        await quietly(() => api.setMyShortDescription({ short_description: PROFILE[L].short, ...lc }));
-        await api.setMyCommands({ commands: list(COMMANDS.member, false), scope: { type: 'all_private_chats' }, ...lc });
-        await api.setMyCommands({ commands: list(COMMANDS.member, true), scope: { type: 'all_group_chats' }, ...lc });
-        await api.setMyCommands({ commands: list([...COMMANDS.member, ...COMMANDS.admin], true), scope: { type: 'all_chat_administrators' }, ...lc });
+        // Side by side: 'tgcloud run' is stopped after 3 seconds, and each call takes about 0.2.
+        await Promise.all([
+          quietly(() => api.setMyName({ name: config.name[L], ...lc })),
+          quietly(() => api.setMyDescription({ description: PROFILE[L].description, ...lc })),
+          quietly(() => api.setMyShortDescription({ short_description: PROFILE[L].short, ...lc })),
+          api.setMyCommands({ commands: list(COMMANDS.member, false), scope: { type: 'all_private_chats' }, ...lc }),
+          api.setMyCommands({ commands: list(COMMANDS.member, true), scope: { type: 'all_group_chats' }, ...lc }),
+          api.setMyCommands({ commands: list([...COMMANDS.member, ...COMMANDS.admin], true), scope: { type: 'all_chat_administrators' }, ...lc }),
+        ]);
       }
     }
     // The button beside the message box in private chats.

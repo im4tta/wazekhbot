@@ -255,7 +255,7 @@ test('the photo goes too, on /forget and when a deleted request is older than 48
   const [one, two] = [await w.cardOf(1), await w.cardOf(2)];
   await w.dm(admin, '/delete 1');
   assert.notEqual(one.photo[0].file_id, 'secret');
-  assert.equal(one.caption, ADMIN.km.deleted(1));
+  assert.equal(one.caption, plain(ADMIN.km.deleted(1)));
   await w.dm(dara, '/forget');
   await w.press(w.last(dara.id), dara, '^g$');
   assert.notEqual(two.photo[0].file_id, 'secret');

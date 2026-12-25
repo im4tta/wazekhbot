@@ -258,13 +258,13 @@ test('/fix as a reply uses the link and photo of that message, and works when sh
 test('a missing link is asked for, and the photo sent first is kept', async () => {
   const w = await world();
   await w.dm(dara, { photo: [{ file_id: 'p1' }], caption: 'ផ្លូវដាច់' });
-  assert.equal(w.last(dara.id).text, T.km.needLinkPrivate);
+  assert.equal(w.last(dara.id).text, plain(T.km.needLinkPrivate));
   await w.dm(dara, LINK);
   await w.press(w.last(dara.id), dara, '^f:\\d+:connect$');
   const r = await w.req(1);
   assert.deepEqual([r.photo, r.note], ['p1', 'ផ្លូវដាច់']);
   await w.hidden(sophea, '/fix');
-  assert.equal(w.lastHidden().text, T.km.needLink);
+  assert.equal(w.lastHidden().text, plain(T.km.needLink));
   await w.dm(sophea, 'https://www.waze.com/editor?env=row');
   assert.equal(w.last(sophea.id).text, T.km.linkNoPlace);
 });
@@ -283,7 +283,7 @@ test('same place, outside Cambodia, daily limit, strangers', async () => {
 
   for (let i = 1; i < config.requestsPerDay; i++) await report(w, dara, LINK.replace('13.36330', `13.${40 + i}`));
   await w.dm(dara, LINK.replace('13.36330', '13.9'));
-  assert.equal(w.last(dara.id).text, T.km.limit(config.requestsPerDay));
+  assert.equal(w.last(dara.id).text, plain(T.km.limit(config.requestsPerDay)));
   w.later(86401);
   await report(w, dara, LINK.replace('13.36330', '13.9'));
 
@@ -560,7 +560,7 @@ test('handlers and tasks load on the platform’s own imports', async () => {
   const { telegram } = await import('sdk');
   telegram.addChat({ id: 2, type: 'private' });
   await (await import('../tgcloud/handlers/message.js')).default(telegram.message(2, dara, { text: '/start' }));
-  assert.match([...telegram.chats.get(2).messages.values()].at(-1).text, /ជំនួយផែនទី/);
+  assert.match([...telegram.chats.get(2).messages.values()].at(-1).text, /Waze KH Help Bot/);
   await (await import('../tgcloud/handlers/callback_query.js')).default(telegram.press([...telegram.chats.get(2).messages.values()].at(-1), dara, 'ma'));
   for (const t of ['weekly', 'tip', 'nightly', 'cleanup', 'install']) await (await import(`../tgcloud/tasks/${t}.js`)).default({});
 });

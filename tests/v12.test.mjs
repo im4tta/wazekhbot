@@ -10,6 +10,7 @@ import { world, admin, dara, GROUP, REPORTS } from './support/world.mjs';
 
 const root = new URL('../', import.meta.url);
 const URL_ = 'https://app123.tgcloud.ai/';
+config.learnUrl = ''; // the tests don't depend on the address in config.js
 const withPage = async (fn) => { config.learnUrl = URL_; try { return await fn(); } finally { config.learnUrl = ''; } };
 const buttons = (m) => (m.reply_markup?.inline_keyboard || []).flat();
 const lessonOf = (m) => buttons(m).find((b) => b.web_app || /start(app)?=(lesson_)?[a-z]+_(km|en)$/.test(b.url || ''));
@@ -84,4 +85,16 @@ test('the page opens at the right place and tidies its address', () => {
   press('https://t.me/example'); press('https://www.waze.com/editor');
   assert.deepEqual(p.seen.opened, [['telegram', 'https://t.me/example'], ['out', 'https://www.waze.com/editor']]);
   assert.equal(open({ search: '?open=join_km', version: 6 }).back, null);
+});
+
+test('pop-ups never show HTML tags, and every other text is valid HTML', async () => {
+  const { T, ADMIN, GROUP } = await import('../tgcloud/lib/texts.js');
+  const { plain } = await import('./support/telegram.mjs');
+  for (const L of ['km', 'en']) {
+    const t = T[L];
+    for (const x of [t.tooFast, t.changed, t.gaveBack, t.gone, t.markedDone, t.markedHigh, t.membersOnly, t.notYours, t.oops, t.reopened, t.tookIt(1), t.takenBy('A')]) assert.doesNotMatch(x, /[<>&]/);
+  }
+  for (const set of [T.km, T.en, ADMIN.km, ADMIN.en, GROUP]) {
+    for (const v of Object.values(set)) if (typeof v !== 'object') plain(String(typeof v === 'function' ? v('1', '2', '3') : v));
+  }
 });

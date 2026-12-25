@@ -1,4 +1,4 @@
-# ជំនួយផែនទី / Map Help
+# Waze KH Help Bot
 
 ## ខ្មែរ
 
