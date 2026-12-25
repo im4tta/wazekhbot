@@ -11,7 +11,7 @@ Open `practice.html` in any browser. It runs the bot's real code with a pretend 
 ## Before you start
 
 1. **The group owner agrees** to having the bot in the group.
-2. **A senior editor reads the 19 cards** in `tgcloud/lib/cards.js`. Three of them wait for a ruling for Cambodia: `alley` (alley, passageway or pedestrian path), `levels` (levels and locks) and `names` (how to write road names in Khmer and English). They carry a note that says so until an admin sends `/card alley approve`, `/card levels approve` and `/card names approve`.
+2. **A senior editor reads the 20 cards** in `tgcloud/lib/cards.js`. Three of them wait for a ruling for Cambodia: `alley` (alley, passageway or pedestrian path), `levels` (levels and locks) and `names` (how to write road names in Khmer and English). They carry a note that says so until an admin sends `/card alley approve`, `/card levels approve` and `/card names approve`.
 3. **A native Khmer speaker reads the Khmer** in `cards.js` and `texts.js`.
 4. **You check Telegram's terms for Serverless** in BotFather. I found no published price, usage limits or statement on how its database is encrypted.
 
@@ -140,7 +140,7 @@ These follow the plan's suggestions. All of them are in `tgcloud/lib/config.js` 
 - Province names near a border can be off by a kilometre or two, because the borders are simplified.
 - To update the lessons, replace `lessons/lessons.html` with your new page, run `npm run site`, then `npx tgcloud push`. Lesson progress stays on each person's own device.
 - The lessons page contains your group's invite link. Anyone who can see the page or this folder can use it.
-- To show a Road Check button on the lessons card, fill in `roadCheckUrl` in the same file. It is off now.
+- The [Road Check](https://greasyfork.org/scripts/612731) userscript has its own help card (`roadcheck` in `tgcloud/lib/cards.js`) and a section on the lessons page (`script` in `lessons/lessons.html`).
 - The bot can't hear voice messages. It asks for text instead.
 
 ## For developers

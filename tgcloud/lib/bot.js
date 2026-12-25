@@ -235,7 +235,6 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
     if (card.voice) rows.push([btn(t.listen, `v:${card.key}`)]);
     for (const l of card.links || []) rows.push([link(l[L], l.url)]);
     rows.unshift([await lessonButton(ctx, card.lesson)]);
-    if (card.key === 'learn' && config.roadCheckUrl) rows.push([link(t.roadCheck, config.roadCheckUrl)]);
     for (const c of cards || []) rows.push([btn(c.title[L], `c:${c.key}`)]);
     rows.push([btn(t.more, 'm'), question ? btn(t.notThis, `n:${question}`) : null]);
     return [text, rows];

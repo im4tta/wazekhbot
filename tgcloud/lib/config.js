@@ -37,10 +37,6 @@ export const config = {
   // Copy that address here. While this is empty, the bot shows no lesson buttons.
   learnUrl: 'https://app9117453304.tgcloud.ai/',
 
-  // Shows a "Road Check" button on the lessons card. Off until you turn it on.
-  // The address is 'https://greasyfork.org/scripts/612731'
-  roadCheckUrl: '',
-
   // Topics on one page of the full list, and cards on one page of /card.
   topicsPerPage: 30,
   cardsPerPage: 25,

@@ -287,8 +287,21 @@ export const CARDS = [
       km: '• <b>ក្នុងក្រុមនេះ៖</b> topic Tips &amp; Resources និងពាក្យបញ្ជា /help។\n• <b>សាកល្បងចំណេះដឹង៖</b> /quiz មានសំណួរខ្លីៗជាភាសាខ្មែរ។\n• <b>ពី Waze៖</b> មគ្គុទេសក៍ចាប់ផ្ដើម ជាភាសាអង់គ្លេស។ ចុចប៊ូតុងខាងក្រោម។\n\nវិធានក្នុងមគ្គុទេសក៍របស់ប្រទេសផ្សេង អាចខុសពីកម្ពុជា។ បើមិនប្រាកដ សូមសួរមុន។',
       en: '• <b>In this group:</b> the Tips &amp; Resources topic and /help.\n• <b>Test yourself:</b> /quiz has short questions in Khmer or English.\n• <b>From Waze:</b> the quick-start guide, in English. Use the button below.\n\nRules in another country’s guide can differ from Cambodia’s. If you’re not sure, ask first.',
     },
-    phrases: ['រៀននៅឯណា', 'កន្លែងរៀន', 'មេរៀន', 'វីដេអូ', 'វគ្គសិក្សា', 'រៀនកែផែនទី', 'learn', 'video', 'course', 'tutorial', 'guide', 'wazeopedia', 'training', 'script', 'userscript', 'road check', 'greasy fork', 'tampermonkey', 'ស្គ្រីប'],
+    phrases: ['រៀននៅឯណា', 'កន្លែងរៀន', 'មេរៀន', 'វីដេអូ', 'វគ្គសិក្សា', 'រៀនកែផែនទី', 'learn', 'video', 'course', 'tutorial', 'guide', 'wazeopedia', 'training'],
     links: [{ km: 'មគ្គុទេសក៍របស់ Waze', en: 'Waze quick-start guide', url: 'https://www.waze.com/discuss/t/map-editing-quick-start-guide/377946' }],
+    quiz: null,
+  },
+  {
+    key: 'roadcheck',
+    lesson: 'tools',
+    topic: true,
+    title: { km: 'Road Check៖ ពិនិត្យផ្លូវ', en: 'Road Check: find road mistakes' },
+    body: {
+      km: '<b>Road Check</b> ជា userscript ក្រៅផ្លូវការ សម្រាប់ Waze Map Editor ជាខ្មែរ និងអង់គ្លេស។ វាមិនរក្សាទុក និងមិនផ្ញើជំនួសអ្នកឡើយ។\n\n• <b>បញ្ហា៖</b> ពិនិត្យ 20 យ៉ាង ដូចជាផ្លូវមិនភ្ជាប់គ្នា។\n• <b>កែផ្លូវ៖</b> ដាក់ឈ្មោះអង់គ្លេស និងខ្មែរ ប្ដូរប្រភេទ និងល្បឿន ម្ដងមួយផ្លូវ។\n• <b>ពណ៌៖</b> ឃើញភ្លាមថាផ្លូវណាខ្វះឈ្មោះ ឬខ្វះល្បឿនកំណត់។\n\n<b>ដំឡើងលើកុំព្យូទ័រ</b>\n1. បន្ថែម Tampermonkey ទៅក្នុង Chrome, Edge ឬ Firefox។\n2. ក្នុង Chrome ឬ Edge សូមចុចស្ដាំលើរូប Tampermonkey ចុច <b>Manage Extension</b> រួចបើក <b>Allow User Scripts</b>។\n3. ចុចប៊ូតុងខាងក្រោម រួចចុចប៊ូតុងដំឡើង។\n\nសូមសាកវាក្នុង Practice mode មុនសិន ហើយពិនិត្យការកែនីមួយៗ មុនរក្សាទុក ឬផ្ញើ។',
+      en: '<b>Road Check</b> is an unofficial userscript for the Waze Map Editor, in Khmer and English. It never saves or sends for you.\n\n• <b>Finds problems:</b> 20 checks, such as roads that aren’t joined.\n• <b>Fixes one road at a time:</b> English and Khmer names, type and speed.\n• <b>Colors the map:</b> see which roads have no name or no speed limit.\n\n<b>Install it on a computer</b>\n1. Add Tampermonkey to Chrome, Edge or Firefox.\n2. In Chrome or Edge, right-click the Tampermonkey icon, choose <b>Manage Extension</b> and turn on <b>Allow User Scripts</b>.\n3. Use the button below, then press the install button.\n\nTry it in practice mode first, and check every change before you save or send it.',
+    },
+    phrases: ['road check', 'roadcheck', 'script', 'userscript', 'user script', 'greasy fork', 'greasyfork', 'tampermonkey', 'extension', 'ស្គ្រីប', 'ឧបករណ៍ពិនិត្យផ្លូវ', 'ដំឡើង script', 'install script'],
+    links: [{ km: 'ដំឡើង Road Check', en: 'Install Road Check', url: 'https://greasyfork.org/scripts/612731' }],
     quiz: null,
   },
 ];
