@@ -92,6 +92,7 @@ When you're done, send `/setup reset` and then `/setup erase yes` in the test gr
 
 | Send | What happens |
 | --- | --- |
+| `/menu` | The menu: everything below also has a button |
 | `/help` or `/help` and a question | A help card, shown only to that member |
 | `/fix` and a link, or as a reply | A numbered request in the reports topic |
 | `/open` | The open requests, by province |
@@ -146,10 +147,16 @@ These follow the plan's suggestions. All of them are in `tgcloud/lib/config.js` 
 ## For developers
 
 ```sh
-npm test            # 74 tests, no internet needed
+npm test            # 92 tests, no internet needed
 npm run site        # rebuild site/index.html from lessons/
 npm i --no-save sql.js && npm run practice   # rebuild practice.html
 ```
+
+**Without a group** the bot is a personal helper: a location or link sent in private is kept on that person's own list of places to fix. An admin can pause a connected group with **⏸ Pause this group** in `/setup`, and resume it later; the topics are kept.
+
+**🌱 My Waze** (`tgcloud/lib/coach.js`) helps one editor in private: a small task a day, progress to the next level, a weekly goal, and links into Waze's own forum and courses. It reads nothing from Waze; members type in their edit count. Only the Telegram IDs in the setting `preview` see it, or everyone when it is `all`.
+
+To try things without disturbing members, connect a second group: send `/setup` there and tap **🧪 Use as the test group**. `tgcloud/lib/groups.js` runs a second copy of the bot for it, with its own `test_` tables. New code still reaches both groups at once.
 
 `tgcloud/lib/bot.js` holds all behaviour and takes the database, the Bot API and the clock as inputs. `tgcloud/lib/app.js` connects it to Telegram Serverless, so another host needs only its own version of that one file. Long jobs, like taking a name off many cards, are done 20 messages at a time: `tasks/cleanup.js` and `tasks/nightly.js` start themselves again until nothing is left. `lessons/telegram.js` is the only thing added to the lessons page: it opens the right lesson and uses Telegram's back button and links. Each card names its lesson with `lesson` in `cards.js`. The code uses Bot API 10.5 features (private replies in groups).
 

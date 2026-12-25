@@ -13,7 +13,7 @@ test('every text and card is valid Telegram HTML in both languages', () => {
   const sample = { made: 1, done: 1, share: '1%', median: '1', asked: 1, hit: 1, joined: 1, steps: 1 };
   for (const L of ['km', 'en']) {
     for (const v of Object.values(T[L]).filter((x) => !Array.isArray(x))) plain(typeof v === 'function' ? v(1, 'a', 'b', 'c') : v);
-    for (const [k, v] of Object.entries(ADMIN[L])) if (k !== 'parts') plain(typeof v === 'function' ? v(k === 'stats' ? sample : k === 'setupHelp' ? [['a', 'b']] : 1, 2) : v);
+    for (const [k, v] of Object.entries(ADMIN[L])) if (typeof v !== 'object') plain(typeof v === 'function' ? v(k === 'stats' ? sample : k === 'setupHelp' ? [['a', 'b']] : 1, 2) : v);
   }
   for (const c of CARDS) for (const L of ['km', 'en']) { plain(c.body[L]); assert.ok(c.title[L].length <= 60); }
   assert.deepEqual(Object.keys(T.km), Object.keys(T.en));
@@ -122,7 +122,7 @@ test('help in the group is private; in a private chat plain text is enough', asy
   await w.press(w.lastHidden(), dara, 'm');
   assert.equal(w.lastHidden().text, T.km.menu);
   await w.press(w.lastHidden(), dara, 'ma');
-  assert.equal(w.lastHidden().reply_markup.inline_keyboard.length, CARDS.length);
+  assert.equal(w.lastHidden().reply_markup.inline_keyboard.length, CARDS.length + 1, 'every card, and the way back');
   await w.dm(dara, 'ផ្លូវអត់ឈ្មោះដាក់ម៉េច');
   assert.match(w.last(dara.id).text, /None/);
   await w.dm(dara, 'សួស្ដីបង');
@@ -537,7 +537,8 @@ test('install sets commands Telegram accepts, in both languages', async () => {
   assert.equal(await w.bot.install(), '@map_help_test_bot');
   const cmds = w.tg.calls.filter(([m]) => m === 'setMyCommands').map(([, p]) => p);
   assert.equal(cmds.length, 9);
-  assert.ok(cmds.find((c) => c.scope.type === 'all_group_chats').commands.find((c) => c.command === 'help').is_ephemeral);
+  assert.ok(cmds.find((c) => c.scope.type === 'all_group_chats').commands.find((c) => c.command === 'menu').is_ephemeral);
+  assert.deepEqual(cmds.find((c) => c.scope.type === 'all_private_chats').commands.map((c) => c.command), ['menu']);
   assert.ok(!cmds.find((c) => c.scope.type === 'all_private_chats').commands.some((c) => c.is_ephemeral));
   assert.deepEqual(Object.keys(TYPES).length, 7);
 });
@@ -562,7 +563,7 @@ test('handlers and tasks load on the platform’s own imports', async () => {
   const { telegram } = await import('sdk');
   telegram.addChat({ id: 2, type: 'private' });
   await (await import('../tgcloud/handlers/message.js')).default(telegram.message(2, dara, { text: '/start' }));
-  assert.match([...telegram.chats.get(2).messages.values()].at(-1).text, /Waze KH Help Bot/);
-  await (await import('../tgcloud/handlers/callback_query.js')).default(telegram.press([...telegram.chats.get(2).messages.values()].at(-1), dara, 'ma'));
-  for (const t of ['weekly', 'tip', 'nightly', 'cleanup', 'install']) await (await import(`../tgcloud/tasks/${t}.js`)).default({});
+  assert.match([...telegram.chats.get(2).messages.values()].at(-2).text, /Waze KH Help Bot/);
+  await (await import('../tgcloud/handlers/callback_query.js')).default(telegram.press([...telegram.chats.get(2).messages.values()].at(-1), dara, 'm'));
+  for (const t of ['weekly', 'tip', 'remind', 'nightly', 'cleanup', 'install']) await (await import(`../tgcloud/tasks/${t}.js`)).default({});
 });

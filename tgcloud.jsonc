@@ -6,6 +6,7 @@
   "schedules": {
     "friday-list": { "task": "weekly", "cron": "0 11 * * FRI" }, // Friday 6 PM
     "weekly-tip": { "task": "tip", "cron": "0 10 * * TUE" }, // Tuesday 5 PM
+    "daily-task": { "task": "remind", "cron": "0 12 * * *" }, // every day 7 PM
     "nightly": { "task": "nightly", "cron": "0 20 * * *" } // every day 3 AM
   }
 }

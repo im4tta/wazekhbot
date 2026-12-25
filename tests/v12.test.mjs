@@ -208,3 +208,107 @@ test('watching the chat: questions about editing go to the topic for questions',
   await w.dm(dara, '/forget'); await w.press(w.last(dara.id), dara, '^g$');
   assert.ok(!cardsIn(w, 12).some((m) => /Dara/.test(m.text)), '/forget takes the name off');
 });
+
+const datas = (m) => buttons(m).map((b) => b.callback_data).filter(Boolean);
+
+test('the menu: every member screen can be reached with buttons, and leads back', async () => {
+  const w = await world();
+  await w.dm(dara, '/start');
+  const [hello, menu] = [...w.tg.chats.get(dara.id).messages.values()].filter((m) => m.from.id === w.tg.me.id).slice(-2);
+  assert.ok(hello.reply_markup.keyboard[0][1].request_location);
+  assert.ok(!datas(menu).includes('ad'), 'no admin button for members');
+  for (const L of ['km', 'en']) {
+    w.later(60);
+    for (const data of ['h:fix', 'h:ask', 'o', 'h:mine', 'm', 'c:roadcheck', 'h:set']) {
+      await w.press(w.last(dara.id), dara, `^${data}$`);
+      assert.ok(datas(w.last(dara.id)).includes('h'), data);
+      await w.press(w.last(dara.id), dara, '^h$');
+      assert.equal(w.last(dara.id).message_id, menu.message_id || w.last(dara.id).message_id);
+    }
+    await w.press(w.last(dara.id), dara, '^h:set$');
+    for (const data of ['h:privacy', 'h:forget']) {
+      await w.press(w.last(dara.id), dara, `^${data}$`);
+      await w.press(w.last(dara.id), dara, '^h:set$');
+    }
+    await w.press(w.last(dara.id), dara, L === 'km' ? '^l:en$' : '^l:km$');
+    assert.match(w.last(dara.id).text, L === 'km' ? /What would you like/ : /ម៉ឺនុយ/);
+    menu.message_id = 0;
+  }
+  await w.dm(dara, '🏠 Menu');
+  assert.ok(datas(w.last(dara.id)).includes('h:fix'));
+  await w.press(w.last(dara.id), dara, '^h:fix$');
+  await w.dm(dara, { location: { latitude: 13.4, longitude: 103.86 } });
+  await w.press(w.last(dara.id), dara, '^d:');
+  await w.press(w.last(dara.id), dara, ':missing$');
+  assert.equal((await w.req(1)).status, 'open');
+});
+
+test('the menu in the group: posted by an admin, answered only to the person who taps', async () => {
+  const w = await world({ connect: false });
+  const topic = async (id) => { await w.inTopic(admin, id, { text: '/setup' }); return w.last(GROUP); };
+  const m = await topic(11);
+  await w.press(m, dara, '^su:reports$');
+  assert.equal((await w.bot.store.home()).chat, null, 'members cannot set it up');
+  await w.press(m, admin, '^su:reports$');
+  await w.press(await topic(12), admin, '^su:help$');
+  await w.press(await topic(13), admin, '^su:tips$');
+  assert.deepEqual(await w.bot.store.home(), { chat: GROUP, reports: 11, help: 12, tips: 13 });
+  await w.press(w.last(GROUP), admin, '^su:watch:off$');
+  assert.equal(await w.bot.store.getSetting('watch'), 'off');
+  await w.press(w.last(GROUP), admin, '^su:watch:on$');
+  await w.press(w.last(GROUP), dara, '^su:reset$');
+  assert.ok(datas(w.last(GROUP)).includes('su:reset'), 'a member changes nothing');
+  await w.press(await topic(12), admin, '^su:post$');
+  const post = w.last(GROUP);
+  assert.ok(post.pinned && post.message_thread_id === 12);
+  const size = w.tg.chats.get(GROUP).messages.size, html = post.html;
+  for (const data of ['o', 'h:mine', 'm', 'u:0', 'c:roadcheck', 'h:set', 'l:en']) await w.press(post, dara, `^${data}$`);
+  assert.equal(w.tg.chats.get(GROUP).messages.size, size);
+  assert.equal(w.tg.chats.get(GROUP).messages.get(post.message_id).html, html);
+  await w.hidden(admin, '/menu');
+  await w.press(w.lastHidden(), admin, '^ad$');
+  await w.press(w.lastHidden(), admin, '^ad:setup$');
+  assert.ok(!datas(w.lastHidden()).includes('su:reports'), 'no topic buttons where the topic is not sure');
+  await w.press(w.last(GROUP), admin, '^c:roadcheck$');
+});
+
+test('moving to another group takes an admin of both', async () => {
+  const w = await world();
+  const other = -1009876543210;
+  w.tg.addChat({ id: other, type: 'supergroup', title: 'New', is_forum: true }, { members: [admin, sophea], admins: [admin.id, sophea.id] });
+  const setup = async (who) => { await w.bot.onMessage(w.tg.message(other, who, { text: '/setup', message_thread_id: 5, is_topic_message: true })); return w.last(other); };
+  const m = await setup(sophea);
+  await w.press(m, sophea, '^su:move$');
+  assert.equal((await w.bot.store.home()).chat, GROUP);
+  await w.press(m, admin, '^su:move$');
+  assert.deepEqual(await w.bot.store.home(), { chat: other, reports: null, help: null, tips: null });
+  await w.press(w.last(other), sophea, '^su:reports$');
+  assert.equal((await w.bot.store.home()).reports, 5);
+});
+
+test('admins manage requests and cards with buttons, members cannot', async () => {
+  const w = await world();
+  for (const lat of ['13.1', '13.2', '13.3', '13.4']) {
+    await w.dm(dara, ED.replace('13.3633', lat));
+    await w.press(w.last(dara.id), dara, ':missing$');
+  }
+  await w.dm(admin, '/menu');
+  const tap = async (data) => { await w.press(w.last(admin.id), admin, `^${data}$`); return w.last(admin.id); };
+  await tap('ad'); await tap('ad:reqs'); await tap('ad:req:1'); await tap('ad:close:1');
+  assert.equal((await w.req(1)).status, 'closed');
+  await tap('ad:reqs'); await tap('ad:req:2'); await tap('ad:merge:2'); await tap('ad:merge:2:3');
+  assert.equal((await w.req(2)).status, 'merged');
+  await tap('ad:reqs'); await tap('ad:req:4'); await tap('ad:del:4');
+  assert.equal((await w.req(4)).status, 'open', 'asked first');
+  await tap('ad:delyes:4'); await tap('ad:reqs');
+  assert.notEqual((await w.req(4))?.status, 'open');
+  await tap('ad'); await tap('ad:cards'); await tap('ad:cards:1'); await tap('ad:card:alley'); await tap('ad:card:alley:approve');
+  w.later(60);
+  await tap('ad:cards'); await tap('h');
+  await tap('ad'); await tap('ad:stats'); await tap('ad'); await tap('ad:missed'); await tap('ad'); await tap('ad:setup'); await tap('su:watch:off'); await tap('ad'); await tap('ad:export');
+  await w.dm(dara, '/menu');
+  for (const data of ['ad', 'ad:reqs', 'ad:delyes:3', 'ad:missed', 'su:resetyes', 'su:watch:on']) await w.bot.onCallback(w.tg.press(w.last(dara.id), dara, data));
+  assert.equal((await w.req(3)).status, 'open');
+  assert.equal(await w.bot.store.getSetting('watch'), 'off');
+  assert.equal((await w.bot.store.home()).chat, GROUP);
+});

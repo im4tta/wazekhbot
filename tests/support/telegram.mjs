@@ -54,6 +54,8 @@ export function richPlain(html) {
   return out.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&').trim();
 }
 
+let nextTopic = 900;
+
 function checkMarkup(m, chat) {
   if ((m?.inline_keyboard || []).flat().length > 100) bad('reply markup is too long');
   for (const row of m?.inline_keyboard || []) {
@@ -182,6 +184,17 @@ export function makeTelegram({ now, onChange = () => {}, me = { id: 999, is_bot:
       if (now() - m.date > 48 * 3600) bad("message can't be deleted");
       c.messages.delete(p.message_id);
       onChange();
+      return true;
+    },
+    createForumTopic(p) {
+      const c = chats.get(p.chat_id) || bad('chat not found');
+      if (!c.chat?.is_forum && !c.is_forum) bad('the chat is not a forum');
+      if (!p.name || p.name.length > 128) bad('TOPIC_TITLE_INVALID');
+      return { message_thread_id: (nextTopic += 1), name: p.name };
+    },
+    pinChatMessage(p) {
+      const m = chats.get(p.chat_id)?.messages.get(p.message_id) || bad('message to pin not found');
+      m.pinned = true;
       return true;
     },
     answerCallbackQuery(p) {

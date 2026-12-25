@@ -1,6 +1,6 @@
 // Connects the bot to Telegram Serverless.
 import { db, api, cache, tasks, InputFile } from 'sdk';
-import { createBot } from './bot.js';
+import { createBots } from './groups.js';
 
 const utf8 = (s) => {
   const out = [];
@@ -14,7 +14,7 @@ const utf8 = (s) => {
   return new Uint8Array(out);
 };
 
-export const bot = createBot({
+export const bot = createBots({
   db,
   api,
   cache,
