@@ -1,0 +1,9 @@
+{
+  "$schema": "./node_modules/@tgcloud/cli/schema/tgcloud.json",
+  // Times are UTC. Phnom Penh is 7 hours ahead.
+  "schedules": {
+    "friday-list": { "task": "weekly", "cron": "0 11 * * FRI" }, // Friday 6 PM
+    "weekly-tip": { "task": "tip", "cron": "0 10 * * TUE" }, // Tuesday 5 PM
+    "nightly": { "task": "nightly", "cron": "0 20 * * *" } // every day 3 AM
+  }
+}

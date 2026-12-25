@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Map Help: practice page</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink: #17232e; --soft: #5b6b7a; --line: #dbe2e8; --paper: #fff; --back: #f1f4f6;
+  --accent: #0b6e4f; --accent-soft: #e3f2ec; --mine: #dcf1e6; --hidden: #fff7e0; --hidden-line: #ecd48a;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { font: 15px/1.6 "Noto Sans Khmer", "Khmer OS", "Khmer Sangam MN", "Leelawadee UI", system-ui, sans-serif; color: var(--ink); background: var(--back); display: flex; flex-direction: column; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid #58a889; outline-offset: 1px; }
+header { background: var(--paper); border-bottom: 1px solid var(--line); padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
+h1 { font-size: 17px; margin: 0; }
+header p { margin: 0; color: var(--soft); font-size: 13px; flex: 1 1 240px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: var(--paper); padding: 6px 12px; min-height: 38px; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed=true] { background: var(--accent); color: #fff; }
+.who { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--soft); }
+.events { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 16px; background: var(--paper); border-bottom: 1px solid var(--line); align-items: center; }
+.events span { color: var(--soft); font-size: 13px; margin-right: 4px; }
+.pill { border: 1px solid var(--line); background: var(--paper); border-radius: 999px; padding: 4px 12px; min-height: 34px; font-size: 13px; }
+.pill:hover { border-color: var(--accent); }
+main { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px 16px; max-width: 1240px; width: 100%; margin: 0 auto; }
+section { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow: hidden; }
+section > h2 { font-size: 15px; margin: 0; padding: 10px 14px 6px; }
+.topics { display: flex; gap: 4px; overflow-x: auto; padding: 0 10px; border-bottom: 1px solid var(--line); }
+.topics button { border: 0; background: none; padding: 7px 8px; white-space: nowrap; font-size: 13px; color: var(--soft); border-bottom: 3px solid transparent; }
+.topics button[aria-selected=true] { color: var(--ink); border-color: var(--accent); font-weight: 600; }
+.topics i { font-style: normal; background: var(--accent); color: #fff; border-radius: 9px; padding: 0 6px; font-size: 11px; margin-left: 4px; }
+.log { flex: 1; overflow-y: auto; padding: 12px; background: var(--back); display: flex; flex-direction: column; gap: 8px; }
+.empty { margin: auto; color: var(--soft); text-align: center; max-width: 30ch; }
+.msg { max-width: 88%; align-self: flex-start; }
+.msg.mine { align-self: flex-end; }
+.bub { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.mine .bub { background: var(--mine); border-color: #c1e2d1; }
+.only .bub { background: var(--hidden); border-color: var(--hidden-line); }
+.name { font-size: 12px; color: var(--soft); margin: 0 4px 2px; }
+.bub a { color: #0a5f8f; }
+.keys { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
+.keys div { display: flex; gap: 4px; }
+.keys button, .keys a { flex: 1; min-height: 38px; border: 1px solid #b9cfc5; background: var(--accent-soft); color: #084d38; border-radius: 8px; padding: 6px 8px; text-align: center; text-decoration: none; font-size: 14px; }
+.keys button:hover, .keys a:hover { background: #d2e9df; }
+.photo { height: 110px; border-radius: 8px; background: #dfe6eb; display: grid; place-items: center; color: var(--soft); margin-bottom: 6px; font-size: 13px; }
+.opt { display: block; width: 100%; text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 7px 10px; margin-top: 5px; }
+.opt.right { background: #d6efdf; border-color: #69b58a; } .opt.wrong { background: #fbe3df; border-color: #d98f82; }
+.why { margin-top: 6px; color: var(--soft); }
+.flash { animation: flash 1.6s; } @keyframes flash { 0%, 60% { box-shadow: 0 0 0 4px #7cc5a5; border-radius: 12px; } }
+.tries { display: flex; gap: 6px; overflow-x: auto; padding: 8px 12px 0; }
+.tries .pill { white-space: nowrap; }
+form { display: flex; gap: 8px; padding: 8px 12px 12px; }
+form input { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; min-height: 42px; background: #fff; }
+form button { border: 0; background: var(--accent); color: #fff; border-radius: 8px; padding: 0 16px; min-height: 42px; }
+#toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); background: #17232e; color: #fff; padding: 9px 16px; border-radius: 10px; max-width: min(90vw, 460px); opacity: 0; pointer-events: none; transition: opacity .2s; }
+#toast.on { opacity: 1; }
+.tabs { display: none; }
+@media (max-width: 760px) {
+  main { grid-template-columns: 1fr; padding: 8px; }
+  .tabs { display: flex; background: var(--paper); border-bottom: 1px solid var(--line); }
+  .tabs button { flex: 1; border: 0; background: none; padding: 9px; border-bottom: 3px solid transparent; }
+  .tabs button[aria-selected=true] { border-color: var(--accent); font-weight: 600; }
+  main section { display: none; } main section.show { display: flex; }
+  header p { display: none; }
+  header, .events { padding: 8px 10px; } .events { flex-wrap: nowrap; overflow-x: auto; } .events > * { white-space: nowrap; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>ជំនួយផែនទី / Map Help</h1>
+  <p data-t="about"></p>
+  <div class="who"><span data-t="youAre"></span><span class="seg" id="who" role="group"></span></div>
+  <span class="seg" id="ui" role="group" aria-label="Page language"><button data-l="km">ខ្មែរ</button><button data-l="en">English</button></span>
+</header>
+<div class="events" id="events"><span data-t="make"></span></div>
+<div class="tabs" role="tablist" id="tabs"><button role="tab" data-pane="group" data-t="group"></button><button role="tab" data-pane="dm" data-t="dm"></button></div>
+<main>
+  <section id="group" class="show">
+    <h2 data-t="group"></h2>
+    <div class="topics" role="tablist" id="topics"></div>
+    <div class="log" id="groupLog" aria-live="polite"></div>
+    <div class="tries" id="groupTries"></div>
+    <form id="groupForm"><input autocomplete="off" aria-label="Message to the group"><button data-t="send"></button></form>
+  </section>
+  <section id="dm">
+    <h2 data-t="dm"></h2>
+    <div class="log" id="dmLog" aria-live="polite"></div>
+    <div class="tries" id="dmTries"></div>
+    <form id="dmForm"><input autocomplete="off" aria-label="Message to the bot"><button data-t="send"></button></form>
+  </section>
+</main>
+<div id="toast" role="status"></div>
+<script>/*SQL*/</script>
+<script id="wasm" type="text/plain">/*WASM*/</script>
+<script>
+'use strict';
+/*BOT*/
+(async () => {
+const UI = {
+  km: { about: 'ទំព័រសាកល្បង។ អ្វីៗនៅក្នុងទំព័រនេះប៉ុណ្ណោះ គ្មានអ្វីផ្ញើទៅ Telegram ទេ។', youAre: 'អ្នកជា', make: 'ធ្វើឱ្យកើតឡើង៖', group: 'ក្រុម (សាកល្បង)', dm: 'សារឯកជនជាមួយ bot', send: 'ផ្ញើ', only: 'មានតែអ្នកឃើញ', emptyG: 'គ្មានសារក្នុង topic នេះទេ។ សាកចុចពាក្យខាងក្រោម។', emptyD: 'ចុច /start ដើម្បីចាប់ផ្ដើម។', photo: 'រូបថត', voice: 'សារសំឡេង', dara: 'ដារ៉ា (អ្នកកែថ្មី)', sokha: 'សុខា (អ្នកជួយ)', admin: 'អ្នកគ្រប់គ្រង', join: 'សមាជិកថ្មីចូល', days: 'កន្លងទៅ 4 ថ្ងៃ', weekly: 'បញ្ជីថ្ងៃសុក្រ', tip: 'ចំណេះដឹងប្រចាំសប្ដាហ៍', restart: 'ចាប់ផ្ដើមឡើងវិញ', nothing: 'គ្មានអ្វីត្រូវបង្ហោះទេ។', file: 'ឯកសារ', daysDone: 'បានរំលង 4 ថ្ងៃ។', shareLoc: 'ផ្ញើទីតាំង' },
+  en: { about: 'Practice page. Everything stays on this page and nothing goes to Telegram.', youAre: 'You are', make: 'Make it happen:', group: 'The group (practice)', dm: 'Private chat with the bot', send: 'Send', only: 'Only you can see this', emptyG: 'Nothing in this topic yet. Try one of the messages below.', emptyD: 'Press /start to begin.', photo: 'Photo', voice: 'Voice note', dara: 'Dara (new editor)', sokha: 'Sokha (helper)', admin: 'Admin', join: 'Someone joins', days: '4 days pass', weekly: 'Friday list', tip: 'Weekly tip', restart: 'Start over', nothing: 'There is nothing to post.', file: 'File', daysDone: '4 days have passed.', shareLoc: 'Share a location' },
+};
+const $ = (q) => document.querySelector(q);
+let ui = 'km', topic = 11, offset = 0, me, unread = {};
+const GROUP = -1001234567890;
+const people = { dara: { id: 2, first_name: 'Dara', is_bot: false }, sokha: { id: 3, first_name: 'Sokha', is_bot: false }, admin: { id: 1, first_name: 'Admin', is_bot: false } };
+const topics = [[0, 'General'], [11, 'Map Issues & Reports'], [12, 'Help & Support'], [13, 'Tips & Resources']];
+const L1 = 'https://www.waze.com/en-US/editor?env=row&lat=13.36330&lon=103.85640&zoomLevel=18&segments=123456';
+const L2 = 'https://www.waze.com/editor?env=row&lat=11.55640&lon=104.92820&zoomLevel=17';
+const now = () => Math.floor(Date.now() / 1000) + offset;
+
+const wasm = Uint8Array.from(atob($('#wasm').textContent), (c) => c.charCodeAt(0));
+const SQL = await initSqlJs({ wasmBinary: wasm });
+let raw, tg, bot;
+
+function openDb() {
+  raw = new SQL.Database();
+  for (const t of Object.values(M.schema)) for (const q of t.ddl) raw.run(q);
+  const rows = (sql, p = {}) => {
+    const st = raw.prepare(sql); const out = [];
+    try { st.bind(Object.fromEntries(Object.entries(p).filter(([k]) => new RegExp(k + '\\b').test(sql)))); while (st.step()) out.push(st.getAsObject()); } finally { st.free(); }
+    return out;
+  };
+  return {
+    all: async (s, p) => rows(s, p), get: async (s, p) => rows(s, p)[0] || null,
+    run: async (s, p) => { const r = rows(s, p); return { rowsAffected: raw.getRowsModified(), rows: r }; },
+  };
+}
+
+async function start() {
+  offset = 0; unread = {}; eph.length = 0;
+  tg = M.telegram.makeTelegram({ now, onChange: draw });
+  tg.addChat({ id: GROUP, type: 'supergroup', is_forum: true }, { members: Object.values(people), admins: [1] });
+  for (const p of Object.values(people)) tg.addChat({ id: p.id, type: 'private' });
+  bot = M.bot.createBot({ db: openDb(), api: tg.api, now, cache: M.telegram.makeCache(now), makeFile: (data, name) => ({ data, name }), log: (x) => console.log('bot:', x) });
+  me = people.dara;
+  for (const [t, what] of [[11, 'reports'], [12, 'help'], [13, 'tips']]) await bot.onMessage({ message_id: 0, from: people.admin, chat: tg.chats.get(GROUP).chat, text: '/setup ' + what, message_thread_id: t, is_topic_message: true, date: now() });
+  tg.chats.get(GROUP).messages.clear();
+  // Two requests that are already waiting, so the lists have something in them.
+  for (const [who, lat, lon, type] of [[people.sokha, 11.5449, 104.8922, 'speed'], [people.sokha, 13.0957, 103.2022, 'missing']]) {
+    await bot.onMessage({ message_id: 0, from: who, chat: tg.chats.get(who.id).chat, date: now(), text: `https://www.waze.com/editor?env=row&lat=${lat}&lon=${lon}&zoomLevel=17` });
+    const ask = [...tg.chats.get(who.id).messages.values()].at(-1);
+    await bot.onCallback(tg.press(ask, who, ask.reply_markup.inline_keyboard.flat().map((b) => b.callback_data).find((d) => d.endsWith(':' + type))));
+  }
+  tg.chats.get(people.sokha.id).messages.clear();
+  tg.toasts.length = 0; topic = 11; unread = {};
+  draw();
+}
+
+const eph = []; // hidden messages with their owner, in the order they appeared
+const run = async (fn) => { try { return await fn(); } catch (e) { console.error(e); toast(String(e.message || e)); } finally { catchHidden(); draw(); } };
+function catchHidden() {
+  for (const [k, m] of tg.hidden) if (!eph.some((x) => x.m === m)) eph.push({ m, owner: me.id, topic, at: performance.now() });
+}
+
+let toastTimer;
+function toast(text) { const t = $('#toast'); t.textContent = text; t.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 3200); }
+
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+
+/** Telegram HTML to nodes; only the few tags the bot uses. */
+function rich(html) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const copy = (from, to) => { for (const n of from.childNodes) {
+    if (n.nodeType === 3) to.append(n.data);
+    else if (['B', 'I', 'U', 'CODE', 'A'].includes(n.tagName)) { const e = document.createElement(n.tagName); if (n.tagName === 'A') wire(e, n.getAttribute('href')); copy(n, e); to.append(e); }
+  } };
+  const f = document.createDocumentFragment(); copy(doc.body, f); return f;
+}
+function wire(a, url) {
+  a.href = url; a.rel = 'noopener noreferrer';
+  const inGroup = /^https:\/\/t\.me\/c\/\d+\/(?:(\d+)\/)?(\d+)$/.exec(url), dm = /^https:\/\/t\.me\/\w+\?start=(\w+)$/.exec(url);
+  if (inGroup) a.onclick = (e) => { e.preventDefault(); topic = Number(inGroup[1] || 0); pane('group'); draw(); const n = document.querySelector(`[data-id="${inGroup[2]}"]`); if (n) { n.scrollIntoView({ block: 'center' }); n.classList.add('flash'); } };
+  else if (dm) a.onclick = (e) => { e.preventDefault(); pane('dm'); sendDm({ text: '/start ' + dm[1] }); };
+  else if (url.startsWith('tg://')) a.onclick = (e) => e.preventDefault();
+  else a.target = '_blank';
+}
+
+function bubble(m, hiddenOne) {
+  const mine = m.from.id === me.id;
+  const box = el('div', 'msg' + (mine ? ' mine' : '') + (hiddenOne ? ' only' : ''));
+  if (m.message_id) box.dataset.id = m.message_id;
+  if (hiddenOne) box.append(el('div', 'name', UI[ui].only));
+  else if (!mine) box.append(el('div', 'name', m.from.is_bot ? 'Map Help (bot)' : m.from.first_name));
+  const b = el('div', 'bub');
+  if (m.photo) b.append(el('div', 'photo', UI[ui].photo));
+  if (m.voice) b.append(UI[ui].voice);
+  if (m.document) b.append(UI[ui].file + ': ' + m.document.name);
+  if (m.location) b.append(`📍 ${m.location.latitude}, ${m.location.longitude}`);
+  if (m.html && m.from.is_bot) b.append(rich(m.html)); else if (m.text || m.caption) b.append(m.text || m.caption);
+  if (m.poll) quizBox(b, m);
+  box.append(b);
+  if (m.reply_markup?.inline_keyboard) {
+    const k = el('div', 'keys');
+    for (const row of m.reply_markup.inline_keyboard) {
+      const r = el('div');
+      for (const x of row) {
+        const e = el(x.url ? 'a' : 'button', '', x.text);
+        if (x.url) wire(e, x.url); else e.onclick = () => press(m, x.callback_data);
+        r.append(e);
+      }
+      k.append(r);
+    }
+    box.append(k);
+  }
+  return box;
+}
+function quizBox(b, m) {
+  b.append(el('b', '', m.poll.question));
+  m.picked ??= {};
+  const picked = m.picked[me.id];
+  m.poll.options.forEach((o, i) => {
+    const right = m.poll.correct_option_ids.includes(i);
+    const e = el('button', 'opt' + (picked === undefined ? '' : right ? ' right' : picked === i ? ' wrong' : ''), o.text);
+    e.onclick = () => { if (picked === undefined) { m.picked[me.id] = i; draw(true); } };
+    b.append(e);
+  });
+  if (picked !== undefined) b.append(el('div', 'why', m.poll.explanation));
+}
+
+const press = (m, data) => run(async () => {
+  const n = tg.toasts.length;
+  await bot.onCallback(tg.press(m, me, data));
+  const t = tg.toasts[n];
+  if (t?.text) toast(t.text);
+});
+const sendDm = (extra) => run(() => bot.onMessage(tg.message(me.id, me, extra)));
+const inTopic = () => (topic ? { message_thread_id: topic, is_topic_message: true } : {});
+const HIDE = M.config.config.hiddenCommands;
+const sendGroup = (text) => run(async () => {
+  const c = /^\/(\w+)/.exec(text)?.[1];
+  if (c && HIDE.includes(c)) {
+    const m = tg.hiddenCommand(GROUP, me, { text, ...inTopic() });
+    eph.push({ m, owner: me.id, topic, at: performance.now() });
+    return bot.onMessage(m);
+  }
+  return bot.onMessage(tg.message(GROUP, me, { text, ...inTopic() }));
+});
+
+const TRY = {
+  group: ['/help', '/help ផ្លូវអត់ឈ្មោះដាក់ម៉េច', `/fix ${L1}`, '/open', '/quiz'],
+  dm: ['/start', 'ម៉េចបានផ្លូវចេះតែដាច់', 'speed limit ខុសធ្វើម៉េច', L2 + ' ផ្លូវថ្មី', 'LOC', '/open', '/mine', '/quiz', '/lang'],
+  admin: ['/stats', '/missed', '/card', '/card alley'],
+};
+
+function fill(log, items, emptyText, keep) {
+  const near = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
+  const top = log.scrollTop;
+  log.replaceChildren(...items);
+  if (!items.length) log.append(el('p', 'empty', emptyText));
+  log.scrollTop = keep && !near ? top : log.scrollHeight;
+}
+let last = '';
+function draw(keep) {
+  if (!tg || !me) return;
+  const t = UI[ui];
+  document.documentElement.lang = ui;
+  for (const e of document.querySelectorAll('[data-t]')) e.textContent = t[e.dataset.t];
+  const all = [...tg.chats.get(GROUP).messages.values()];
+  for (const m of all) { const k = m.message_thread_id || 0; if (!m.seen) { if (k === topic) m.seen = true; } }
+  $('#topics').replaceChildren(...topics.map(([id, name]) => {
+    const b = el('button', '', name); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', id === topic);
+    const n = all.filter((m) => !m.seen && (m.message_thread_id || 0) === id).length;
+    if (n) b.append(el('i', '', n));
+    b.onclick = () => { topic = id; draw(); };
+    return b;
+  }));
+  const items = [...all.filter((m) => (m.message_thread_id || 0) === topic).map((m) => ({ m, at: (m.at ??= performance.now()) })), ...eph.filter((x) => x.owner === me.id && x.topic === topic).map((x) => ({ m: x.m, at: x.at, h: true }))].sort((a, b) => a.at - b.at);
+  fill($('#groupLog'), items.map((x) => bubble(x.m, x.h)), t.emptyG, keep);
+  fill($('#dmLog'), [...tg.chats.get(me.id).messages.values()].map((m) => bubble(m)), t.emptyD, keep);
+  const chips = (box, list, send) => box.replaceChildren(...list.map((x) => { const b = el('button', 'pill', x === 'LOC' ? t.shareLoc : x.length > 44 ? x.slice(0, 42) + '…' : x); b.type = 'button'; b.onclick = () => send(x); return b; }));
+  const key = ui + me.id;
+  if (key !== last) {
+    last = key;
+    chips($('#groupTries'), TRY.group, sendGroup);
+    chips($('#dmTries'), me.id === 1 ? [...TRY.admin, ...TRY.dm] : TRY.dm, (x) => sendDm(x === 'LOC' ? { location: { latitude: 13.4, longitude: 103.86 } } : { text: x }));
+    $('#who').replaceChildren(...Object.entries(people).map(([k, p]) => { const b = el('button', '', t[k]); b.setAttribute('aria-pressed', p === me); b.onclick = () => { me = p; draw(); }; return b; }));
+    for (const b of $('#ui').children) { b.setAttribute('aria-pressed', b.dataset.l === ui); b.onclick = () => { ui = b.dataset.l; draw(); }; }
+    const ev = { join: joinOne, weekly: () => post(() => bot.weekly(), 11), tip: () => post(() => bot.tip(), 13), days: async () => { offset += 4 * 86400; await run(() => bot.nightly()); toast(UI[ui].daysDone); }, restart: start };
+    const box = $('#events'); while (box.children.length > 1) box.lastChild.remove();
+    for (const [k, fn] of Object.entries(ev)) { const b = el('button', 'pill', t[k]); b.onclick = fn; box.append(b); }
+  }
+}
+async function post(fn, where) { const r = await run(fn); if (r) { topic = where; pane('group'); draw(); } else toast(UI[ui].nothing); }
+let joined = 0;
+const joinOne = () => run(async () => {
+  topic = 0; pane('group');
+  const name = ['Vanna', 'Rith', 'Bopha', 'Chan'][joined++ % 4];
+  await bot.onMessage({ message_id: 0, from: { id: 100 + joined, first_name: name, is_bot: false }, chat: tg.chats.get(GROUP).chat, date: now(), new_chat_members: [{ id: 100 + joined, first_name: name, is_bot: false }] });
+});
+function pane(id) {
+  for (const s of document.querySelectorAll('main section')) s.classList.toggle('show', s.id === id);
+  for (const b of $('#tabs').children) b.setAttribute('aria-selected', b.dataset.pane === id);
+}
+for (const b of $('#tabs').children) b.onclick = () => pane(b.dataset.pane);
+for (const [id, send] of [['#groupForm', sendGroup], ['#dmForm', (text) => sendDm({ text })]]) $(id).onsubmit = (e) => { e.preventDefault(); const i = e.target.querySelector('input'); const v = i.value.trim(); if (v) { i.value = ''; send(v); } };
+pane('group');
+await start();
+window.practice = { get tg() { return tg; }, ready: true };
+})().catch((e) => { document.body.prepend('This page could not start: ' + e.message); });
+</script>
+</body>
+</html>

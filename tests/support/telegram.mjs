@@ -1,0 +1,194 @@
+// A small stand-in for Telegram, used by the tests and the practice page.
+// It keeps chats in memory and refuses what the real Bot API refuses, as far
+// as this bot can run into it.
+
+export class BotApiError extends Error {
+  constructor(code, description) { super(description); this.code = code; this.description = description; }
+}
+const bad = (d, code = 400) => { throw new BotApiError(code, d); };
+const bytes = (s) => new TextEncoder().encode(s).length;
+
+export function plain(html) {
+  const stack = [];
+  const out = html.replace(/<(\/?)([a-z]+)([^>]*)>/g, (_, close, tag, attrs) => {
+    if (!['b', 'i', 'u', 'code', 'a'].includes(tag)) bad(`can't parse entities: unsupported tag ${tag}`);
+    if (close) { if (stack.pop() !== tag) bad('can\'t parse entities: tags are not closed in order'); } else {
+      if (tag === 'a' && !/^ href="(https:\/\/|tg:\/\/)[^"]+"$/.test(attrs)) bad('can\'t parse entities: bad link');
+      stack.push(tag);
+    }
+    return '';
+  });
+  if (stack.length) bad('can\'t parse entities: tag is not closed');
+  if (/[<>]/.test(out) || /&(?!amp;|lt;|gt;|quot;)/.test(out)) bad('can\'t parse entities: character must be escaped');
+  return out.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+}
+
+function checkMarkup(m) {
+  if ((m?.inline_keyboard || []).flat().length > 100) bad('reply markup is too long');
+  for (const row of m?.inline_keyboard || []) {
+    if (!row.length || row.length > 8) bad('bad keyboard row');
+    for (const b of row) {
+      if (!b.text) bad('button text is empty');
+      if (b.callback_data !== undefined && (bytes(b.callback_data) < 1 || bytes(b.callback_data) > 64)) bad('BUTTON_DATA_INVALID');
+      if (b.url !== undefined && !/^https:\/\//.test(b.url)) bad('BUTTON_URL_INVALID');
+      if ((b.url === undefined) === (b.callback_data === undefined)) bad('button needs one action');
+    }
+  }
+}
+
+export function makeTelegram({ now, onChange = () => {}, me = { id: 999, is_bot: true, first_name: 'Map Help', username: 'map_help_test_bot' } }) {
+  const chats = new Map(); // id -> { chat, members, admins, messages, next }
+  const calls = [];
+  const hidden = new Map(); // `${chat}:${user}:${id}` -> message
+  const fresh = new Map(); // callback or hidden command -> time
+  let ephemeral = 0;
+  const tg = {
+    me, chats, calls, hidden, toasts: [], fail: new Map(), strangerPrivate: new Set(),
+    addChat(chat, { members = [], admins = [] } = {}) {
+      chats.set(chat.id, { chat, members: new Map(members.map((u) => [u.id, u])), admins: new Set(admins), messages: new Map(), next: 1 });
+    },
+    message(chatId, from, extra = {}) {
+      const c = chats.get(chatId);
+      const m = { message_id: c.next++, from, chat: c.chat, date: now(), ...extra };
+      c.messages.set(m.message_id, m);
+      onChange();
+      return m;
+    },
+    hiddenCommand(chatId, from, extra) {
+      const c = chats.get(chatId);
+      const m = { message_id: 0, ephemeral_message_id: ++ephemeral, from, chat: c.chat, date: now(), ...extra };
+      fresh.set(`e${m.ephemeral_message_id}`, now());
+      return m;
+    },
+    press(message, from, data) {
+      const id = `q${fresh.size + 1}`;
+      fresh.set(id, now());
+      return { id, from, message, data, chat_instance: '1' };
+    },
+  };
+
+  function body(p, key = 'text', max = 4096) {
+    const t = p[key];
+    if (!t && key === 'text') bad('message text is empty');
+    const text = p.parse_mode === 'HTML' ? plain(t || '') : t || '';
+    if (text.length > max) bad('message is too long');
+    checkMarkup(p.reply_markup);
+    return { [key]: text, html: t, reply_markup: p.reply_markup };
+  }
+
+  function deliver(p, content) {
+    const e = p.ephemeral_message_parameters;
+    if (e) {
+      const reply = p.reply_parameters?.ephemeral_message_id;
+      const src = e.callback_query_id || (reply && `e${reply}`);
+      if (!src || !fresh.has(src)) bad('ephemeral messages need a recent action');
+      if (now() - fresh.get(src) > 15) bad('EPHEMERAL_MESSAGE_EXPIRED');
+      const c = chats.get(p.chat_id) || bad('chat not found');
+      const m = { message_id: 0, ephemeral_message_id: ++ephemeral, from: me, chat: c.chat, date: now(), ...content };
+      hidden.set(`${p.chat_id}:${m.ephemeral_message_id}`, m);
+      onChange();
+      return m;
+    }
+    const c = chats.get(p.chat_id);
+    if (!c) bad('chat not found');
+    if (c.chat.type === 'private' && tg.strangerPrivate.has(p.chat_id)) bad("Forbidden: bot can't initiate conversation with a user", 403);
+    const extra = p.message_thread_id ? { message_thread_id: p.message_thread_id, is_topic_message: true } : {};
+    if (p.reply_parameters?.message_id) extra.reply_to = p.reply_parameters.message_id;
+    return tg.message(p.chat_id, me, { ...extra, ...content });
+  }
+
+  function change(p, key) {
+    const m = chats.get(p.chat_id)?.messages.get(p.message_id);
+    if (!m) bad('message to edit not found');
+    if (key === 'text' && m.photo) bad('there is no text in the message to edit');
+    if (key === 'caption' && !m.photo) bad('there is no caption in the message to edit');
+    const n = body(p, key, key === 'caption' ? 1024 : 4096);
+    if (n.html === m.html && JSON.stringify(n.reply_markup) === JSON.stringify(m.reply_markup)) bad('Bad Request: message is not modified');
+    Object.assign(m, n, { edited: true });
+    onChange();
+    return m;
+  }
+
+  const methods = {
+    getMe: () => me,
+    sendMessage: (p) => deliver(p, body(p)),
+    sendPhoto: (p) => deliver(p, { photo: [{ file_id: p.photo }], ...body(p, 'caption', 1024) }),
+    sendVoice: (p) => deliver(p, { voice: { file_id: p.voice } }),
+    sendDocument: (p) => deliver(p, { document: p.document }),
+    sendPoll(p) {
+      if (p.question.length > 300 || p.options.length < 2 || p.options.some((o) => o.text.length > 100) || p.explanation.length > 200) bad('POLL_INVALID');
+      if (!Array.isArray(p.correct_option_ids)) bad('quiz needs correct_option_ids');
+      checkMarkup(p.reply_markup);
+      return deliver(p, { poll: p, reply_markup: p.reply_markup });
+    },
+    editMessageText: (p) => change(p, 'text'),
+    editMessageCaption: (p) => change(p, 'caption'),
+    editMessageMedia(p) {
+      const m = chats.get(p.chat_id)?.messages.get(p.message_id) || bad('message to edit not found');
+      m.photo = [{ file_id: p.media.media }];
+      m.caption = ''; m.html = ''; m.reply_markup = undefined;
+      onChange();
+      return m;
+    },
+    editEphemeralMessageText(p) {
+      const m = hidden.get(`${p.chat_id}:${p.ephemeral_message_id}`) || bad('message not found');
+      Object.assign(m, body(p), { reply_markup: p.reply_markup });
+      onChange();
+      return true;
+    },
+    deleteMessage(p) {
+      const c = chats.get(p.chat_id);
+      const m = c?.messages.get(p.message_id) || bad('message to delete not found');
+      if (now() - m.date > 48 * 3600) bad("message can't be deleted");
+      c.messages.delete(p.message_id);
+      onChange();
+      return true;
+    },
+    answerCallbackQuery(p) {
+      if (!fresh.has(p.callback_query_id)) bad('query is too old');
+      if ((p.text || '').length > 200) bad('MESSAGE_TOO_LONG');
+      if (/<|&amp;/.test(p.text || '')) bad('markup in a pop-up');
+      tg.toasts.push(p);
+      onChange();
+      return true;
+    },
+    getChatAdministrators: (p) => [...(chats.get(p.chat_id) || bad('chat not found')).admins].map((id) => ({ user: { id } })),
+    getChatMember(p) {
+      const c = chats.get(p.chat_id) || bad('chat not found');
+      return { status: c.members.has(p.user_id) ? 'member' : 'left' };
+    },
+    setMyName: () => true,
+    setMyDescription: (p) => p.description.length <= 512 || bad('too long'),
+    setMyShortDescription: (p) => p.short_description.length <= 120 || bad('too long'),
+    setMyCommands(p) {
+      if (p.commands.length > 100) bad('too many commands');
+      for (const c of p.commands) if (!/^[a-z0-9_]{1,32}$/.test(c.command) || !c.description || c.description.length > 256) bad('BOT_COMMAND_INVALID');
+      return true;
+    },
+  };
+
+  tg.api = new Proxy({}, {
+    get: (_, name) => async (p = {}) => {
+      calls.push([name, p]);
+      if (!methods[name]) throw new Error(`the bot called ${name}, which the stand-in doesn't know`);
+      if (tg.fail.has(name)) { const f = tg.fail.get(name); if (typeof f === 'string') bad(f); throw Object.assign(new BotApiError(f.code, f.description), { parameters: f.parameters }); }
+      return methods[name](p);
+    },
+  });
+  return tg;
+}
+
+export function makeCache(now) {
+  const m = new Map();
+  const live = (k) => { const v = m.get(k); if (v && v.until > now()) return v; m.delete(k); return null; };
+  return {
+    clear: () => m.clear(),
+    async get(k) { return live(k)?.value ?? null; },
+    async set(k, value, { ttl = 1e9 } = {}) { m.set(k, { value: JSON.parse(JSON.stringify(value)), until: now() + ttl }); return true; },
+    async incr(k, d = 1, { ttl = 1e9 } = {}) {
+      if (!/^[\w.:/-]{1,128}$/.test(k)) throw new Error('bad cache key');
+      const v = live(k) || { value: 0, until: now() + ttl };
+      v.value += d; m.set(k, v); return v.value;
+    },
+  };
+}

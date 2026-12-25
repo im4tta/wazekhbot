@@ -1,0 +1,39 @@
+# What changed
+
+## 1.1.0, 25 December 2026
+
+### Fixed
+
+- **/forget now reaches everything.** Before, a name could stay on cards older than the newest 15, on a posted question, on a "done" notice under a card and in the Friday thank-you. A photo could stay after `/delete` when the request was older than 48 hours.
+- **Limits hold.** Opening several places first could get past the daily limit and the "somebody already reported this" check.
+- **People hear what happens.** Someone whose request was closed or merged by an admin got no message. Now they do, and so does the person who was working on it.
+- **Merging** into a closed request is refused, and requests merged earlier follow along.
+- **`/open`** shows the list to members of the group only.
+- **`/missed` and `/export`** never answer where the whole group can read it.
+- **Text after a link** no longer turns into a separate question, and a photo after a link is no longer lost.
+- **Long lists** (`/missed`, `/card`, all topics) are cut between lines and shown in pages, so Telegram doesn't refuse them.
+- Khmer digits work in admin commands. Emoji and Khmer letters are never cut in half.
+- Replies to other bots are left alone. An album counts as one report. Old or broken buttons can't stop the bot.
+- A weekly tip that couldn't be sent comes again the next week.
+- The cards say what Waze's own help says about when an edit appears, no speed sign, and Save or Send for review.
+
+### New
+
+- 7 help cards: drawing a road, sending edits, when an edit appears, deleting a road, roundabouts and bridges, road names in Khmer and English, and things you report while driving. `names` waits for a ruling for Cambodia, like `alley` and `levels`.
+- `/mine`: see your own requests and take one back.
+- "Not right yet, open it again" on the message that says a request is done.
+- Google Maps links and typed coordinates work, and short links get an explanation.
+- `/close` takes several numbers and a reason.
+- `/save` works with only a Khmer title.
+- The Friday post has a button that opens the whole list.
+- `/lang en` and `/lang km` switch at once.
+
+### For developers
+
+- New table `posts`, new columns `drafts.apart`, `requests.stale`; run `npx tgcloud migrate` after `push`.
+- New task `cleanup`. It starts itself, so it has no schedule.
+- 62 tests, up from 37.
+
+## 1.0.0
+
+First version.
