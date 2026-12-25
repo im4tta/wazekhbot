@@ -92,6 +92,7 @@ When you're done, send `/setup reset` and then `/setup erase yes` in the test gr
 
 | Send | What happens |
 | --- | --- |
+| `/menu` | The menu: everything below also has a button |
 | `/help` or `/help` and a question | A help card, shown only to that member |
 | `/fix` and a link, or as a reply | A numbered request in the reports topic |
 | `/open` | The open requests, by province |
@@ -146,7 +147,7 @@ These follow the plan's suggestions. All of them are in `tgcloud/lib/config.js` 
 ## For developers
 
 ```sh
-npm test            # 74 tests, no internet needed
+npm test            # 78 tests, no internet needed
 npm run site        # rebuild site/index.html from lessons/
 npm i --no-save sql.js && npm run practice   # rebuild practice.html
 ```

@@ -62,8 +62,8 @@ export const CARDS = [
     topic: true,
     title: { km: 'ចម្លងតំណទីតាំង', en: 'Copy a link to a place' },
     body: {
-      km: '<b>លើកុំព្យូទ័រ (Map Editor)</b>\n1. ពង្រីកទៅកន្លែងនោះ រួចចុចលើផ្លូវដែលចង់បង្ហាញ។\n2. ចុចរូបតំណ (<b>Permalink</b>) នៅខាងស្ដាំខាងលើ។\n3. ផ្ញើ /fix ជាមួយតំណនោះ។\n\n<b>លើទូរសព្ទ</b>\nផ្ញើទីតាំង Telegram មកខ្ញុំក្នុងសារឯកជន ឬចុចចែករំលែកទីកន្លែងក្នុងកម្មវិធី Waze រួចផ្ញើតំណនោះមក។',
-      en: '<b>On a computer (Map Editor)</b>\n1. Zoom to the place and click the road you mean.\n2. Click the link icon (<b>Permalink</b>) at the top right.\n3. Send /fix with that link.\n\n<b>On a phone</b>\nSend me a Telegram location in a private message, or share the place from the Waze app and send me that link.',
+      km: '<b>លើកុំព្យូទ័រ (Map Editor)</b>\n1. ពង្រីកទៅកន្លែងនោះ រួចចុចលើផ្លូវដែលចង់បង្ហាញ។\n2. ចុចរូបតំណ (<b>Permalink</b>) នៅខាងស្ដាំខាងលើ។\n3. ផ្ញើតំណនោះមកខ្ញុំក្នុងសារឯកជន។\n\n<b>លើទូរសព្ទ</b>\nផ្ញើទីតាំង Telegram មកខ្ញុំក្នុងសារឯកជន ឬចុចចែករំលែកទីកន្លែងក្នុងកម្មវិធី Waze រួចផ្ញើតំណនោះមក។',
+      en: '<b>On a computer (Map Editor)</b>\n1. Zoom to the place and click the road you mean.\n2. Click the link icon (<b>Permalink</b>) at the top right.\n3. Send me that link in a private message.\n\n<b>On a phone</b>\nSend me a Telegram location in a private message, or share the place from the Waze app and send me that link.',
     },
     phrases: ['permalink', 'ចម្លងតំណ', 'តំណទីតាំង', 'យកតំណ', 'ផ្ញើតំណ', 'copy link', 'copy the link', 'ផ្ញើ link', 'យក link', 'share location', 'ផ្ញើទីតាំង', 'share link'],
     quiz: {
@@ -79,8 +79,8 @@ export const CARDS = [
     topic: true,
     title: { km: 'ល្បឿនកំណត់មិនត្រឹមត្រូវ', en: 'Wrong speed limit' },
     body: {
-      km: 'ដាក់ល្បឿនតាមស្លាកសញ្ញានៅលើផ្លូវ កុំស្មាន។\n\n1. ពិនិត្យថា Settings → Units ជា Metric។\n2. ចុចលើផ្លូវ រួចរកកន្លែង <b>Speed limit</b> នៅខាងឆ្វេង។\n3. ដាក់លេខតាមស្លាក។ ផ្លូវទ្វេទិសមានល្បឿនមួយសម្រាប់ទិសនីមួយៗ។\n4. ចុច <b>Save</b>។ អ្នកកម្រិត 1 អាចឃើញ <b>Send for review</b> ជំនួស។\n\nបើល្បឿនប្ដូរនៅកណ្ដាលផ្លូវ ត្រូវកាត់ផ្លូវត្រង់នោះសិន។ បើគ្មានស្លាក សូមសួរអ្នកកែជាន់ខ្ពស់មុន។\n\nបើគ្មានសិទ្ធិកែ សូមផ្ញើ /fix ជាមួយតំណ ហើយសរសេរលេខដែលឃើញលើស្លាក។',
-      en: 'Use the speed on the road sign. Don’t guess.\n\n1. Check that Settings → Units is Metric.\n2. Click the road and find <b>Speed limit</b> on the left.\n3. Enter the number on the sign. A two-way road has one speed for each direction.\n4. Press <b>Save</b>. A level 1 editor may see <b>Send for review</b> instead.\n\nIf the speed changes partway, cut the road there first. If there is no sign, ask a senior editor first.\n\nIf you can’t edit it, send /fix with the link and write the number you saw on the sign.',
+      km: 'ដាក់ល្បឿនតាមស្លាកសញ្ញានៅលើផ្លូវ កុំស្មាន។\n\n1. ពិនិត្យថា Settings → Units ជា Metric។\n2. ចុចលើផ្លូវ រួចរកកន្លែង <b>Speed limit</b> នៅខាងឆ្វេង។\n3. ដាក់លេខតាមស្លាក។ ផ្លូវទ្វេទិសមានល្បឿនមួយសម្រាប់ទិសនីមួយៗ។\n4. ចុច <b>Save</b>។ អ្នកកម្រិត 1 អាចឃើញ <b>Send for review</b> ជំនួស។\n\nបើល្បឿនប្ដូរនៅកណ្ដាលផ្លូវ ត្រូវកាត់ផ្លូវត្រង់នោះសិន។ បើគ្មានស្លាក សូមសួរអ្នកកែជាន់ខ្ពស់មុន។\n\nបើគ្មានសិទ្ធិកែ សូមផ្ញើតំណមកខ្ញុំក្នុងសារឯកជន ហើយសរសេរលេខដែលឃើញលើស្លាក។',
+      en: 'Use the speed on the road sign. Don’t guess.\n\n1. Check that Settings → Units is Metric.\n2. Click the road and find <b>Speed limit</b> on the left.\n3. Enter the number on the sign. A two-way road has one speed for each direction.\n4. Press <b>Save</b>. A level 1 editor may see <b>Send for review</b> instead.\n\nIf the speed changes partway, cut the road there first. If there is no sign, ask a senior editor first.\n\nIf you can’t edit it, send me the link in a private message and write the number you saw on the sign.',
     },
     phrases: ['ល្បឿនកំណត់', 'កំណត់ល្បឿន', 'ល្បឿនខុស', 'ដាក់ល្បឿន', 'កែល្បឿន', 'ស្លាកល្បឿន', 'ល្បឿន', 'speed limit', 'speed', 'wrong speed', 'speed sign', 'no speed sign', 'គ្មានស្លាកល្បឿន', 'អត់មានស្លាកល្បឿន'],
     quiz: {
@@ -96,8 +96,8 @@ export const CARDS = [
     topic: true,
     title: { km: '3 ជំហានដំបូងសម្រាប់អ្នកកែថ្មី', en: 'First 3 steps for a new editor' },
     body: {
-      km: '1. <b>ចាប់ផ្ដើមកន្លែងដែលអ្នកស្គាល់។</b> បើក Waze Map Editor លើកុំព្យូទ័រ (មិនមែនទូរសព្ទ) ចូលគណនី Waze រួចពង្រីកទៅតំបន់ជិតផ្ទះ។\n2. <b>កែរឿងតូចមួយ។</b> ឧទាហរណ៍ ផ្លូវដែលមិនភ្ជាប់គ្នា ឬឈ្មោះផ្លូវដែលអ្នកដឹងច្បាស់។ សូមកុំលុបផ្លូវ។\n3. <b>សុំឱ្យគេពិនិត្យ។</b> ចម្លងតំណ ផ្ញើ /fix រួចជ្រើសរើស «ពិនិត្យការកែរបស់ខ្ញុំ»។\n\nឆ្ងល់ត្រង់ណា សួរបានគ្រប់ពេលដោយ /help។',
-      en: '1. <b>Start where you know the roads.</b> Open the Waze Map Editor on a computer, not a phone, sign in with your Waze account and zoom to the area near your home.\n2. <b>Fix one small thing.</b> For example, two roads that aren’t joined, or a street name you’re sure of. Please don’t delete roads.\n3. <b>Ask for a review.</b> Copy the link, send /fix and choose “Review my edits”.\n\nAsk anything, any time, with /help.',
+      km: '1. <b>ចាប់ផ្ដើមកន្លែងដែលអ្នកស្គាល់។</b> បើក Waze Map Editor លើកុំព្យូទ័រ (មិនមែនទូរសព្ទ) ចូលគណនី Waze រួចពង្រីកទៅតំបន់ជិតផ្ទះ។\n2. <b>កែរឿងតូចមួយ។</b> ឧទាហរណ៍ ផ្លូវដែលមិនភ្ជាប់គ្នា ឬឈ្មោះផ្លូវដែលអ្នកដឹងច្បាស់។ សូមកុំលុបផ្លូវ។\n3. <b>សុំឱ្យគេពិនិត្យ។</b> ចម្លងតំណ ផ្ញើតំណមកខ្ញុំក្នុងសារឯកជន រួចជ្រើសរើស «ពិនិត្យការកែរបស់ខ្ញុំ»។\n\nឆ្ងល់ត្រង់ណា សួរខ្ញុំបានគ្រប់ពេលក្នុងសារឯកជន។',
+      en: '1. <b>Start where you know the roads.</b> Open the Waze Map Editor on a computer, not a phone, sign in with your Waze account and zoom to the area near your home.\n2. <b>Fix one small thing.</b> For example, two roads that aren’t joined, or a street name you’re sure of. Please don’t delete roads.\n3. <b>Ask for a review.</b> Copy the link, send me the link in a private message and choose “Review my edits”.\n\nAsk anything, any time, in a private message to me.',
     },
     phrases: ['ចាប់ផ្ដើម', 'អ្នកកែថ្មី', 'សមាជិកថ្មី', 'ជំហានដំបូង', 'របៀបកែផែនទី', 'ចង់កែផែនទី', 'ចូលរួមកែ', 'ចង់រៀនកែ', 'កែលើទូរសព្ទ', 'ប្រើទូរសព្ទ', 'ប្រើទូរស័ព្ទ', 'how to start', 'how to edit', 'how do i edit', 'edit the map', 'edit on phone', 'mobile', 'getting started', 'first steps', 'beginner', 'new editor', 'start editing'],
     quiz: {
@@ -113,8 +113,8 @@ export const CARDS = [
     topic: true,
     title: { km: 'គូរផ្លូវថ្មី', en: 'Draw a new road' },
     body: {
-      km: 'គូរតែផ្លូវដែលអ្នកដឹងថាមានពិត និងឡានអាចបើកបាន។ មើលជាមុនសិនថាផ្លូវនោះមានរួចហើយឬនៅ។\n\n1. ពង្រីកផែនទី ដើម្បីឃើញផ្លូវច្បាស់លើរូបផ្កាយរណប។\n2. ចុចគ្រាប់ចុច <b>I</b> រួចចុចលើផ្លូវចាស់ ត្រង់កន្លែងដែលផ្លូវថ្មីចេញ។\n3. ចុចតាមកណ្ដាលផ្លូវ។ ដាក់ចំណុចតែត្រង់កន្លែងដែលផ្លូវបត់។\n4. ចុចពីរដងដើម្បីបញ្ចប់ រួចកំណត់ឈ្មោះ ប្រភេទ និងទិសដៅ។\n5. ពិនិត្យព្រួញបត់ រួចចុច <b>Save</b>។\n\nបើអ្នកឃើញ <b>Send for review</b> ជំនួស Save នោះ Waze មិនទាន់ឱ្យផ្ញើផ្លូវថ្មីតាមវិធីនេះទេ។ សូមផ្ញើ /fix ជាមួយទីតាំង រួចជ្រើសរើស «ខ្វះផ្លូវ»។',
-      en: 'Draw only roads you know are real and a car can use. First check that the road isn’t on the map already.\n\n1. Zoom in until you see the road clearly in the satellite picture.\n2. Press <b>I</b>, then click the old road where the new one starts.\n3. Click along the middle of the road. Add points only where it bends.\n4. Double-click to finish, then set the name, type and direction.\n5. Check the turn arrows, then press <b>Save</b>.\n\nIf you see <b>Send for review</b> instead of Save, Waze doesn’t take new roads that way yet. Send /fix with the place and choose “missing road”.',
+      km: 'គូរតែផ្លូវដែលអ្នកដឹងថាមានពិត និងឡានអាចបើកបាន។ មើលជាមុនសិនថាផ្លូវនោះមានរួចហើយឬនៅ។\n\n1. ពង្រីកផែនទី ដើម្បីឃើញផ្លូវច្បាស់លើរូបផ្កាយរណប។\n2. ចុចគ្រាប់ចុច <b>I</b> រួចចុចលើផ្លូវចាស់ ត្រង់កន្លែងដែលផ្លូវថ្មីចេញ។\n3. ចុចតាមកណ្ដាលផ្លូវ។ ដាក់ចំណុចតែត្រង់កន្លែងដែលផ្លូវបត់។\n4. ចុចពីរដងដើម្បីបញ្ចប់ រួចកំណត់ឈ្មោះ ប្រភេទ និងទិសដៅ។\n5. ពិនិត្យព្រួញបត់ រួចចុច <b>Save</b>។\n\nបើអ្នកឃើញ <b>Send for review</b> ជំនួស Save នោះ Waze មិនទាន់ឱ្យផ្ញើផ្លូវថ្មីតាមវិធីនេះទេ។ សូមផ្ញើទីតាំងមកខ្ញុំក្នុងសារឯកជន រួចជ្រើសរើស «ខ្វះផ្លូវ»។',
+      en: 'Draw only roads you know are real and a car can use. First check that the road isn’t on the map already.\n\n1. Zoom in until you see the road clearly in the satellite picture.\n2. Press <b>I</b>, then click the old road where the new one starts.\n3. Click along the middle of the road. Add points only where it bends.\n4. Double-click to finish, then set the name, type and direction.\n5. Check the turn arrows, then press <b>Save</b>.\n\nIf you see <b>Send for review</b> instead of Save, Waze doesn’t take new roads that way yet. Send me the place in a private message and choose “missing road”.',
     },
     phrases: ['គូរផ្លូវ', 'គូសផ្លូវ', 'ផ្លូវថ្មី', 'ដាក់ផ្លូវថ្មី', 'បន្ថែមផ្លូវ', 'ថែមផ្លូវ', 'បង្កើតផ្លូវ', 'ខ្វះផ្លូវ', 'អត់មានផ្លូវលើផែនទី', 'draw', 'draw a road', 'draw road', 'new road', 'add road', 'add a road', 'add new road', 'create road', 'create a road', 'missing road', 'new segment'],
     quiz: {
@@ -142,8 +142,8 @@ export const CARDS = [
     topic: true,
     title: { km: 'Save មិនបាន ឬឃើញ Send for review', en: 'Can’t save, or you see Send for review' },
     body: {
-      km: 'អ្នកកែកម្រិត 1 អាចឃើញ <b>Send for review</b> ជំនួស Save។ នេះជារឿងធម្មតា។\n\n1. ចុច <b>Send for review</b>។\n2. សរសេរខ្លីៗថាអ្នកដឹងដោយរបៀបណា ឧទាហរណ៍៖ «ខ្ញុំបើកកាត់ទីនេះ ហើយឃើញស្លាក»។\n3. អ្នកកែស្ម័គ្រចិត្តនឹងពិនិត្យ ជាធម្មតាក្នុងរយៈពេលប៉ុន្មានថ្ងៃ ហើយ Waze ប្រាប់លទ្ធផលតាមអ៊ីមែល។\n\nក្នុងមួយថ្ងៃផ្ញើបានច្រើនបំផុត 10 ហើយផ្លូវនីមួយៗមានការកែបានច្រើនបំផុត 10។ វិធីនេះមិនទាន់អាចបង្កើត ឬលុបផ្លូវបានទេ។ សម្រាប់រឿងនោះ ឬបើផ្លូវជាប់សោ សូមផ្ញើ /fix។',
-      en: 'A level 1 editor may see <b>Send for review</b> instead of Save. That’s normal.\n\n1. Press <b>Send for review</b>.\n2. Write briefly how you know, for example “I drove here and saw the sign”.\n3. Volunteer editors check it, usually within a few days, and Waze e-mails you the result.\n\nYou can send at most 10 a day, with at most 10 changes for each road. You can’t create or delete a road this way yet. For that, or if the road is locked, send /fix.',
+      km: 'អ្នកកែកម្រិត 1 អាចឃើញ <b>Send for review</b> ជំនួស Save។ នេះជារឿងធម្មតា។\n\n1. ចុច <b>Send for review</b>។\n2. សរសេរខ្លីៗថាអ្នកដឹងដោយរបៀបណា ឧទាហរណ៍៖ «ខ្ញុំបើកកាត់ទីនេះ ហើយឃើញស្លាក»។\n3. អ្នកកែស្ម័គ្រចិត្តនឹងពិនិត្យ ជាធម្មតាក្នុងរយៈពេលប៉ុន្មានថ្ងៃ ហើយ Waze ប្រាប់លទ្ធផលតាមអ៊ីមែល។\n\nក្នុងមួយថ្ងៃផ្ញើបានច្រើនបំផុត 10 ហើយផ្លូវនីមួយៗមានការកែបានច្រើនបំផុត 10។ វិធីនេះមិនទាន់អាចបង្កើត ឬលុបផ្លូវបានទេ។ សម្រាប់រឿងនោះ ឬបើផ្លូវជាប់សោ សូមផ្ញើតំណមកខ្ញុំក្នុងសារឯកជន។',
+      en: 'A level 1 editor may see <b>Send for review</b> instead of Save. That’s normal.\n\n1. Press <b>Send for review</b>.\n2. Write briefly how you know, for example “I drove here and saw the sign”.\n3. Volunteer editors check it, usually within a few days, and Waze e-mails you the result.\n\nYou can send at most 10 a day, with at most 10 changes for each road. You can’t create or delete a road this way yet. For that, or if the road is locked, send me the link in a private message.',
     },
     phrases: ['send for review', 'រក្សាទុកមិនបាន', 'អត់ save បាន', 'save មិនបាន', 'save អត់បាន', 'save មិនចេញ', 'អត់ឃើញ save', 'cant save', 'can t save', 'can not save', 'cannot save', 'why can t i save', 'save button', 'no save', 'ប៊ូតុង save', 'suggest edit', 'suggested edit', 'រង់ចាំពិនិត្យ'],
     quiz: {
@@ -159,8 +159,8 @@ export const CARDS = [
     topic: true,
     title: { km: 'ពេលណាការកែចេញក្នុង Waze?', en: 'When does an edit show in Waze?' },
     body: {
-      km: 'Waze ធ្វើបច្ចុប្បន្នភាពផែនទីប្រហែលមួយដងក្នុងមួយថ្ងៃ។ ដូច្នេះការកែមិនចេញភ្លាមក្នុងកម្មវិធី ឬ Live Map ទេ។\n\n1. ពិនិត្យថាបានចុច Save ហើយ។ បើផ្ញើជា Send for review ត្រូវរង់ចាំគេយល់ព្រមសិន។\n2. មើល <b>Tile build</b> នៅខាងក្រោម Map Editor។ បើពេលនោះក្រោយការកែរបស់អ្នក វាគួរចេញហើយ។\n3. បិទ ហើយបើកកម្មវិធី Waze ម្ដងទៀត។\n\nបើនៅតែមិនចេញក្រោយពីរបីថ្ងៃ សូមផ្ញើ /fix រួចជ្រើសរើស «ពិនិត្យការកែរបស់ខ្ញុំ»។',
-      en: 'Waze updates the map about once a day, so an edit doesn’t show at once in the app or the Live Map.\n\n1. Check that you pressed Save. If you used Send for review, it has to be approved first.\n2. Look at <b>Tile build</b> at the bottom of the Map Editor. If that time is after your edit, it should show.\n3. Close the Waze app and open it again.\n\nStill nothing after two or three days? Send /fix and choose “review my edits”.',
+      km: 'Waze ធ្វើបច្ចុប្បន្នភាពផែនទីប្រហែលមួយដងក្នុងមួយថ្ងៃ។ ដូច្នេះការកែមិនចេញភ្លាមក្នុងកម្មវិធី ឬ Live Map ទេ។\n\n1. ពិនិត្យថាបានចុច Save ហើយ។ បើផ្ញើជា Send for review ត្រូវរង់ចាំគេយល់ព្រមសិន។\n2. មើល <b>Tile build</b> នៅខាងក្រោម Map Editor។ បើពេលនោះក្រោយការកែរបស់អ្នក វាគួរចេញហើយ។\n3. បិទ ហើយបើកកម្មវិធី Waze ម្ដងទៀត។\n\nបើនៅតែមិនចេញក្រោយពីរបីថ្ងៃ សូមផ្ញើតំណមកខ្ញុំក្នុងសារឯកជន រួចជ្រើសរើស «ពិនិត្យការកែរបស់ខ្ញុំ»។',
+      en: 'Waze updates the map about once a day, so an edit doesn’t show at once in the app or the Live Map.\n\n1. Check that you pressed Save. If you used Send for review, it has to be approved first.\n2. Look at <b>Tile build</b> at the bottom of the Map Editor. If that time is after your edit, it should show.\n3. Close the Waze app and open it again.\n\nStill nothing after two or three days? Send me the link in a private message and choose “review my edits”.',
     },
     phrases: ['អត់ចេញលើ app', 'អត់ចេញក្នុង waze', 'មិនចេញក្នុង waze', 'មិនទាន់ចេញ', 'អត់ទាន់ចេញ', 'កែហើយអត់ឃើញ', 'កែហើយមិនឃើញ', 'កែរួចមិនឃើញ', 'ប៉ុន្មានថ្ងៃទើបចេញ', 'ពេលណាចេញ', 'ពេលណាទើបឃើញ', 'update ពេលណា', 'not showing', 'not show', 'show in the app', 'show in app', 'my edit', 'edit not live', 'when will', 'how long', 'tile build', 'map update', 'refresh'],
     quiz: {
@@ -176,8 +176,8 @@ export const CARDS = [
     pending: true,
     title: { km: 'ផ្លូវតូច៖ Alley, Passageway ឬ Pedestrian path', en: 'Alley, passageway or pedestrian path' },
     body: {
-      km: 'សូមសួរខ្លួនឯងថា រថយន្តបើកចូលបានទេ?\n\n• បើរថយន្តចូលបាន កុំដាក់ប្រភេទសម្រាប់អ្នកថ្មើរជើង ព្រោះ Waze អាចមិននាំអ្នកបើកបរចូលត្រង់នោះ។\n• បើចូលបានតែមនុស្សដើរ វាមិនមែនជាផ្លូវសម្រាប់រថយន្តទេ។\n• បើមិនប្រាកដ សូមផ្ញើ /fix ជាមួយតំណ និងរូបថត មុនប្ដូរប្រភេទផ្លូវ។',
-      en: 'Ask yourself: can a car drive in?\n\n• If a car can, don’t use a type meant for people on foot, because Waze may not send drivers there.\n• If only people on foot can, it isn’t a road for cars.\n• If you’re not sure, send /fix with a link and a photo before you change the road type.',
+      km: 'សូមសួរខ្លួនឯងថា រថយន្តបើកចូលបានទេ?\n\n• បើរថយន្តចូលបាន កុំដាក់ប្រភេទសម្រាប់អ្នកថ្មើរជើង ព្រោះ Waze អាចមិននាំអ្នកបើកបរចូលត្រង់នោះ។\n• បើចូលបានតែមនុស្សដើរ វាមិនមែនជាផ្លូវសម្រាប់រថយន្តទេ។\n• បើមិនប្រាកដ សូមផ្ញើតំណមកខ្ញុំក្នុងសារឯកជន និងរូបថត មុនប្ដូរប្រភេទផ្លូវ។',
+      en: 'Ask yourself: can a car drive in?\n\n• If a car can, don’t use a type meant for people on foot, because Waze may not send drivers there.\n• If only people on foot can, it isn’t a road for cars.\n• If you’re not sure, send me the link and a photo in a private message before you change the road type.',
     },
     phrases: ['ផ្លូវតូច', 'ផ្លូវដើរ', 'ផ្លូវថ្មើរជើង', 'ផ្លូវអ្នកថ្មើរជើង', 'ច្រក', 'ផ្លូវលំ', 'ហែម', 'alley', 'passageway', 'pedestrian', 'pedestrian path', 'walking trail', 'narrow road', 'narrow street', 'ប្រភេទផ្លូវ', 'road type'],
     quiz: null,
@@ -219,8 +219,8 @@ export const CARDS = [
     lesson: 'simple',
     title: { km: 'កុំលុបផ្លូវចាស់', en: 'Keep old roads' },
     body: {
-      km: 'ការលុបផ្លូវធ្វើឱ្យបាត់ទិន្នន័យល្បឿនរបស់វា។ បើអាច សូមកែផ្លូវចាស់ ជំនួសការគូរថ្មី។\n\n1. អូសផ្លូវចាស់ទៅទីតាំងត្រឹមត្រូវ។\n2. កែឈ្មោះ និងទិសដៅ។\n3. លុបតែពេលផ្លូវនោះពិតជាគ្មាន។\n\nបើមិនប្រាកដថាផ្លូវនោះនៅមានឬអត់ សូមផ្ញើ /fix ជាមួយតំណ ហើយសួរអ្នកស្គាល់កន្លែងនោះ។',
-      en: 'Deleting a road also deletes its speed data. If you can, fix the old road instead of drawing a new one.\n\n1. Drag the old road to the right place.\n2. Fix its name and direction.\n3. Delete it only when the road really doesn’t exist.\n\nNot sure whether the road is still there? Send /fix with the link and ask someone who knows the place.',
+      km: 'ការលុបផ្លូវធ្វើឱ្យបាត់ទិន្នន័យល្បឿនរបស់វា។ បើអាច សូមកែផ្លូវចាស់ ជំនួសការគូរថ្មី។\n\n1. អូសផ្លូវចាស់ទៅទីតាំងត្រឹមត្រូវ។\n2. កែឈ្មោះ និងទិសដៅ។\n3. លុបតែពេលផ្លូវនោះពិតជាគ្មាន។\n\nបើមិនប្រាកដថាផ្លូវនោះនៅមានឬអត់ សូមផ្ញើតំណមកខ្ញុំក្នុងសារឯកជន ហើយសួរអ្នកស្គាល់កន្លែងនោះ។',
+      en: 'Deleting a road also deletes its speed data. If you can, fix the old road instead of drawing a new one.\n\n1. Drag the old road to the right place.\n2. Fix its name and direction.\n3. Delete it only when the road really doesn’t exist.\n\nNot sure whether the road is still there? Send me the link in a private message and ask someone who knows the place.',
     },
     phrases: ['លុបផ្លូវ', 'លុបចោល', 'លុបផ្លូវចាស់', 'ផ្លូវលែងមាន', 'ផ្លូវអត់មានទៀត', 'delete', 'delete road', 'delete a road', 'remove road', 'remove a road', 'road is gone', 'road does not exist'],
     quiz: {
@@ -235,8 +235,8 @@ export const CARDS = [
     lesson: 'bridge',
     title: { km: 'រង្វង់មូល និងស្ពាន', en: 'Roundabouts and bridges' },
     body: {
-      km: '<b>រង្វង់មូល</b>\nចុចគ្រាប់ចុច <b>O</b> រួចគូររង្វង់មូលរបស់ Waze។ កុំគូរផ្លូវធម្មតាជារង្វង់ដោយដៃ។\n\n<b>ស្ពាន និងផ្លូវក្រោមដី</b>\nផ្លូវដែលឆ្លងពីលើគ្នា មិនត្រូវមានចំណុចប្រសព្វទេ។ ចុចលើស្ពាន រួចប្ដូរ <b>Elevation</b> ទៅ 1។ ផ្លូវខាងក្រោមនៅ Ground។\n\nបើរង្វង់មូល ឬស្ពានមានរួចហើយ តែខុស សូមផ្ញើ /fix ជាមួយតំណ មុននឹងលុប។',
-      en: '<b>Roundabouts</b>\nPress <b>O</b> and draw Waze’s own roundabout. Don’t draw an ordinary road in a circle by hand.\n\n<b>Bridges and underpasses</b>\nRoads that cross above each other must not share a junction. Click the bridge and set <b>Elevation</b> to 1. The road below stays at Ground.\n\nIf a roundabout or bridge is already there but wrong, send /fix with the link before you delete it.',
+      km: '<b>រង្វង់មូល</b>\nចុចគ្រាប់ចុច <b>O</b> រួចគូររង្វង់មូលរបស់ Waze។ កុំគូរផ្លូវធម្មតាជារង្វង់ដោយដៃ។\n\n<b>ស្ពាន និងផ្លូវក្រោមដី</b>\nផ្លូវដែលឆ្លងពីលើគ្នា មិនត្រូវមានចំណុចប្រសព្វទេ។ ចុចលើស្ពាន រួចប្ដូរ <b>Elevation</b> ទៅ 1។ ផ្លូវខាងក្រោមនៅ Ground។\n\nបើរង្វង់មូល ឬស្ពានមានរួចហើយ តែខុស សូមផ្ញើតំណមកខ្ញុំក្នុងសារឯកជន មុននឹងលុប។',
+      en: '<b>Roundabouts</b>\nPress <b>O</b> and draw Waze’s own roundabout. Don’t draw an ordinary road in a circle by hand.\n\n<b>Bridges and underpasses</b>\nRoads that cross above each other must not share a junction. Click the bridge and set <b>Elevation</b> to 1. The road below stays at Ground.\n\nIf a roundabout or bridge is already there but wrong, send me the link in a private message before you delete it.',
     },
     phrases: ['រង្វង់មូល', 'គូររង្វង់', 'ស្ពាន', 'ស្ពានអាកាស', 'ផ្លូវក្រោមដី', 'roundabout', 'circle', 'bridge', 'flyover', 'overpass', 'underpass', 'tunnel', 'elevation'],
     quiz: {
@@ -262,8 +262,8 @@ export const CARDS = [
     pending: true,
     title: { km: 'កម្រិតអ្នកកែ និងសោផ្លូវ', en: 'Editor levels and road locks' },
     body: {
-      km: '• អ្នកកែកម្រិត 1 ផ្ញើការកែជា <b>suggestion</b> ឱ្យគេពិនិត្យ៖ យ៉ាងច្រើន 10 ក្នុងមួយថ្ងៃ។ មើល /help send for review។\n• ផ្លូវធំៗអាចមានសោ (<b>Lock level</b>)។ បើកម្រិតអ្នកទាបជាងសោ អ្នកកែផ្លូវនោះមិនបានទេ។\n• សូមផ្ញើ /fix ជាមួយតំណ រួចអ្នកកែកម្រិតខ្ពស់អាចជួយ។',
-      en: '• A level 1 editor sends edits as <b>suggestions</b> for review: at most 10 a day. See /help send for review.\n• Bigger roads can be locked (<b>Lock level</b>). If your level is below the lock, you can’t edit that road.\n• Send /fix with the link, and a higher-level editor can help.',
+      km: '• អ្នកកែកម្រិត 1 ផ្ញើការកែជា <b>suggestion</b> ឱ្យគេពិនិត្យ៖ យ៉ាងច្រើន 10 ក្នុងមួយថ្ងៃ។ មើលប្រធានបទ Send for review។\n• ផ្លូវធំៗអាចមានសោ (<b>Lock level</b>)។ បើកម្រិតអ្នកទាបជាងសោ អ្នកកែផ្លូវនោះមិនបានទេ។\n• សូមផ្ញើតំណមកខ្ញុំក្នុងសារឯកជន រួចអ្នកកែកម្រិតខ្ពស់អាចជួយ។',
+      en: '• A level 1 editor sends edits as <b>suggestions</b> for review: at most 10 a day. See the topic “Send for review”.\n• Bigger roads can be locked (<b>Lock level</b>). If your level is below the lock, you can’t edit that road.\n• Send me the link in a private message, and a higher-level editor can help.',
     },
     phrases: ['ឡើងកម្រិត', 'កម្រិតអ្នកកែ', 'កម្រិត 2', 'level 2', 'level 1', 'level up', 'lock', 'lock level', 'locked', 'ចាក់សោ', 'សោផ្លូវ', 'ដោះសោ', 'unlock', 'suggestion', 'suggestions', 'កែមិនបាន', '10 ក្នុងមួយថ្ងៃ', 'daily limit', 'rank', 'level 3', 'higher level', 'editor level'],
     quiz: null,
@@ -273,8 +273,8 @@ export const CARDS = [
     lesson: 'check',
     title: { km: 'សុំឱ្យគេពិនិត្យការកែ', en: 'Ask for a review' },
     body: {
-      km: '1. ចម្លងតំណ (Permalink) នៅកន្លែងដែលអ្នកបានកែ។\n2. ផ្ញើ /fix ជាមួយតំណនោះ។\n3. ជ្រើសរើស <b>ពិនិត្យការកែរបស់ខ្ញុំ</b>។\n\nសំណើនឹងបង្ហាញក្នុង Map Issues &amp; Reports ហើយខ្ញុំប្រាប់អ្នក ពេលមានគេពិនិត្យរួច។',
-      en: '1. Copy the link (Permalink) at the place you edited.\n2. Send /fix with that link.\n3. Choose <b>Review my edits</b>.\n\nThe request appears in Map Issues &amp; Reports, and I tell you when someone has checked it.',
+      km: '1. ចម្លងតំណ (Permalink) នៅកន្លែងដែលអ្នកបានកែ។\n2. ផ្ញើតំណនោះមកខ្ញុំក្នុងសារឯកជន។\n3. ជ្រើសរើស <b>ពិនិត្យការកែរបស់ខ្ញុំ</b>។\n\nសំណើនឹងបង្ហាញក្នុង Map Issues &amp; Reports ហើយខ្ញុំប្រាប់អ្នក ពេលមានគេពិនិត្យរួច។',
+      en: '1. Copy the link (Permalink) at the place you edited.\n2. Send me that link in a private message.\n3. Choose <b>Review my edits</b>.\n\nThe request appears in Map Issues &amp; Reports, and I tell you when someone has checked it.',
     },
     phrases: ['ពិនិត្យការកែ', 'ពិនិត្យ edit', 'ជួយពិនិត្យ', 'ជួយ review', 'review', 'review edits', 'review my edits', 'approve', 'អនុម័ត', 'check my edits', 'ពិនិត្យឱ្យផង'],
     quiz: null,
@@ -284,8 +284,8 @@ export const CARDS = [
     lesson: 'home',
     title: { km: 'កន្លែងរៀន', en: 'Where to learn' },
     body: {
-      km: '• <b>ក្នុងក្រុមនេះ៖</b> topic Tips &amp; Resources និងពាក្យបញ្ជា /help។\n• <b>សាកល្បងចំណេះដឹង៖</b> /quiz មានសំណួរខ្លីៗជាភាសាខ្មែរ។\n• <b>ពី Waze៖</b> មគ្គុទេសក៍ចាប់ផ្ដើម ជាភាសាអង់គ្លេស។ ចុចប៊ូតុងខាងក្រោម។\n\nវិធានក្នុងមគ្គុទេសក៍របស់ប្រទេសផ្សេង អាចខុសពីកម្ពុជា។ បើមិនប្រាកដ សូមសួរមុន។',
-      en: '• <b>In this group:</b> the Tips &amp; Resources topic and /help.\n• <b>Test yourself:</b> /quiz has short questions in Khmer or English.\n• <b>From Waze:</b> the quick-start guide, in English. Use the button below.\n\nRules in another country’s guide can differ from Cambodia’s. If you’re not sure, ask first.',
+      km: '• <b>ក្នុងក្រុមនេះ៖</b> topic Tips &amp; Resources និង 🏠 ម៉ឺនុយរបស់ខ្ញុំ។\n• <b>សាកល្បងចំណេះដឹង៖</b> 🎯 សំណួរខ្លី ក្នុងម៉ឺនុយ មានសំណួរខ្លីៗជាភាសាខ្មែរ។\n• <b>ពី Waze៖</b> មគ្គុទេសក៍ចាប់ផ្ដើម ជាភាសាអង់គ្លេស។ ចុចប៊ូតុងខាងក្រោម។\n\nវិធានក្នុងមគ្គុទេសក៍របស់ប្រទេសផ្សេង អាចខុសពីកម្ពុជា។ បើមិនប្រាកដ សូមសួរមុន។',
+      en: '• <b>In this group:</b> the Tips &amp; Resources topic and my 🏠 menu.\n• <b>Test yourself:</b> 🎯 Quiz in the menu has short questions in Khmer or English.\n• <b>From Waze:</b> the quick-start guide, in English. Use the button below.\n\nRules in another country’s guide can differ from Cambodia’s. If you’re not sure, ask first.',
     },
     phrases: ['រៀននៅឯណា', 'កន្លែងរៀន', 'មេរៀន', 'វីដេអូ', 'វគ្គសិក្សា', 'រៀនកែផែនទី', 'learn', 'video', 'course', 'tutorial', 'guide', 'wazeopedia', 'training'],
     links: [{ km: 'មគ្គុទេសក៍របស់ Waze', en: 'Waze quick-start guide', url: 'https://www.waze.com/discuss/t/map-editing-quick-start-guide/377946' }],

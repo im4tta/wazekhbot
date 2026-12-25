@@ -346,9 +346,9 @@ test('replies to other bots are left alone', async () => {
 test('/lang takes the language with it', async () => {
   const w = await world();
   await w.dm(dara, '/lang en');
-  assert.equal(w.last(dara.id).text, plain(T.en.langSet));
+  assert.equal(w.last(dara.id).text, plain(T.en.mainMenu));
   await w.dm(dara, '/lang ខ្មែរ');
-  assert.equal(w.last(dara.id).text, plain(T.km.langSet));
+  assert.equal(w.last(dara.id).text, plain(T.km.mainMenu));
 });
 
 test('a tip that could not be sent comes again', async () => {

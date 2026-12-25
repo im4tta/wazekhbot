@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Buttons instead of commands.** One menu leads to everything, and every screen leads back to it. Private chats have a menu button and a location button under the message box. Admins set up the group, manage requests and cards, and see the numbers with buttons. An admin can post and pin the menu in a topic, and move the bot to another group. Telegram's command list now shows only /menu, plus /fix in groups and /setup and /save for admins. The old commands still work.
 - **The bot sorts the group's chat.** As a group admin it sees ordinary messages. A map link or coordinates with a problem become a request in the topic for requests. A question about map editing asked elsewhere is posted in the topic for questions, with the matching help card. Other messages are ignored and not stored. `/setup watch off` turns this off, and `/setup` shows whether it works.
 - **Road Check.** The userscript has its own help card with install steps, and a section on the lessons page (first page and Tools). It replaces the `roadCheckUrl` setting.
 - **Rich messages.** Request cards, lists, statistics, setup help and help cards use Telegram's headings, tables, quotes, folding parts and maps. Copy buttons give the coordinates, the Map Editor link and example commands. If Telegram refuses a rich message, the bot sends the same words as an ordinary one.

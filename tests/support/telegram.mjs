@@ -184,6 +184,11 @@ export function makeTelegram({ now, onChange = () => {}, me = { id: 999, is_bot:
       onChange();
       return true;
     },
+    pinChatMessage(p) {
+      const m = chats.get(p.chat_id)?.messages.get(p.message_id) || bad('message to pin not found');
+      m.pinned = true;
+      return true;
+    },
     answerCallbackQuery(p) {
       if (!fresh.has(p.callback_query_id)) bad('query is too old');
       if ((p.text || '').length > 200) bad('MESSAGE_TOO_LONG');

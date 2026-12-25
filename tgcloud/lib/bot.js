@@ -136,7 +136,7 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
    * seconds); otherwise it is a quiet reply.
    */
   async function say(ctx, text, rows, { edit: inPlace = true } = {}) {
-    const p = base(text, rows);
+    const p = base(text, withHome(ctx, rows));
     if (ctx.isPrivate) {
       if (ctx.cb && inPlace && ctx.message?.message_id && (ctx.message.text || ctx.message.rich_message)) {
         const ok = await editOr(() => edit('editMessageText', { chat_id: ctx.chatId, message_id: ctx.message.message_id, ...p }));
@@ -170,11 +170,63 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
     });
   }
 
+  /** Every screen that one person sees leads back to the menu. */
+  function withHome(ctx, rows = []) {
+    if (!ctx.isPrivate && !ctx.cb && !ctx.message?.ephemeral_message_id) return rows;
+    const t = T[ctx.L];
+    const has = (data) => rows.flat().some((b) => b?.callback_data === data);
+    const nav = [ctx.back && !has(ctx.back) ? btn(t.back, ctx.back) : null, ctx.atHome || has('h') ? null : btn(t.home, 'h')];
+    return [...rows, nav];
+  }
+
   /** Short pop-up after a button tap. Every tap gets exactly one. */
   async function toast(ctx, text, alert = false) {
     if (!ctx.cb || ctx.answered) return;
     ctx.answered = true;
     await quietly(() => api.answerCallbackQuery({ callback_query_id: ctx.cb.id, ...(text ? { text: cut(text, 190), show_alert: alert } : {}) }));
+  }
+
+  // ------------------------------------------------------------------- menu
+
+  /** The two buttons under the message box in a private chat. */
+  const keyboard = (L) => ({ keyboard: [[{ text: T[L].kbMenu }, { text: T[L].kbPlace, request_location: true }]], resize_keyboard: true, is_persistent: true });
+
+  async function menuButtons(ctx) {
+    const t = T[ctx.L];
+    // In the group, typing would be seen by everyone, so those two go on in private.
+    const [fix, ask] = ctx.isPrivate ? [] : [await privateUrl('fix'), await privateUrl('ask')];
+    const go = (text, data, url) => (url ? link(text, url) : btn(text, data));
+    const lessons = await lessonButton(ctx, 'home');
+    return [
+      [go(t.mReport, 'h:fix', fix), go(t.mAsk, 'h:ask', ask)],
+      [btn(t.mOpen, 'o'), btn(t.mMine, 'h:mine')],
+      [btn(t.mTopics, 'm'), btn(t.mQuiz, 'u:0')],
+      [lessons && { ...lessons, text: t.mLessons }, btn(t.mScript, 'c:roadcheck')],
+    ];
+  }
+
+  async function mainMenu(ctx, opt) {
+    const t = T[ctx.L];
+    const home = await store.home();
+    const admin = (await isAdmin(ctx, home.chat)) || (!ctx.isPrivate && (await isAdmin(ctx, ctx.chatId)));
+    return say({ ...ctx, atHome: true }, t.mainMenu, [...(await menuButtons(ctx)), [btn(t.mSettings, 'h:set'), admin ? btn(t.mAdmin, 'ad') : null]], opt);
+  }
+
+  async function menuTap(ctx, what) {
+    const t = T[ctx.L];
+    switch (what) {
+      case undefined: return mainMenu(ctx);
+      case 'fix':
+      case 'ask': {
+        const url = ctx.isPrivate ? null : await privateUrl(what);
+        return say(ctx, what === 'fix' ? t.reportNow : t.askNow, [url ? [link(what === 'fix' ? t.mReport : t.mAsk, url)] : what === 'fix' ? [btn(t.howLink, 'c:link')] : [btn(t.mTopics, 'm')]]);
+      }
+      case 'mine': return mine(ctx);
+      case 'set': return say(ctx, t.langPick, [[btn('ខ្មែរ', 'l:km'), btn('English', 'l:en')], [btn(t.mPrivacy, 'h:privacy'), btn(t.mForget, 'h:forget')]]);
+      case 'privacy':
+      case 'forget': return command({ ...ctx, back: 'h:set' }, what, '');
+      default: return null;
+    }
   }
 
   // ------------------------------------------------------------------ cards
@@ -749,7 +801,7 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
     if (index >= cards.length) return say(ctx, t.quizEnd, [], { edit: false });
     return api.sendPoll({
       chat_id: ctx.chatId, ...pollFor(cards[index], ctx.L),
-      reply_markup: markup([[btn(t.quizRead, `c:${cards[index].key}`), btn(t.quizNext, `u:${index + 1}`)]]),
+      reply_markup: markup([[btn(t.quizRead, `c:${cards[index].key}`), btn(t.quizNext, `u:${index + 1}`)], [btn(t.home, 'h')]]),
     });
   }
 
@@ -760,7 +812,7 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
     if (ctx.isPrivate) return say(ctx, A.groupOnly);
     const home = await store.home();
     if (!(await isAdmin(ctx, ctx.chatId))) return say(ctx, T[ctx.L].adminsOnly);
-    if (home.chat && home.chat !== ctx.chatId) return say(ctx, A.otherGroup);
+    if (home.chat && home.chat !== ctx.chatId) return say(ctx, A.otherGroup, [[btn(A.bMove, 'su:move')]]);
     const [what, extra] = args.toLowerCase().split(/\s+/);
     if (['reports', 'help', 'tips'].includes(what)) {
       if (what === 'tips' && extra === 'off') { await store.setSetting('tips', null); return say(ctx, A.tipsOff); }
@@ -782,13 +834,132 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
       await store.eraseEverything();
       return say(ctx, A.erased);
     }
+    return say(ctx, ...(await setupView(ctx)));
+  }
+
+  /** What is set up, with a button for each change. */
+  async function setupView(ctx) {
+    const A = ADMIN[ctx.L];
+    const home = await store.home();
     const state = ['reports', 'help', 'tips'].map((k) => [A.parts[k], home.chat && home[k] !== null ? `✅ ${A.isSet}` : `⬜ ${A.notSet}`]);
     const off = (await store.getSetting('watch')) === 'off';
     const me = await quietly(() => api.getMe({}));
-    const role = me && (await quietly(() => api.getChatMember({ chat_id: ctx.chatId, user_id: me.id })));
+    const role = me && (await quietly(() => api.getChatMember({ chat_id: home.chat || ctx.chatId, user_id: me.id })));
     const reads = me?.can_read_all_group_messages || role?.status === 'administrator';
     state.push([A.parts.watch, off ? `⬜ ${A.off}` : reads ? `✅ ${A.on}` : `⬜ ${A.needsAdmin}`]);
-    return say(ctx, A.setupHelp(state));
+    // Only a message that everyone sees is sure to be in the topic it is about.
+    const inTopic = !ctx.isPrivate && !ctx.message?.ephemeral_message_id;
+    return [A.setupHelp(state, inTopic ? A.setupTap : A.setupWhere), [
+      ...(inTopic ? ['reports', 'help', 'tips'].map((k) => [btn(A.here[k], `su:${k}`)]) : []),
+      ...(home.chat ? [
+        [inTopic ? btn(A.bPost, 'su:post') : null],
+        [off ? btn(A.bWatchOn, 'su:watch:on') : btn(A.bWatchOff, 'su:watch:off')],
+        [home.tips !== null ? btn(A.bTipsOff, 'su:tipsoff') : null],
+        [btn(A.bReset, 'su:reset')],
+      ] : []),
+    ]];
+  }
+
+  /** A button under the setup message. Only an admin may use it, whoever asked for the message. */
+  async function setupTap(ctx, what, extra) {
+    const A = ADMIN[ctx.L];
+    const home = await store.home();
+    const group = ctx.isPrivate ? home.chat : ctx.chatId;
+    const no = (text) => toast(ctx, text.replace(/<[^>]+>/g, ''), true);
+    if (!(await isAdmin(ctx, group))) return no(T[ctx.L].adminsOnly);
+    const inTopic = !ctx.isPrivate && !ctx.message.ephemeral_message_id;
+    const show = async (text, rows) => (inTopic
+      ? editOr(() => edit('editMessageText', { chat_id: ctx.chatId, message_id: ctx.message.message_id, ...base(text, rows) }))
+      : say({ ...ctx, back: 'ad' }, text, rows));
+    if (what === 'move') {
+      if (ctx.isPrivate || !home.chat || home.chat === ctx.chatId) return toast(ctx, T[ctx.L].changed);
+      if (!(await isAdmin(ctx, home.chat))) return no(A.moveNo);
+      for (const k of ['reports', 'help', 'tips']) await store.setSetting(k, null);
+      await store.setSetting('chat', ctx.chatId);
+      return show(...(await setupView(ctx)));
+    }
+    if (home.chat && home.chat !== group) return no(A.otherGroup);
+    if (['reports', 'help', 'tips'].includes(what)) {
+      if (!inTopic) return no(A.setupWhere);
+      await store.setSetting('chat', ctx.chatId);
+      await store.setSetting(what, ctx.threadId || 0);
+      await no(A.set(A.parts[what]));
+    } else if (what === 'watch') await store.setSetting('watch', extra === 'off' ? 'off' : null);
+    else if (what === 'tipsoff') await store.setSetting('tips', null);
+    else if (what === 'reset') return show(A.resetSure, [[btn(A.yesReset, 'su:resetyes'), btn(T[ctx.L].cancel, 'su:show')]]);
+    else if (what === 'resetyes' && home.chat) {
+      for (const k of ['chat', 'reports', 'help', 'tips']) await store.setSetting(k, null);
+      await store.setSetting('last_group', home.chat);
+      return show(A.reset);
+    } else if (what === 'post') {
+      if (!inTopic || !home.chat) return no(A.setupWhere);
+      const rows = [...(await menuButtons({ ...ctx, L: 'km' })), [btn(T.km.mSettings, 'h:set'), btn('English', 'l:en')]];
+      const sent = await quietly(() => send({ chat_id: ctx.chatId, ...thread(ctx.threadId), ...base(GROUP.menu, rows), disable_notification: true }));
+      if (!sent) return no(T[ctx.L].oops);
+      const pinned = await quietly(() => api.pinChatMessage({ chat_id: ctx.chatId, message_id: sent.message_id, disable_notification: true }));
+      return no(pinned ? A.menuPosted : A.menuNotPinned);
+    }
+    return show(...(await setupView(ctx)));
+  }
+
+  // ----------------------------------------------------------- admin buttons
+
+  async function adminTap(plainCtx, what, x, y) {
+    const A = ADMIN[plainCtx.L];
+    const t = T[plainCtx.L];
+    const home = await store.home();
+    const ctx = { ...plainCtx, back: 'ad' };
+    if (!home.chat && !ctx.isPrivate && (await isAdmin(ctx, ctx.chatId))) return say(plainCtx, ...(await setupView({ ...ctx, message: { ephemeral_message_id: 1 } })));
+    if (!home.chat) return say(plainCtx, t.noGroup);
+    if (!(await isAdmin(ctx, home.chat))) return toast(plainCtx, t.adminsOnly, true);
+    const pages = (list, page, size, key) => {
+      const n = Math.max(0, Math.min(Number(page) || 0, Math.ceil(list.length / size) - 1));
+      return [list.slice(n * size, n * size + size), [n > 0 ? btn(t.prev, `${key}:${n - 1}`) : null, (n + 1) * size < list.length ? btn(t.next, `${key}:${n + 1}`) : null]];
+    };
+    const name = (r) => `${STATUS[r.status].mark} ${r.id}. ${CARD_TYPES[r.type][ctx.L]}, ${provinceName(r.province, ctx.L)}`;
+    const id = Number(x);
+    switch (what) {
+      case undefined: return say(plainCtx, A.panel, [
+        [btn(A.bRequests, 'ad:reqs'), btn(A.bMissed, 'ad:missed')],
+        [btn(A.bCards, 'ad:cards'), btn(A.bStats, 'ad:stats')],
+        [btn(A.bSetup, 'ad:setup'), btn(A.bBackup, 'ad:export')],
+      ]);
+      case 'setup': return say(ctx, ...(await setupView({ ...ctx, message: { ephemeral_message_id: 1 } })));
+      case 'stats':
+      case 'missed':
+      case 'export': return adminCommand(ctx, what, '');
+      case 'reqs': {
+        const all = await store.live();
+        if (!all.length) return say(ctx, t.openNone);
+        const [list, nav] = pages(all, x, 8, 'ad:reqs');
+        return say(ctx, A.pickRequest, [...list.map((r) => [btn(name(r), `ad:req:${r.id}`)]), nav]);
+      }
+      case 'req': {
+        const r = await store.request(id);
+        if (!r) return say(ctx, A.noRequest(id));
+        const url = groupMessageUrl(r.chat_id, r.message_id, r.thread_id);
+        const live = LIVE.includes(r.status);
+        return say({ ...ctx, back: 'ad:reqs' }, listOf('', [r], ctx.L, { withStatus: true }) + (r.note ? quote(esc(r.note)) : ''), [
+          url ? [link(t.seeRequest, url)] : [],
+          [live ? btn(A.bClose, `ad:close:${id}`) : null, live ? btn(A.bMerge, `ad:merge:${id}`) : null, btn(A.bDelete, `ad:del:${id}`)],
+        ]);
+      }
+      case 'close': return adminCommand({ ...ctx, back: 'ad:reqs' }, 'close', String(id));
+      case 'del': return say({ ...ctx, back: `ad:req:${id}` }, A.deleteSure(id), [[btn(A.yesDelete, `ad:delyes:${id}`)]]);
+      case 'delyes': return adminCommand({ ...ctx, back: 'ad:reqs' }, 'delete', String(id));
+      case 'merge': {
+        if (y && !y.startsWith('p')) return adminCommand({ ...ctx, back: 'ad:reqs' }, 'merge', `${id} ${Number(y)}`);
+        const [list, nav] = pages((await store.live()).filter((r) => r.id !== id), y?.slice(1), 8, `ad:merge:${id}`);
+        return say({ ...ctx, back: `ad:req:${id}` }, list.length ? A.mergeInto(id) : t.openNone, [...list.map((r) => [btn(name(r), `ad:merge:${id}:${r.id}`)]), nav.map((b) => b && { ...b, callback_data: b.callback_data.replace(/:(\d+)$/, ':p$1') })]);
+      }
+      case 'cards': {
+        const mark = (c) => (c.hidden ? '🙈 ' : c.pending ? '⏳ ' : '');
+        const [list, nav] = pages(await allCards(), x, 10, 'ad:cards');
+        return say(ctx, A.pickCard, [...list.map((c) => [btn(`${mark(c)}${c.title[ctx.L]}`, `ad:card:${c.key}`)]), nav]);
+      }
+      case 'card': return editCards({ ...ctx, back: 'ad:cards' }, ['approve', 'hide', 'show'].includes(y) ? `${x} ${y}` : x);
+      default: return null;
+    }
   }
 
   const checkText = (s) => (s.length > 1500 ? 'tooLong' : null);
@@ -811,7 +982,7 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
     const value = (m[3] || '').trim();
     const card = cards.find((c) => c.key === key);
     if (!card) return say(ctx, A.noCard);
-    if (!verb) return say(ctx, `<p><code>${esc(card.key)}</code></p>${h(esc(card.title.km))}${blocks(card.body.km)}<hr/>${h(esc(card.title.en))}${blocks(card.body.en)}`);
+    if (!verb) return say(ctx, `<p><code>${esc(card.key)}</code></p>${h(esc(card.title.km))}${blocks(card.body.km)}<hr/>${h(esc(card.title.en))}${blocks(card.body.en)}${fold('/card …', A.cardHow)}`, [[card.pending ? btn(A.bApprove, `ad:card:${key}:approve`) : null, card.hidden ? btn(A.bShow, `ad:card:${key}:show`) : btn(A.bHide, `ad:card:${key}:hide`)]]);
     if (checkText(value)) return say(ctx, A.tooLong);
     const own = async (patch) => store.saveCard(key, patch);
     if ((verb === 'km' || verb === 'en') && value) await own({ [verb]: esc(value) });
@@ -920,7 +1091,7 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
       return say(ctx, A.merged(a, b));
     }
     if (cmd === 'missed') {
-      if (!ctx.isPrivate && !ctx.message.ephemeral_message_id) return say(ctx, A.ownAccount);
+      if (!ctx.isPrivate && !ctx.cb && !ctx.message.ephemeral_message_id) return say(ctx, A.ownAccount);
       const rows = await store.missed(20);
       if (!rows.length) return say(ctx, A.missedNone);
       const list = [];
@@ -1022,6 +1193,7 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
       // A reply to the bot. Act on a place, leave other talk alone.
       return startReport({ ...ctx, message: { ...m, reply_to_message: undefined } }, undefined, { quietIfNoLink: true });
     }
+    if (m.text && [T.km.kbMenu, T.en.kbMenu].includes(m.text.trim())) return mainMenu(ctx);
     const got = placeFromMessage(m);
     // An album arrives as one message per picture. The first one is enough.
     if (m.media_group_id && cache) {
@@ -1042,6 +1214,11 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
   async function setLang(ctx, L, opt) {
     await store.setLang(ctx.userId, L);
     ctx.L = L;
+    if (ctx.isPrivate) {
+      // The buttons under the message box change with a new message only.
+      await send({ chat_id: ctx.chatId, ...base(T[L].langSet), reply_markup: keyboard(L) });
+      return mainMenu(ctx, { edit: false });
+    }
     return say(ctx, T[L].langSet, menuRows(await visible(), L), opt);
   }
 
@@ -1053,12 +1230,17 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
         if (args === 'steps') return firstSteps(ctx);
         if (args === 'quiz') return quiz(ctx, 0);
         if (args === 'open') return openList(ctx);
+        if (args === 'menu') return mainMenu(ctx);
+        if (args === 'fix' || args === 'ask') return menuTap(ctx, args);
         const card = args.startsWith('card_') && (await visible()).find((c) => c.key === args.slice(5));
         if (card) return say(ctx, ...(await cardView(ctx, card)));
         const lesson = /^lesson_([a-z]+)(?:_(?:km|en))?$/.exec(args)?.[1];
         if (lesson && config.learnUrl) return say(ctx, t.lessonReady, [[await lessonButton(ctx, lesson)], [btn(t.allTopics, 'ma')]]);
-        return say(ctx, t.hello(esc(nameOf(ctx.user))), [[btn(t.firstSteps, 's')], [await lessonButton(ctx, 'home')], [btn(t.allTopics, 'ma')], [btn('ខ្មែរ', 'l:km'), btn('English', 'l:en')]]);
+        if (!ctx.isPrivate) return mainMenu(ctx);
+        await send({ chat_id: ctx.chatId, ...base(t.hello(esc(nameOf(ctx.user)))), reply_markup: keyboard(ctx.L) });
+        return mainMenu(ctx);
       }
+      case 'menu': return mainMenu(ctx);
       case 'help': return answer(ctx, args);
       case 'fix': return startReport(ctx, args);
       case 'open': return openList(ctx);
@@ -1088,7 +1270,7 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
     }
   }
 
-  async function button(ctx, [k, a, b]) {
+  async function button(ctx, [k, a, b, c]) {
     const t = T[ctx.L];
     const home = async () => store.home();
     // Buttons on posts everyone sees must not change that post.
@@ -1100,10 +1282,13 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
       return sent;
     };
     switch (k) {
+      case 'h': return menuTap(ctx, a);
+      case 'ad': return adminTap(ctx, a, b, c);
+      case 'su': return setupTap(ctx, a, b);
       case 'm': return say(ctx, ctx.isPrivate ? t.menuPrivate : t.menu, menuRows(await visible(), ctx.L), opt);
       case 'ma': return say(ctx, ctx.isPrivate ? t.menuPrivate : t.menu, menuRows(await visible(), ctx.L, true, Number(a) || 0), opt);
       case 'c': {
-        const card = (await visible()).find((c) => c.key === a);
+        const card = (await visible()).find((one) => one.key === a);
         return card ? say(ctx, ...(await cardView(ctx, card)), opt) : toast(ctx, t.gone);
       }
       case 'v': {
@@ -1240,7 +1425,8 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
       // Khmer is also the default for every other app language.
       const codes = L === 'km' ? [undefined, 'km'] : ['en'];
       const i = L === 'km' ? 1 : 2;
-      const list = (rows, hide) => rows.map((c) => ({ command: c[0], description: c[i], ...(hide && config.hiddenCommands.includes(c[0]) ? { is_ephemeral: true } : {}) }));
+      const all = [...COMMANDS.member, ...COMMANDS.admin];
+      const list = (names, hide) => names.map((n) => all.find((c) => c[0] === n)).map((c) => ({ command: c[0], description: c[i], ...(hide && config.hiddenCommands.includes(c[0]) ? { is_ephemeral: true } : {}) }));
       for (const code of codes) {
         const lc = code ? { language_code: code } : {};
         // Side by side: 'tgcloud run' is stopped after 3 seconds, and each call takes about 0.2.
@@ -1248,9 +1434,9 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
           quietly(() => api.setMyName({ name: config.name[L], ...lc })),
           quietly(() => api.setMyDescription({ description: PROFILE[L].description, ...lc })),
           quietly(() => api.setMyShortDescription({ short_description: PROFILE[L].short, ...lc })),
-          api.setMyCommands({ commands: list(COMMANDS.member, false), scope: { type: 'all_private_chats' }, ...lc }),
-          api.setMyCommands({ commands: list(COMMANDS.member, true), scope: { type: 'all_group_chats' }, ...lc }),
-          api.setMyCommands({ commands: list([...COMMANDS.member, ...COMMANDS.admin], true), scope: { type: 'all_chat_administrators' }, ...lc }),
+          api.setMyCommands({ commands: list(COMMANDS.shown.private, false), scope: { type: 'all_private_chats' }, ...lc }),
+          api.setMyCommands({ commands: list(COMMANDS.shown.group, true), scope: { type: 'all_group_chats' }, ...lc }),
+          api.setMyCommands({ commands: list(COMMANDS.shown.admins, true), scope: { type: 'all_chat_administrators' }, ...lc }),
         ]);
       }
     }

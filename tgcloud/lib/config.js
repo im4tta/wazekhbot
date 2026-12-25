@@ -13,7 +13,7 @@ export const config = {
 
   // Limits that keep spam out.
   requestsPerDay: 5,
-  actionsPerMinute: 20,
+  actionsPerMinute: 40,
   noteMaxLength: 200,
 
   // A new report this close to an open one is treated as the same place.
@@ -47,5 +47,5 @@ export const config = {
   // Commands whose text stays hidden from the rest of the group. If replying
   // /fix to someone's message doesn't work well in your test group, take
   // 'fix' out of this list and run tasks/install again.
-  hiddenCommands: ['help', 'fix', 'open', 'mine', 'quiz', 'lang', 'privacy', 'forget', 'missed', 'stats', 'export'],
+  hiddenCommands: ['menu', 'help', 'fix', 'open', 'mine', 'quiz', 'lang', 'privacy', 'forget', 'missed', 'stats', 'export'],
 };

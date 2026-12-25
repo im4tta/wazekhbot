@@ -427,7 +427,7 @@ const config = {
 
   // Limits that keep spam out.
   requestsPerDay: 5,
-  actionsPerMinute: 20,
+  actionsPerMinute: 40,
   noteMaxLength: 200,
 
   // A new report this close to an open one is treated as the same place.
@@ -461,7 +461,7 @@ const config = {
   // Commands whose text stays hidden from the rest of the group. If replying
   // /fix to someone's message doesn't work well in your test group, take
   // 'fix' out of this list and run tasks/install again.
-  hiddenCommands: ['help', 'fix', 'open', 'mine', 'quiz', 'lang', 'privacy', 'forget', 'missed', 'stats', 'export'],
+  hiddenCommands: ['menu', 'help', 'fix', 'open', 'mine', 'quiz', 'lang', 'privacy', 'forget', 'missed', 'stats', 'export'],
 };
 
 return { config };
@@ -531,8 +531,8 @@ const CARDS = [
     topic: true,
     title: { km: 'ចម្លងតំណទីតាំង', en: 'Copy a link to a place' },
     body: {
-      km: '<b>លើកុំព្យូទ័រ (Map Editor)</b>\n1. ពង្រីកទៅកន្លែងនោះ រួចចុចលើផ្លូវដែលចង់បង្ហាញ។\n2. ចុចរូបតំណ (<b>Permalink</b>) នៅខាងស្ដាំខាងលើ។\n3. ផ្ញើ /fix ជាមួយតំណនោះ។\n\n<b>លើទូរសព្ទ</b>\nផ្ញើទីតាំង Telegram មកខ្ញុំក្នុងសារឯកជន ឬចុចចែករំលែកទីកន្លែងក្នុងកម្មវិធី Waze រួចផ្ញើតំណនោះមក។',
-      en: '<b>On a computer (Map Editor)</b>\n1. Zoom to the place and click the road you mean.\n2. Click the link icon (<b>Permalink</b>) at the top right.\n3. Send /fix with that link.\n\n<b>On a phone</b>\nSend me a Telegram location in a private message, or share the place from the Waze app and send me that link.',
+      km: '<b>លើកុំព្យូទ័រ (Map Editor)</b>\n1. ពង្រីកទៅកន្លែងនោះ រួចចុចលើផ្លូវដែលចង់បង្ហាញ។\n2. ចុចរូបតំណ (<b>Permalink</b>) នៅខាងស្ដាំខាងលើ។\n3. ផ្ញើតំណនោះមកខ្ញុំក្នុងសារឯកជន។\n\n<b>លើទូរសព្ទ</b>\nផ្ញើទីតាំង Telegram មកខ្ញុំក្នុងសារឯកជន ឬចុចចែករំលែកទីកន្លែងក្នុងកម្មវិធី Waze រួចផ្ញើតំណនោះមក។',
+      en: '<b>On a computer (Map Editor)</b>\n1. Zoom to the place and click the road you mean.\n2. Click the link icon (<b>Permalink</b>) at the top right.\n3. Send me that link in a private message.\n\n<b>On a phone</b>\nSend me a Telegram location in a private message, or share the place from the Waze app and send me that link.',
     },
     phrases: ['permalink', 'ចម្លងតំណ', 'តំណទីតាំង', 'យកតំណ', 'ផ្ញើតំណ', 'copy link', 'copy the link', 'ផ្ញើ link', 'យក link', 'share location', 'ផ្ញើទីតាំង', 'share link'],
     quiz: {
@@ -548,8 +548,8 @@ const CARDS = [
     topic: true,
     title: { km: 'ល្បឿនកំណត់មិនត្រឹមត្រូវ', en: 'Wrong speed limit' },
     body: {
-      km: 'ដាក់ល្បឿនតាមស្លាកសញ្ញានៅលើផ្លូវ កុំស្មាន។\n\n1. ពិនិត្យថា Settings → Units ជា Metric។\n2. ចុចលើផ្លូវ រួចរកកន្លែង <b>Speed limit</b> នៅខាងឆ្វេង។\n3. ដាក់លេខតាមស្លាក។ ផ្លូវទ្វេទិសមានល្បឿនមួយសម្រាប់ទិសនីមួយៗ។\n4. ចុច <b>Save</b>។ អ្នកកម្រិត 1 អាចឃើញ <b>Send for review</b> ជំនួស។\n\nបើល្បឿនប្ដូរនៅកណ្ដាលផ្លូវ ត្រូវកាត់ផ្លូវត្រង់នោះសិន។ បើគ្មានស្លាក សូមសួរអ្នកកែជាន់ខ្ពស់មុន។\n\nបើគ្មានសិទ្ធិកែ សូមផ្ញើ /fix ជាមួយតំណ ហើយសរសេរលេខដែលឃើញលើស្លាក។',
-      en: 'Use the speed on the road sign. Don’t guess.\n\n1. Check that Settings → Units is Metric.\n2. Click the road and find <b>Speed limit</b> on the left.\n3. Enter the number on the sign. A two-way road has one speed for each direction.\n4. Press <b>Save</b>. A level 1 editor may see <b>Send for review</b> instead.\n\nIf the speed changes partway, cut the road there first. If there is no sign, ask a senior editor first.\n\nIf you can’t edit it, send /fix with the link and write the number you saw on the sign.',
+      km: 'ដាក់ល្បឿនតាមស្លាកសញ្ញានៅលើផ្លូវ កុំស្មាន។\n\n1. ពិនិត្យថា Settings → Units ជា Metric។\n2. ចុចលើផ្លូវ រួចរកកន្លែង <b>Speed limit</b> នៅខាងឆ្វេង។\n3. ដាក់លេខតាមស្លាក។ ផ្លូវទ្វេទិសមានល្បឿនមួយសម្រាប់ទិសនីមួយៗ។\n4. ចុច <b>Save</b>។ អ្នកកម្រិត 1 អាចឃើញ <b>Send for review</b> ជំនួស។\n\nបើល្បឿនប្ដូរនៅកណ្ដាលផ្លូវ ត្រូវកាត់ផ្លូវត្រង់នោះសិន។ បើគ្មានស្លាក សូមសួរអ្នកកែជាន់ខ្ពស់មុន។\n\nបើគ្មានសិទ្ធិកែ សូមផ្ញើតំណមកខ្ញុំក្នុងសារឯកជន ហើយសរសេរលេខដែលឃើញលើស្លាក។',
+      en: 'Use the speed on the road sign. Don’t guess.\n\n1. Check that Settings → Units is Metric.\n2. Click the road and find <b>Speed limit</b> on the left.\n3. Enter the number on the sign. A two-way road has one speed for each direction.\n4. Press <b>Save</b>. A level 1 editor may see <b>Send for review</b> instead.\n\nIf the speed changes partway, cut the road there first. If there is no sign, ask a senior editor first.\n\nIf you can’t edit it, send me the link in a private message and write the number you saw on the sign.',
     },
     phrases: ['ល្បឿនកំណត់', 'កំណត់ល្បឿន', 'ល្បឿនខុស', 'ដាក់ល្បឿន', 'កែល្បឿន', 'ស្លាកល្បឿន', 'ល្បឿន', 'speed limit', 'speed', 'wrong speed', 'speed sign', 'no speed sign', 'គ្មានស្លាកល្បឿន', 'អត់មានស្លាកល្បឿន'],
     quiz: {
@@ -565,8 +565,8 @@ const CARDS = [
     topic: true,
     title: { km: '3 ជំហានដំបូងសម្រាប់អ្នកកែថ្មី', en: 'First 3 steps for a new editor' },
     body: {
-      km: '1. <b>ចាប់ផ្ដើមកន្លែងដែលអ្នកស្គាល់។</b> បើក Waze Map Editor លើកុំព្យូទ័រ (មិនមែនទូរសព្ទ) ចូលគណនី Waze រួចពង្រីកទៅតំបន់ជិតផ្ទះ។\n2. <b>កែរឿងតូចមួយ។</b> ឧទាហរណ៍ ផ្លូវដែលមិនភ្ជាប់គ្នា ឬឈ្មោះផ្លូវដែលអ្នកដឹងច្បាស់។ សូមកុំលុបផ្លូវ។\n3. <b>សុំឱ្យគេពិនិត្យ។</b> ចម្លងតំណ ផ្ញើ /fix រួចជ្រើសរើស «ពិនិត្យការកែរបស់ខ្ញុំ»។\n\nឆ្ងល់ត្រង់ណា សួរបានគ្រប់ពេលដោយ /help។',
-      en: '1. <b>Start where you know the roads.</b> Open the Waze Map Editor on a computer, not a phone, sign in with your Waze account and zoom to the area near your home.\n2. <b>Fix one small thing.</b> For example, two roads that aren’t joined, or a street name you’re sure of. Please don’t delete roads.\n3. <b>Ask for a review.</b> Copy the link, send /fix and choose “Review my edits”.\n\nAsk anything, any time, with /help.',
+      km: '1. <b>ចាប់ផ្ដើមកន្លែងដែលអ្នកស្គាល់។</b> បើក Waze Map Editor លើកុំព្យូទ័រ (មិនមែនទូរសព្ទ) ចូលគណនី Waze រួចពង្រីកទៅតំបន់ជិតផ្ទះ។\n2. <b>កែរឿងតូចមួយ។</b> ឧទាហរណ៍ ផ្លូវដែលមិនភ្ជាប់គ្នា ឬឈ្មោះផ្លូវដែលអ្នកដឹងច្បាស់។ សូមកុំលុបផ្លូវ។\n3. <b>សុំឱ្យគេពិនិត្យ។</b> ចម្លងតំណ ផ្ញើតំណមកខ្ញុំក្នុងសារឯកជន រួចជ្រើសរើស «ពិនិត្យការកែរបស់ខ្ញុំ»។\n\nឆ្ងល់ត្រង់ណា សួរខ្ញុំបានគ្រប់ពេលក្នុងសារឯកជន។',
+      en: '1. <b>Start where you know the roads.</b> Open the Waze Map Editor on a computer, not a phone, sign in with your Waze account and zoom to the area near your home.\n2. <b>Fix one small thing.</b> For example, two roads that aren’t joined, or a street name you’re sure of. Please don’t delete roads.\n3. <b>Ask for a review.</b> Copy the link, send me the link in a private message and choose “Review my edits”.\n\nAsk anything, any time, in a private message to me.',
     },
     phrases: ['ចាប់ផ្ដើម', 'អ្នកកែថ្មី', 'សមាជិកថ្មី', 'ជំហានដំបូង', 'របៀបកែផែនទី', 'ចង់កែផែនទី', 'ចូលរួមកែ', 'ចង់រៀនកែ', 'កែលើទូរសព្ទ', 'ប្រើទូរសព្ទ', 'ប្រើទូរស័ព្ទ', 'how to start', 'how to edit', 'how do i edit', 'edit the map', 'edit on phone', 'mobile', 'getting started', 'first steps', 'beginner', 'new editor', 'start editing'],
     quiz: {
@@ -582,8 +582,8 @@ const CARDS = [
     topic: true,
     title: { km: 'គូរផ្លូវថ្មី', en: 'Draw a new road' },
     body: {
-      km: 'គូរតែផ្លូវដែលអ្នកដឹងថាមានពិត និងឡានអាចបើកបាន។ មើលជាមុនសិនថាផ្លូវនោះមានរួចហើយឬនៅ។\n\n1. ពង្រីកផែនទី ដើម្បីឃើញផ្លូវច្បាស់លើរូបផ្កាយរណប។\n2. ចុចគ្រាប់ចុច <b>I</b> រួចចុចលើផ្លូវចាស់ ត្រង់កន្លែងដែលផ្លូវថ្មីចេញ។\n3. ចុចតាមកណ្ដាលផ្លូវ។ ដាក់ចំណុចតែត្រង់កន្លែងដែលផ្លូវបត់។\n4. ចុចពីរដងដើម្បីបញ្ចប់ រួចកំណត់ឈ្មោះ ប្រភេទ និងទិសដៅ។\n5. ពិនិត្យព្រួញបត់ រួចចុច <b>Save</b>។\n\nបើអ្នកឃើញ <b>Send for review</b> ជំនួស Save នោះ Waze មិនទាន់ឱ្យផ្ញើផ្លូវថ្មីតាមវិធីនេះទេ។ សូមផ្ញើ /fix ជាមួយទីតាំង រួចជ្រើសរើស «ខ្វះផ្លូវ»។',
-      en: 'Draw only roads you know are real and a car can use. First check that the road isn’t on the map already.\n\n1. Zoom in until you see the road clearly in the satellite picture.\n2. Press <b>I</b>, then click the old road where the new one starts.\n3. Click along the middle of the road. Add points only where it bends.\n4. Double-click to finish, then set the name, type and direction.\n5. Check the turn arrows, then press <b>Save</b>.\n\nIf you see <b>Send for review</b> instead of Save, Waze doesn’t take new roads that way yet. Send /fix with the place and choose “missing road”.',
+      km: 'គូរតែផ្លូវដែលអ្នកដឹងថាមានពិត និងឡានអាចបើកបាន។ មើលជាមុនសិនថាផ្លូវនោះមានរួចហើយឬនៅ។\n\n1. ពង្រីកផែនទី ដើម្បីឃើញផ្លូវច្បាស់លើរូបផ្កាយរណប។\n2. ចុចគ្រាប់ចុច <b>I</b> រួចចុចលើផ្លូវចាស់ ត្រង់កន្លែងដែលផ្លូវថ្មីចេញ។\n3. ចុចតាមកណ្ដាលផ្លូវ។ ដាក់ចំណុចតែត្រង់កន្លែងដែលផ្លូវបត់។\n4. ចុចពីរដងដើម្បីបញ្ចប់ រួចកំណត់ឈ្មោះ ប្រភេទ និងទិសដៅ។\n5. ពិនិត្យព្រួញបត់ រួចចុច <b>Save</b>។\n\nបើអ្នកឃើញ <b>Send for review</b> ជំនួស Save នោះ Waze មិនទាន់ឱ្យផ្ញើផ្លូវថ្មីតាមវិធីនេះទេ។ សូមផ្ញើទីតាំងមកខ្ញុំក្នុងសារឯកជន រួចជ្រើសរើស «ខ្វះផ្លូវ»។',
+      en: 'Draw only roads you know are real and a car can use. First check that the road isn’t on the map already.\n\n1. Zoom in until you see the road clearly in the satellite picture.\n2. Press <b>I</b>, then click the old road where the new one starts.\n3. Click along the middle of the road. Add points only where it bends.\n4. Double-click to finish, then set the name, type and direction.\n5. Check the turn arrows, then press <b>Save</b>.\n\nIf you see <b>Send for review</b> instead of Save, Waze doesn’t take new roads that way yet. Send me the place in a private message and choose “missing road”.',
     },
     phrases: ['គូរផ្លូវ', 'គូសផ្លូវ', 'ផ្លូវថ្មី', 'ដាក់ផ្លូវថ្មី', 'បន្ថែមផ្លូវ', 'ថែមផ្លូវ', 'បង្កើតផ្លូវ', 'ខ្វះផ្លូវ', 'អត់មានផ្លូវលើផែនទី', 'draw', 'draw a road', 'draw road', 'new road', 'add road', 'add a road', 'add new road', 'create road', 'create a road', 'missing road', 'new segment'],
     quiz: {
@@ -611,8 +611,8 @@ const CARDS = [
     topic: true,
     title: { km: 'Save មិនបាន ឬឃើញ Send for review', en: 'Can’t save, or you see Send for review' },
     body: {
-      km: 'អ្នកកែកម្រិត 1 អាចឃើញ <b>Send for review</b> ជំនួស Save។ នេះជារឿងធម្មតា។\n\n1. ចុច <b>Send for review</b>។\n2. សរសេរខ្លីៗថាអ្នកដឹងដោយរបៀបណា ឧទាហរណ៍៖ «ខ្ញុំបើកកាត់ទីនេះ ហើយឃើញស្លាក»។\n3. អ្នកកែស្ម័គ្រចិត្តនឹងពិនិត្យ ជាធម្មតាក្នុងរយៈពេលប៉ុន្មានថ្ងៃ ហើយ Waze ប្រាប់លទ្ធផលតាមអ៊ីមែល។\n\nក្នុងមួយថ្ងៃផ្ញើបានច្រើនបំផុត 10 ហើយផ្លូវនីមួយៗមានការកែបានច្រើនបំផុត 10។ វិធីនេះមិនទាន់អាចបង្កើត ឬលុបផ្លូវបានទេ។ សម្រាប់រឿងនោះ ឬបើផ្លូវជាប់សោ សូមផ្ញើ /fix។',
-      en: 'A level 1 editor may see <b>Send for review</b> instead of Save. That’s normal.\n\n1. Press <b>Send for review</b>.\n2. Write briefly how you know, for example “I drove here and saw the sign”.\n3. Volunteer editors check it, usually within a few days, and Waze e-mails you the result.\n\nYou can send at most 10 a day, with at most 10 changes for each road. You can’t create or delete a road this way yet. For that, or if the road is locked, send /fix.',
+      km: 'អ្នកកែកម្រិត 1 អាចឃើញ <b>Send for review</b> ជំនួស Save។ នេះជារឿងធម្មតា។\n\n1. ចុច <b>Send for review</b>។\n2. សរសេរខ្លីៗថាអ្នកដឹងដោយរបៀបណា ឧទាហរណ៍៖ «ខ្ញុំបើកកាត់ទីនេះ ហើយឃើញស្លាក»។\n3. អ្នកកែស្ម័គ្រចិត្តនឹងពិនិត្យ ជាធម្មតាក្នុងរយៈពេលប៉ុន្មានថ្ងៃ ហើយ Waze ប្រាប់លទ្ធផលតាមអ៊ីមែល។\n\nក្នុងមួយថ្ងៃផ្ញើបានច្រើនបំផុត 10 ហើយផ្លូវនីមួយៗមានការកែបានច្រើនបំផុត 10។ វិធីនេះមិនទាន់អាចបង្កើត ឬលុបផ្លូវបានទេ។ សម្រាប់រឿងនោះ ឬបើផ្លូវជាប់សោ សូមផ្ញើតំណមកខ្ញុំក្នុងសារឯកជន។',
+      en: 'A level 1 editor may see <b>Send for review</b> instead of Save. That’s normal.\n\n1. Press <b>Send for review</b>.\n2. Write briefly how you know, for example “I drove here and saw the sign”.\n3. Volunteer editors check it, usually within a few days, and Waze e-mails you the result.\n\nYou can send at most 10 a day, with at most 10 changes for each road. You can’t create or delete a road this way yet. For that, or if the road is locked, send me the link in a private message.',
     },
     phrases: ['send for review', 'រក្សាទុកមិនបាន', 'អត់ save បាន', 'save មិនបាន', 'save អត់បាន', 'save មិនចេញ', 'អត់ឃើញ save', 'cant save', 'can t save', 'can not save', 'cannot save', 'why can t i save', 'save button', 'no save', 'ប៊ូតុង save', 'suggest edit', 'suggested edit', 'រង់ចាំពិនិត្យ'],
     quiz: {
@@ -628,8 +628,8 @@ const CARDS = [
     topic: true,
     title: { km: 'ពេលណាការកែចេញក្នុង Waze?', en: 'When does an edit show in Waze?' },
     body: {
-      km: 'Waze ធ្វើបច្ចុប្បន្នភាពផែនទីប្រហែលមួយដងក្នុងមួយថ្ងៃ។ ដូច្នេះការកែមិនចេញភ្លាមក្នុងកម្មវិធី ឬ Live Map ទេ។\n\n1. ពិនិត្យថាបានចុច Save ហើយ។ បើផ្ញើជា Send for review ត្រូវរង់ចាំគេយល់ព្រមសិន។\n2. មើល <b>Tile build</b> នៅខាងក្រោម Map Editor។ បើពេលនោះក្រោយការកែរបស់អ្នក វាគួរចេញហើយ។\n3. បិទ ហើយបើកកម្មវិធី Waze ម្ដងទៀត។\n\nបើនៅតែមិនចេញក្រោយពីរបីថ្ងៃ សូមផ្ញើ /fix រួចជ្រើសរើស «ពិនិត្យការកែរបស់ខ្ញុំ»។',
-      en: 'Waze updates the map about once a day, so an edit doesn’t show at once in the app or the Live Map.\n\n1. Check that you pressed Save. If you used Send for review, it has to be approved first.\n2. Look at <b>Tile build</b> at the bottom of the Map Editor. If that time is after your edit, it should show.\n3. Close the Waze app and open it again.\n\nStill nothing after two or three days? Send /fix and choose “review my edits”.',
+      km: 'Waze ធ្វើបច្ចុប្បន្នភាពផែនទីប្រហែលមួយដងក្នុងមួយថ្ងៃ។ ដូច្នេះការកែមិនចេញភ្លាមក្នុងកម្មវិធី ឬ Live Map ទេ។\n\n1. ពិនិត្យថាបានចុច Save ហើយ។ បើផ្ញើជា Send for review ត្រូវរង់ចាំគេយល់ព្រមសិន។\n2. មើល <b>Tile build</b> នៅខាងក្រោម Map Editor។ បើពេលនោះក្រោយការកែរបស់អ្នក វាគួរចេញហើយ។\n3. បិទ ហើយបើកកម្មវិធី Waze ម្ដងទៀត។\n\nបើនៅតែមិនចេញក្រោយពីរបីថ្ងៃ សូមផ្ញើតំណមកខ្ញុំក្នុងសារឯកជន រួចជ្រើសរើស «ពិនិត្យការកែរបស់ខ្ញុំ»។',
+      en: 'Waze updates the map about once a day, so an edit doesn’t show at once in the app or the Live Map.\n\n1. Check that you pressed Save. If you used Send for review, it has to be approved first.\n2. Look at <b>Tile build</b> at the bottom of the Map Editor. If that time is after your edit, it should show.\n3. Close the Waze app and open it again.\n\nStill nothing after two or three days? Send me the link in a private message and choose “review my edits”.',
     },
     phrases: ['អត់ចេញលើ app', 'អត់ចេញក្នុង waze', 'មិនចេញក្នុង waze', 'មិនទាន់ចេញ', 'អត់ទាន់ចេញ', 'កែហើយអត់ឃើញ', 'កែហើយមិនឃើញ', 'កែរួចមិនឃើញ', 'ប៉ុន្មានថ្ងៃទើបចេញ', 'ពេលណាចេញ', 'ពេលណាទើបឃើញ', 'update ពេលណា', 'not showing', 'not show', 'show in the app', 'show in app', 'my edit', 'edit not live', 'when will', 'how long', 'tile build', 'map update', 'refresh'],
     quiz: {
@@ -645,8 +645,8 @@ const CARDS = [
     pending: true,
     title: { km: 'ផ្លូវតូច៖ Alley, Passageway ឬ Pedestrian path', en: 'Alley, passageway or pedestrian path' },
     body: {
-      km: 'សូមសួរខ្លួនឯងថា រថយន្តបើកចូលបានទេ?\n\n• បើរថយន្តចូលបាន កុំដាក់ប្រភេទសម្រាប់អ្នកថ្មើរជើង ព្រោះ Waze អាចមិននាំអ្នកបើកបរចូលត្រង់នោះ។\n• បើចូលបានតែមនុស្សដើរ វាមិនមែនជាផ្លូវសម្រាប់រថយន្តទេ។\n• បើមិនប្រាកដ សូមផ្ញើ /fix ជាមួយតំណ និងរូបថត មុនប្ដូរប្រភេទផ្លូវ។',
-      en: 'Ask yourself: can a car drive in?\n\n• If a car can, don’t use a type meant for people on foot, because Waze may not send drivers there.\n• If only people on foot can, it isn’t a road for cars.\n• If you’re not sure, send /fix with a link and a photo before you change the road type.',
+      km: 'សូមសួរខ្លួនឯងថា រថយន្តបើកចូលបានទេ?\n\n• បើរថយន្តចូលបាន កុំដាក់ប្រភេទសម្រាប់អ្នកថ្មើរជើង ព្រោះ Waze អាចមិននាំអ្នកបើកបរចូលត្រង់នោះ។\n• បើចូលបានតែមនុស្សដើរ វាមិនមែនជាផ្លូវសម្រាប់រថយន្តទេ។\n• បើមិនប្រាកដ សូមផ្ញើតំណមកខ្ញុំក្នុងសារឯកជន និងរូបថត មុនប្ដូរប្រភេទផ្លូវ។',
+      en: 'Ask yourself: can a car drive in?\n\n• If a car can, don’t use a type meant for people on foot, because Waze may not send drivers there.\n• If only people on foot can, it isn’t a road for cars.\n• If you’re not sure, send me the link and a photo in a private message before you change the road type.',
     },
     phrases: ['ផ្លូវតូច', 'ផ្លូវដើរ', 'ផ្លូវថ្មើរជើង', 'ផ្លូវអ្នកថ្មើរជើង', 'ច្រក', 'ផ្លូវលំ', 'ហែម', 'alley', 'passageway', 'pedestrian', 'pedestrian path', 'walking trail', 'narrow road', 'narrow street', 'ប្រភេទផ្លូវ', 'road type'],
     quiz: null,
@@ -688,8 +688,8 @@ const CARDS = [
     lesson: 'simple',
     title: { km: 'កុំលុបផ្លូវចាស់', en: 'Keep old roads' },
     body: {
-      km: 'ការលុបផ្លូវធ្វើឱ្យបាត់ទិន្នន័យល្បឿនរបស់វា។ បើអាច សូមកែផ្លូវចាស់ ជំនួសការគូរថ្មី។\n\n1. អូសផ្លូវចាស់ទៅទីតាំងត្រឹមត្រូវ។\n2. កែឈ្មោះ និងទិសដៅ។\n3. លុបតែពេលផ្លូវនោះពិតជាគ្មាន។\n\nបើមិនប្រាកដថាផ្លូវនោះនៅមានឬអត់ សូមផ្ញើ /fix ជាមួយតំណ ហើយសួរអ្នកស្គាល់កន្លែងនោះ។',
-      en: 'Deleting a road also deletes its speed data. If you can, fix the old road instead of drawing a new one.\n\n1. Drag the old road to the right place.\n2. Fix its name and direction.\n3. Delete it only when the road really doesn’t exist.\n\nNot sure whether the road is still there? Send /fix with the link and ask someone who knows the place.',
+      km: 'ការលុបផ្លូវធ្វើឱ្យបាត់ទិន្នន័យល្បឿនរបស់វា។ បើអាច សូមកែផ្លូវចាស់ ជំនួសការគូរថ្មី។\n\n1. អូសផ្លូវចាស់ទៅទីតាំងត្រឹមត្រូវ។\n2. កែឈ្មោះ និងទិសដៅ។\n3. លុបតែពេលផ្លូវនោះពិតជាគ្មាន។\n\nបើមិនប្រាកដថាផ្លូវនោះនៅមានឬអត់ សូមផ្ញើតំណមកខ្ញុំក្នុងសារឯកជន ហើយសួរអ្នកស្គាល់កន្លែងនោះ។',
+      en: 'Deleting a road also deletes its speed data. If you can, fix the old road instead of drawing a new one.\n\n1. Drag the old road to the right place.\n2. Fix its name and direction.\n3. Delete it only when the road really doesn’t exist.\n\nNot sure whether the road is still there? Send me the link in a private message and ask someone who knows the place.',
     },
     phrases: ['លុបផ្លូវ', 'លុបចោល', 'លុបផ្លូវចាស់', 'ផ្លូវលែងមាន', 'ផ្លូវអត់មានទៀត', 'delete', 'delete road', 'delete a road', 'remove road', 'remove a road', 'road is gone', 'road does not exist'],
     quiz: {
@@ -704,8 +704,8 @@ const CARDS = [
     lesson: 'bridge',
     title: { km: 'រង្វង់មូល និងស្ពាន', en: 'Roundabouts and bridges' },
     body: {
-      km: '<b>រង្វង់មូល</b>\nចុចគ្រាប់ចុច <b>O</b> រួចគូររង្វង់មូលរបស់ Waze។ កុំគូរផ្លូវធម្មតាជារង្វង់ដោយដៃ។\n\n<b>ស្ពាន និងផ្លូវក្រោមដី</b>\nផ្លូវដែលឆ្លងពីលើគ្នា មិនត្រូវមានចំណុចប្រសព្វទេ។ ចុចលើស្ពាន រួចប្ដូរ <b>Elevation</b> ទៅ 1។ ផ្លូវខាងក្រោមនៅ Ground។\n\nបើរង្វង់មូល ឬស្ពានមានរួចហើយ តែខុស សូមផ្ញើ /fix ជាមួយតំណ មុននឹងលុប។',
-      en: '<b>Roundabouts</b>\nPress <b>O</b> and draw Waze’s own roundabout. Don’t draw an ordinary road in a circle by hand.\n\n<b>Bridges and underpasses</b>\nRoads that cross above each other must not share a junction. Click the bridge and set <b>Elevation</b> to 1. The road below stays at Ground.\n\nIf a roundabout or bridge is already there but wrong, send /fix with the link before you delete it.',
+      km: '<b>រង្វង់មូល</b>\nចុចគ្រាប់ចុច <b>O</b> រួចគូររង្វង់មូលរបស់ Waze។ កុំគូរផ្លូវធម្មតាជារង្វង់ដោយដៃ។\n\n<b>ស្ពាន និងផ្លូវក្រោមដី</b>\nផ្លូវដែលឆ្លងពីលើគ្នា មិនត្រូវមានចំណុចប្រសព្វទេ។ ចុចលើស្ពាន រួចប្ដូរ <b>Elevation</b> ទៅ 1។ ផ្លូវខាងក្រោមនៅ Ground។\n\nបើរង្វង់មូល ឬស្ពានមានរួចហើយ តែខុស សូមផ្ញើតំណមកខ្ញុំក្នុងសារឯកជន មុននឹងលុប។',
+      en: '<b>Roundabouts</b>\nPress <b>O</b> and draw Waze’s own roundabout. Don’t draw an ordinary road in a circle by hand.\n\n<b>Bridges and underpasses</b>\nRoads that cross above each other must not share a junction. Click the bridge and set <b>Elevation</b> to 1. The road below stays at Ground.\n\nIf a roundabout or bridge is already there but wrong, send me the link in a private message before you delete it.',
     },
     phrases: ['រង្វង់មូល', 'គូររង្វង់', 'ស្ពាន', 'ស្ពានអាកាស', 'ផ្លូវក្រោមដី', 'roundabout', 'circle', 'bridge', 'flyover', 'overpass', 'underpass', 'tunnel', 'elevation'],
     quiz: {
@@ -731,8 +731,8 @@ const CARDS = [
     pending: true,
     title: { km: 'កម្រិតអ្នកកែ និងសោផ្លូវ', en: 'Editor levels and road locks' },
     body: {
-      km: '• អ្នកកែកម្រិត 1 ផ្ញើការកែជា <b>suggestion</b> ឱ្យគេពិនិត្យ៖ យ៉ាងច្រើន 10 ក្នុងមួយថ្ងៃ។ មើល /help send for review។\n• ផ្លូវធំៗអាចមានសោ (<b>Lock level</b>)។ បើកម្រិតអ្នកទាបជាងសោ អ្នកកែផ្លូវនោះមិនបានទេ។\n• សូមផ្ញើ /fix ជាមួយតំណ រួចអ្នកកែកម្រិតខ្ពស់អាចជួយ។',
-      en: '• A level 1 editor sends edits as <b>suggestions</b> for review: at most 10 a day. See /help send for review.\n• Bigger roads can be locked (<b>Lock level</b>). If your level is below the lock, you can’t edit that road.\n• Send /fix with the link, and a higher-level editor can help.',
+      km: '• អ្នកកែកម្រិត 1 ផ្ញើការកែជា <b>suggestion</b> ឱ្យគេពិនិត្យ៖ យ៉ាងច្រើន 10 ក្នុងមួយថ្ងៃ។ មើលប្រធានបទ Send for review។\n• ផ្លូវធំៗអាចមានសោ (<b>Lock level</b>)។ បើកម្រិតអ្នកទាបជាងសោ អ្នកកែផ្លូវនោះមិនបានទេ។\n• សូមផ្ញើតំណមកខ្ញុំក្នុងសារឯកជន រួចអ្នកកែកម្រិតខ្ពស់អាចជួយ។',
+      en: '• A level 1 editor sends edits as <b>suggestions</b> for review: at most 10 a day. See the topic “Send for review”.\n• Bigger roads can be locked (<b>Lock level</b>). If your level is below the lock, you can’t edit that road.\n• Send me the link in a private message, and a higher-level editor can help.',
     },
     phrases: ['ឡើងកម្រិត', 'កម្រិតអ្នកកែ', 'កម្រិត 2', 'level 2', 'level 1', 'level up', 'lock', 'lock level', 'locked', 'ចាក់សោ', 'សោផ្លូវ', 'ដោះសោ', 'unlock', 'suggestion', 'suggestions', 'កែមិនបាន', '10 ក្នុងមួយថ្ងៃ', 'daily limit', 'rank', 'level 3', 'higher level', 'editor level'],
     quiz: null,
@@ -742,8 +742,8 @@ const CARDS = [
     lesson: 'check',
     title: { km: 'សុំឱ្យគេពិនិត្យការកែ', en: 'Ask for a review' },
     body: {
-      km: '1. ចម្លងតំណ (Permalink) នៅកន្លែងដែលអ្នកបានកែ។\n2. ផ្ញើ /fix ជាមួយតំណនោះ។\n3. ជ្រើសរើស <b>ពិនិត្យការកែរបស់ខ្ញុំ</b>។\n\nសំណើនឹងបង្ហាញក្នុង Map Issues &amp; Reports ហើយខ្ញុំប្រាប់អ្នក ពេលមានគេពិនិត្យរួច។',
-      en: '1. Copy the link (Permalink) at the place you edited.\n2. Send /fix with that link.\n3. Choose <b>Review my edits</b>.\n\nThe request appears in Map Issues &amp; Reports, and I tell you when someone has checked it.',
+      km: '1. ចម្លងតំណ (Permalink) នៅកន្លែងដែលអ្នកបានកែ។\n2. ផ្ញើតំណនោះមកខ្ញុំក្នុងសារឯកជន។\n3. ជ្រើសរើស <b>ពិនិត្យការកែរបស់ខ្ញុំ</b>។\n\nសំណើនឹងបង្ហាញក្នុង Map Issues &amp; Reports ហើយខ្ញុំប្រាប់អ្នក ពេលមានគេពិនិត្យរួច។',
+      en: '1. Copy the link (Permalink) at the place you edited.\n2. Send me that link in a private message.\n3. Choose <b>Review my edits</b>.\n\nThe request appears in Map Issues &amp; Reports, and I tell you when someone has checked it.',
     },
     phrases: ['ពិនិត្យការកែ', 'ពិនិត្យ edit', 'ជួយពិនិត្យ', 'ជួយ review', 'review', 'review edits', 'review my edits', 'approve', 'អនុម័ត', 'check my edits', 'ពិនិត្យឱ្យផង'],
     quiz: null,
@@ -753,8 +753,8 @@ const CARDS = [
     lesson: 'home',
     title: { km: 'កន្លែងរៀន', en: 'Where to learn' },
     body: {
-      km: '• <b>ក្នុងក្រុមនេះ៖</b> topic Tips &amp; Resources និងពាក្យបញ្ជា /help។\n• <b>សាកល្បងចំណេះដឹង៖</b> /quiz មានសំណួរខ្លីៗជាភាសាខ្មែរ។\n• <b>ពី Waze៖</b> មគ្គុទេសក៍ចាប់ផ្ដើម ជាភាសាអង់គ្លេស។ ចុចប៊ូតុងខាងក្រោម។\n\nវិធានក្នុងមគ្គុទេសក៍របស់ប្រទេសផ្សេង អាចខុសពីកម្ពុជា។ បើមិនប្រាកដ សូមសួរមុន។',
-      en: '• <b>In this group:</b> the Tips &amp; Resources topic and /help.\n• <b>Test yourself:</b> /quiz has short questions in Khmer or English.\n• <b>From Waze:</b> the quick-start guide, in English. Use the button below.\n\nRules in another country’s guide can differ from Cambodia’s. If you’re not sure, ask first.',
+      km: '• <b>ក្នុងក្រុមនេះ៖</b> topic Tips &amp; Resources និង 🏠 ម៉ឺនុយរបស់ខ្ញុំ។\n• <b>សាកល្បងចំណេះដឹង៖</b> 🎯 សំណួរខ្លី ក្នុងម៉ឺនុយ មានសំណួរខ្លីៗជាភាសាខ្មែរ។\n• <b>ពី Waze៖</b> មគ្គុទេសក៍ចាប់ផ្ដើម ជាភាសាអង់គ្លេស។ ចុចប៊ូតុងខាងក្រោម។\n\nវិធានក្នុងមគ្គុទេសក៍របស់ប្រទេសផ្សេង អាចខុសពីកម្ពុជា។ បើមិនប្រាកដ សូមសួរមុន។',
+      en: '• <b>In this group:</b> the Tips &amp; Resources topic and my 🏠 menu.\n• <b>Test yourself:</b> 🎯 Quiz in the menu has short questions in Khmer or English.\n• <b>From Waze:</b> the quick-start guide, in English. Use the button below.\n\nRules in another country’s guide can differ from Cambodia’s. If you’re not sure, ask first.',
     },
     phrases: ['រៀននៅឯណា', 'កន្លែងរៀន', 'មេរៀន', 'វីដេអូ', 'វគ្គសិក្សា', 'រៀនកែផែនទី', 'learn', 'video', 'course', 'tutorial', 'guide', 'wazeopedia', 'training'],
     links: [{ km: 'មគ្គុទេសក៍របស់ Waze', en: 'Waze quick-start guide', url: 'https://www.waze.com/discuss/t/map-editing-quick-start-guide/377946' }],
@@ -812,10 +812,17 @@ const T = {
     // welcome and start
     welcome: (names) => `សួស្ដី <b>${names}</b>! ស្វាគមន៍មកកាន់ក្រុម Waze កម្ពុជា។ ទើបចាប់ផ្ដើមកែផែនទីមែនទេ? ចុចប៊ូតុងខាងក្រោម ដើម្បីមើល 3 ជំហានដំបូង។`,
     firstSteps: '3 ជំហានដំបូង',
-    hello: (name) => `${h(`សួស្ដី ${name}! 👋`)}${p('ខ្ញុំជា <b>Waze KH Help Bot</b> សម្រាប់ក្រុមអ្នកកែផែនទី Waze កម្ពុជា។')}${facts([['មានសំណួរ?', 'សរសេរមកខ្ញុំធម្មតា ជាខ្មែរ ឬអង់គ្លេស'], ['ឃើញផែនទីខុស?', 'ផ្ញើតំណ Waze ឬ Google Maps ឬទីតាំងមកខ្ញុំ'], ['ចង់ជួយកែ?', 'ផ្ញើ /open']])}${foot('ខ្ញុំជា bot ក្រៅផ្លូវការ មិនមែនរបស់ Waze ទេ។ ខ្ញុំរក្សាទុកតែអ្វីដែលត្រូវការ៖ /privacy')}`,
+    // the menu
+    home: '🏠 ម៉ឺនុយ', kbMenu: '🏠 ម៉ឺនុយ', kbPlace: '📍 ផ្ញើទីតាំងរបស់ខ្ញុំ',
+    mainMenu: h('🏠 ម៉ឺនុយ') + p('តើចង់ធ្វើអ្វី? ចុចប៊ូតុងមួយ។'),
+    mReport: '📍 រាយការណ៍កន្លែងខុស', mAsk: '❓ សួរសំណួរ', mOpen: '📋 សំណើដែលនៅបើក', mMine: '🙋 សំណើរបស់ខ្ញុំ', mTopics: '📖 ប្រធានបទ', mQuiz: '🎯 សំណួរខ្លី', mLessons: '📚 មេរៀន', mScript: '🛠 Road Check', mSettings: '⚙️ ការកំណត់', mAdmin: '👮 អ្នកគ្រប់គ្រង',
+    mPrivacy: '🔒 ឯកជនភាព', mForget: '🗑 លុបទិន្នន័យរបស់ខ្ញុំ',
+    askNow: `${h('❓ សួរសំណួរ')}${p('សរសេរសំណួររបស់អ្នកមកខ្ញុំឥឡូវនេះ ជាខ្មែរ ឬអង់គ្លេស។')}`,
+    reportNow: `${h('📍 រាយការណ៍កន្លែងខុស')}<ol><li>ផ្ញើតំណ Waze ឬ Google Maps ឬចុច <b>📍 ផ្ញើទីតាំងរបស់ខ្ញុំ</b> ខាងក្រោម។</li><li>បន្ថែមពាក្យខ្លីៗ ឬរូបថត បើមាន។</li><li>ជ្រើសរើសបញ្ហា។ ខ្ញុំនឹងដាក់វាក្នុងក្រុម។</li></ol>`,
+    hello: (name) => `${h(`សួស្ដី ${name}! 👋`)}${p('ខ្ញុំជា <b>Waze KH Help Bot</b> សម្រាប់ក្រុមអ្នកកែផែនទី Waze កម្ពុជា។')}${facts([['មានសំណួរ?', 'សរសេរមកខ្ញុំធម្មតា ជាខ្មែរ ឬអង់គ្លេស'], ['ឃើញផែនទីខុស?', 'ផ្ញើតំណ Waze ឬ Google Maps ឬទីតាំងមកខ្ញុំ'], ['ចង់ជួយកែ?', 'ចុច 📋 សំណើដែលនៅបើក']])}${foot('ខ្ញុំជា bot ក្រៅផ្លូវការ មិនមែនរបស់ Waze ទេ។ ខ្ញុំរក្សាទុកតែអ្វីដែលត្រូវការ។ មើលក្នុង ⚙️ ការកំណត់។')}`,
     small: 'សួស្ដី! សួរខ្ញុំអំពីការកែផែនទី ឬផ្ញើតំណកន្លែងដែលត្រូវកែមក។',
     // help
-    menu: 'ចង់ដឹងអំពីអ្វី? ចុចប្រធានបទ ឬសរសេរសំណួរបន្ទាប់ពី /help។',
+    menu: 'ចង់ដឹងអំពីអ្វី? ចុចប្រធានបទ ឬសួរខ្ញុំក្នុងសារឯកជន។',
     menuPrivate: 'ចង់ដឹងអំពីអ្វី? ចុចប្រធានបទ ឬសរសេរសំណួរមកខ្ញុំ។',
     allTopics: 'ប្រធានបទទាំងអស់',
     more: 'មើលប្រធានបទផ្សេង',
@@ -836,7 +843,7 @@ const T = {
     lesson: 'មើលមេរៀនមានរូប',
     lessonReady: 'ចុចប៊ូតុងខាងក្រោម ដើម្បីបើកមេរៀន។',
     // fix
-    needLink: 'សូមផ្ញើតំណទីតាំងមកជាមួយ។ ក្នុង Map Editor សូមចុចរូបតំណ (<b>Copy permalink</b>) រួចផ្ញើ /fix ជាមួយតំណនោះ។',
+    needLink: 'សូមផ្ញើតំណទីតាំងមកជាមួយ។ ក្នុង Map Editor សូមចុចរូបតំណ (<b>Copy permalink</b>) រួចផ្ញើតំណនោះមកខ្ញុំក្នុងសារឯកជន។',
     needLinkPrivate: 'សូមផ្ញើតំណ Waze ឬទីតាំង Telegram នៃកន្លែងនោះមក។ បើនៅលើកុំព្យូទ័រ សូមចុចរូបតំណ (<b>Copy permalink</b>) ក្នុង Map Editor។',
     linkNoPlace: 'តំណនេះមិនបង្ហាញទីតាំងទេ។ សូមពង្រីកទៅកន្លែងនោះ រួចចម្លងតំណម្ដងទៀត។',
     howLink: 'របៀបចម្លងតំណ',
@@ -900,7 +907,7 @@ const T = {
     // quiz
     quizNext: 'សំណួរបន្ទាប់',
     quizRead: 'អានកាតជំនួយ',
-    quizEnd: 'អ្នកបានឆ្លើយសំណួរទាំងអស់ហើយ។ ពូកែណាស់! ចង់អនុវត្តពិតប្រាកដ ផ្ញើ /open។',
+    quizEnd: 'អ្នកបានឆ្លើយសំណួរទាំងអស់ហើយ។ ពូកែណាស់! ចង់អនុវត្តពិតប្រាកដ ចុច 📋 សំណើដែលនៅបើក ក្នុងម៉ឺនុយ។',
     quizStart: 'សំណួរខ្លីៗអំពីការកែផែនទី។ ចុចប៊ូតុង ដើម្បីចាប់ផ្ដើមក្នុងសារឯកជន។',
     quizGo: 'ចាប់ផ្ដើម',
     // settings and privacy
@@ -929,18 +936,25 @@ const T = {
     forgetAsk: 'លុបអ្វីដែលខ្ញុំរក្សាទុកអំពីអ្នកមែនទេ? សំណើរបស់អ្នកនៅក្នុងបញ្ជី ប៉ុន្តែឈ្មោះ លេខសម្គាល់ រូបថត និងកំណត់ចំណាំរបស់អ្នកនឹងត្រូវដកចេញ។ ឈ្មោះអ្នកក្នុងសារផ្សេងរបស់ខ្ញុំក្នុងក្រុម ក៏ត្រូវដកចេញដែរ។',
     forgetYes: 'បាទ/ចាស លុប',
     forgetDone: 'បានលុបហើយ។ កាតក្នុងក្រុមអាចត្រូវការពេលពីរបីនាទី។',
-    privacy: (d) => `${h('ឯកជនភាព')}${fold('អ្វីដែលខ្ញុំឃើញ', p(`ពាក្យបញ្ជា សារដែលផ្ញើមកខ្ញុំ ការឆ្លើយតបទៅសាររបស់ខ្ញុំ ការចុចប៊ូតុង និងពេលមានសមាជិកថ្មីចូល។ ពេលខ្ញុំជាអ្នកគ្រប់គ្រងក្រុម ខ្ញុំក៏ឃើញសារផ្សេងទៀតក្នុងក្រុម ដើម្បីរកបញ្ហាផែនទី និងសំណួរអំពីការកែផែនទី ហើយដាក់វាក្នុង topic ត្រឹមត្រូវ ជាមួយឈ្មោះខ្លីរបស់អ្នក។ សារផ្សេងទៀត ខ្ញុំមិនរក្សាទុកទេ។`))}${fold('អ្វីដែលខ្ញុំរក្សាទុក', p(`ទីតាំង តំណ ប្រភេទ កំណត់ចំណាំ រូបថត និងស្ថានភាពនៃសំណើ សារសំឡេងដែលអ្នកគ្រប់គ្រងរក្សាទុកជាកាត ឈ្មោះខ្លី និងលេខសម្គាល់ Telegram របស់អ្នកស្នើ និងអ្នកជួយ ព្រមទាំងភាសាដែលអ្នកជ្រើស។ សំណួរដែលឆ្លើយមិនបាន ត្រូវរក្សាទុកដោយគ្មានឈ្មោះ។ ពេលខ្ញុំបង្ហោះសារដែលមានឈ្មោះអ្នកក្នុងក្រុម (សំណួររបស់អ្នក ពាក្យស្វាគមន៍ ឬពាក្យអរគុណ) ខ្ញុំចាំថាសារណា ដើម្បីអាចដកឈ្មោះចេញវិញ។`))}${fold('រយៈពេល', p(`ឈ្មោះ លេខសម្គាល់ រូបថត និងកំណត់ចំណាំ ត្រូវដកចេញ ${d} ថ្ងៃក្រោយពេលសំណើបិទ។ ឈ្មោះក្នុងសារផ្សេងទៀត ត្រូវដកចេញ ${d} ថ្ងៃក្រោយពេលបង្ហោះ។`))}${fold('លុបភ្លាម', p(`ផ្ញើ /forget។`))}${fold('អ្នកណាឃើញ', p(`ក្រុមឃើញកាតសំណើ រួមទាំងឈ្មោះខ្លីរបស់អ្នកស្នើ និងអ្នកជួយ។ អ្នកគ្រប់គ្រងអាចទាញយកច្បាប់ចម្លង ដែលគ្មានឈ្មោះ និងលេខសម្គាល់។ ទិន្នន័យស្ថិតលើប្រព័ន្ធរបស់ Telegram ហើយមិនត្រូវបានលក់ទេ។`))}${fold('ទំព័រមេរៀន', p(`ចម្លើយ និងវឌ្ឍនភាពរបស់អ្នក នៅតែលើឧបករណ៍របស់អ្នកប៉ុណ្ណោះ។ ខ្ញុំមិនឃើញទេ។`))}`,
+    privacy: (d) => `${h('ឯកជនភាព')}${fold('អ្វីដែលខ្ញុំឃើញ', p(`ពាក្យបញ្ជា សារដែលផ្ញើមកខ្ញុំ ការឆ្លើយតបទៅសាររបស់ខ្ញុំ ការចុចប៊ូតុង និងពេលមានសមាជិកថ្មីចូល។ ពេលខ្ញុំជាអ្នកគ្រប់គ្រងក្រុម ខ្ញុំក៏ឃើញសារផ្សេងទៀតក្នុងក្រុម ដើម្បីរកបញ្ហាផែនទី និងសំណួរអំពីការកែផែនទី ហើយដាក់វាក្នុង topic ត្រឹមត្រូវ ជាមួយឈ្មោះខ្លីរបស់អ្នក។ សារផ្សេងទៀត ខ្ញុំមិនរក្សាទុកទេ។`))}${fold('អ្វីដែលខ្ញុំរក្សាទុក', p(`ទីតាំង តំណ ប្រភេទ កំណត់ចំណាំ រូបថត និងស្ថានភាពនៃសំណើ សារសំឡេងដែលអ្នកគ្រប់គ្រងរក្សាទុកជាកាត ឈ្មោះខ្លី និងលេខសម្គាល់ Telegram របស់អ្នកស្នើ និងអ្នកជួយ ព្រមទាំងភាសាដែលអ្នកជ្រើស។ សំណួរដែលឆ្លើយមិនបាន ត្រូវរក្សាទុកដោយគ្មានឈ្មោះ។ ពេលខ្ញុំបង្ហោះសារដែលមានឈ្មោះអ្នកក្នុងក្រុម (សំណួររបស់អ្នក ពាក្យស្វាគមន៍ ឬពាក្យអរគុណ) ខ្ញុំចាំថាសារណា ដើម្បីអាចដកឈ្មោះចេញវិញ។`))}${fold('រយៈពេល', p(`ឈ្មោះ លេខសម្គាល់ រូបថត និងកំណត់ចំណាំ ត្រូវដកចេញ ${d} ថ្ងៃក្រោយពេលសំណើបិទ។ ឈ្មោះក្នុងសារផ្សេងទៀត ត្រូវដកចេញ ${d} ថ្ងៃក្រោយពេលបង្ហោះ។`))}${fold('លុបភ្លាម', p(`ចុច 🏠 ម៉ឺនុយ → ⚙️ ការកំណត់ → 🗑 លុបទិន្នន័យរបស់ខ្ញុំ។`))}${fold('អ្នកណាឃើញ', p(`ក្រុមឃើញកាតសំណើ រួមទាំងឈ្មោះខ្លីរបស់អ្នកស្នើ និងអ្នកជួយ។ អ្នកគ្រប់គ្រងអាចទាញយកច្បាប់ចម្លង ដែលគ្មានឈ្មោះ និងលេខសម្គាល់។ ទិន្នន័យស្ថិតលើប្រព័ន្ធរបស់ Telegram ហើយមិនត្រូវបានលក់ទេ។`))}${fold('ទំព័រមេរៀន', p(`ចម្លើយ និងវឌ្ឍនភាពរបស់អ្នក នៅតែលើឧបករណ៍របស់អ្នកប៉ុណ្ណោះ។ ខ្ញុំមិនឃើញទេ។`))}`,
     tooFast: 'សូមរង់ចាំបន្តិច រួចសាកម្ដងទៀត។',
-    unknown: 'ខ្ញុំមិនស្គាល់ពាក្យបញ្ជានេះទេ។ សាក /help។',
+    unknown: 'ខ្ញុំមិនស្គាល់ពាក្យបញ្ជានេះទេ។ ចុច 🏠 ម៉ឺនុយ។',
     adminsOnly: 'ពាក្យបញ្ជានេះសម្រាប់អ្នកគ្រប់គ្រងក្រុម។',
     oops: 'មានបញ្ហាបន្តិចបន្តួច។ សូមសាកម្ដងទៀត។',
   },
   en: {
     welcome: (names) => `Hi <b>${names}</b>! Welcome to the Waze Cambodia group. New to map editing? Tap below for your first 3 steps.`,
     firstSteps: 'First 3 steps',
-    hello: (name) => `${h(`Hi ${name}! 👋`)}${p('I’m <b>Waze KH Help Bot</b>, for the group that edits the Waze map of Cambodia.')}${facts([['Got a question?', 'Just write to me, in Khmer or English'], ['Something wrong on the map?', 'Send me a Waze or Google Maps link, or a location'], ['Want to help fix things?', 'Send /open']])}${foot('I’m an unofficial bot, not made by Waze. I keep only what I need: /privacy')}`,
+    // the menu
+    home: '🏠 Menu', kbMenu: '🏠 Menu', kbPlace: '📍 Send my location',
+    mainMenu: h('🏠 Menu') + p('What would you like to do? Tap a button.'),
+    mReport: '📍 Report a problem', mAsk: '❓ Ask a question', mOpen: '📋 Open requests', mMine: '🙋 My requests', mTopics: '📖 Topics', mQuiz: '🎯 Quiz', mLessons: '📚 Lessons', mScript: '🛠 Road Check', mSettings: '⚙️ Settings', mAdmin: '👮 Admins',
+    mPrivacy: '🔒 Privacy', mForget: '🗑 Delete my data',
+    askNow: `${h('❓ Ask a question')}${p('Write me your question now, in Khmer or English.')}`,
+    reportNow: `${h('📍 Report a problem')}<ol><li>Send a Waze or Google Maps link, or tap <b>📍 Send my location</b> below.</li><li>Add a few words or a photo, if you have them.</li><li>Choose the problem. I’ll post it in the group.</li></ol>`,
+    hello: (name) => `${h(`Hi ${name}! 👋`)}${p('I’m <b>Waze KH Help Bot</b>, for the group that edits the Waze map of Cambodia.')}${facts([['Got a question?', 'Just write to me, in Khmer or English'], ['Something wrong on the map?', 'Send me a Waze or Google Maps link, or a location'], ['Want to help fix things?', 'Tap 📋 Open requests']])}${foot('I’m an unofficial bot, not made by Waze. I keep only what I need. See ⚙️ Settings.')}`,
     small: 'Hi! Ask me about map editing, or send me a link to a place that needs fixing.',
-    menu: 'What would you like to know? Tap a topic, or write your question after /help.',
+    menu: 'What would you like to know? Tap a topic, or ask me in a private message.',
     menuPrivate: 'What would you like to know? Tap a topic, or write me your question.',
     allTopics: 'All topics',
     more: 'See other topics',
@@ -960,7 +974,7 @@ const T = {
     lessonsShort: 'Lessons',
     lesson: 'See the lesson with pictures',
     lessonReady: 'Tap the button below to open the lesson.',
-    needLink: 'Please include the location link. In the Map Editor, click the link icon (<b>Copy permalink</b>), then send /fix with that link.',
+    needLink: 'Please include the location link. In the Map Editor, click the link icon (<b>Copy permalink</b>), then send me that link in a private message.',
     needLinkPrivate: 'Please send me the Waze link or a Telegram location for that place. On a computer, click the link icon (<b>Copy permalink</b>) in the Map Editor.',
     linkNoPlace: 'This link doesn’t show a place. Please zoom to the spot and copy the link again.',
     howLink: 'How to copy a link',
@@ -1021,7 +1035,7 @@ const T = {
     days: (n) => (n === 1 ? '1 day ago' : `${n} days ago`),
     quizNext: 'Next question',
     quizRead: 'Read the help card',
-    quizEnd: 'You’ve answered every question. Well done! For the real thing, send /open.',
+    quizEnd: 'You’ve answered every question. Well done! For the real thing, tap 📋 Open requests in the menu.',
     quizStart: 'Short questions about map editing. Tap the button to start in a private message.',
     quizGo: 'Start',
     linkShort: 'I can’t open Google Maps’ short links. In Google Maps, press and hold on the spot, copy the numbers (for example <code>11.5564, 104.9282</code>) and send them to me. A Telegram location works too.',
@@ -1048,9 +1062,9 @@ const T = {
     forgetAsk: 'Delete what I store about you? Your requests stay on the list, but your name, ID, photos and notes come off them. Your name also comes off my other messages in the group.',
     forgetYes: 'Yes, delete',
     forgetDone: 'Deleted. The cards in the group may take a few minutes to follow.',
-    privacy: (d) => `${h('Privacy')}${fold('What I see', p(`commands, messages sent to me, replies to my messages, button taps, and when someone new joins. When I’m an admin of the group, I also see its other messages. I look for map problems and questions about editing, and post those in the right topic with your first name. I don’t store any other message.`))}${fold('What I store', p(`the place, link, type, note, photo and status of a request, voice notes that an admin saves as a help card, the first name and Telegram ID of the people who asked and helped, and your language. Questions I can’t answer are kept without a name. When I post a message with your name in the group (your question, a welcome or a thank-you), I remember which one, so that I can take your name off again.`))}${fold('How long', p(`names, IDs, photos and notes come off a request ${d} days after it closes. Names in other messages come off ${d} days after they are posted.`))}${fold('Delete it now', p(`send /forget.`))}${fold('Who sees it', p(`the group sees the request card, with the first name of the person who asked and the person helping. Admins can download a backup, without names or IDs. The data sits on Telegram’s own hosting and is never sold.`))}${fold('Lessons page', p(`your answers and progress stay on your own device. I don’t see them.`))}`,
+    privacy: (d) => `${h('Privacy')}${fold('What I see', p(`commands, messages sent to me, replies to my messages, button taps, and when someone new joins. When I’m an admin of the group, I also see its other messages. I look for map problems and questions about editing, and post those in the right topic with your first name. I don’t store any other message.`))}${fold('What I store', p(`the place, link, type, note, photo and status of a request, voice notes that an admin saves as a help card, the first name and Telegram ID of the people who asked and helped, and your language. Questions I can’t answer are kept without a name. When I post a message with your name in the group (your question, a welcome or a thank-you), I remember which one, so that I can take your name off again.`))}${fold('How long', p(`names, IDs, photos and notes come off a request ${d} days after it closes. Names in other messages come off ${d} days after they are posted.`))}${fold('Delete it now', p(`tap 🏠 Menu → ⚙️ Settings → 🗑 Delete my data.`))}${fold('Who sees it', p(`the group sees the request card, with the first name of the person who asked and the person helping. Admins can download a backup, without names or IDs. The data sits on Telegram’s own hosting and is never sold.`))}${fold('Lessons page', p(`your answers and progress stay on your own device. I don’t see them.`))}`,
     tooFast: 'Please wait a moment, then try again.',
-    unknown: 'I don’t know that command. Try /help.',
+    unknown: 'I don’t know that command. Tap 🏠 Menu.',
     adminsOnly: 'This command is for the group’s admins.',
     oops: 'Something went wrong. Please try again.',
   },
@@ -1058,6 +1072,7 @@ const T = {
 
 // Posts in the group: Khmer first, one short English line under it.
 const GROUP = {
+  menu: `${h('🗺 ជំនួយកែផែនទី Waze')}${p('ចុចប៊ូតុងមួយ។ មានតែអ្នកទេដែលឃើញចម្លើយ។')}${foot('Tap a button. Only you see the answer. For English, tap English.')}`,
   question: (name, text) => `${h(`❓ សំណួរពី ${name}`)}${quote(text, name)}${p('បើអ្នកដឹងចម្លើយ សូមឆ្លើយតបសារនេះ។')}${foot(`A question from ${name}. If you know the answer, please reply to this message.`)}`,
   weekly: (done, open) => `${h('📋 សប្ដាហ៍នេះ')}${facts([['🟢 រួចរាល់', done], ['🟡 នៅសល់', open]])}`,
   weeklyEn: (done, open) => foot(`This week: ${done} done, ${open} open. If you travel past these places, please take a look. Please don’t use your phone while driving.`),
@@ -1075,7 +1090,7 @@ const GROUP = {
 // Admin replies are in the admin's own language but short.
 const ADMIN = {
   km: {
-    setupHelp: (rows) => `${h('ការកំណត់')}${facts(rows)}${p('ផ្ញើពាក្យទាំងនេះ <u>ក្នុង topic នីមួយៗ</u>៖')}${table(['ពាក្យបញ្ជា', 'សម្រាប់'], [[code('/setup reports'), 'Map Issues &amp; Reports'], [code('/setup help'), 'Help &amp; Support'], [code('/setup tips'), 'Tips &amp; Resources'], [code('/setup tips off'), 'បិទចំណេះដឹងប្រចាំសប្ដាហ៍'], [code('/setup watch off'), 'ឈប់រកបញ្ហា និងសំណួរក្នុងការជជែក'], [code('/setup reset'), 'ផ្ដាច់ក្រុមនេះ']])}`,
+    setupHelp: (rows, note) => `${h('ការកំណត់')}${facts(rows)}${p(note)}`,
     set: (what) => `បានកំណត់ topic នេះសម្រាប់៖ <b>${what}</b>។`,
     tipsOff: 'បានបិទចំណេះដឹងប្រចាំសប្ដាហ៍។',
     otherGroup: 'Bot នេះភ្ជាប់ទៅក្រុមផ្សេងរួចហើយ។',
@@ -1083,6 +1098,15 @@ const ADMIN = {
     erased: 'បានលុបសំណើ និងសំណួរទាំងអស់។',
     eraseHow: p(`វាលុបសំណើ និងសំណួរទាំងអស់ ហើយយកមកវិញមិនបានទេ។ សូមផ្ញើ ${code('/setup reset')} ជាមុន រួច ${code('/setup erase yes')}។`),
     groupOnly: 'សូមផ្ញើពាក្យបញ្ជានេះក្នុងក្រុម។',
+    panel: h('👮 អ្នកគ្រប់គ្រង') + p('ជ្រើសរើសអ្វីដែលចង់ធ្វើ។'),
+    bSetup: '⚙️ កំណត់ក្រុម', bStats: '📊 តួលេខ', bMissed: '❓ សំណួរគ្មានចម្លើយ', bCards: '🗂 កាតជំនួយ', bRequests: '📋 គ្រប់គ្រងសំណើ', bBackup: '⬇️ ច្បាប់ចម្លង',
+    pickRequest: 'ជ្រើសរើសសំណើមួយ។', bClose: '✅ បិទ', bMerge: '🔗 បញ្ចូលគ្នា', bDelete: '🗑 លុប', deleteSure: (n) => `លុប<b>សំណើលេខ ${n}</b> មែនទេ? យកមកវិញមិនបានទេ។`, yesDelete: '🗑 បាទ/ចាស លុប',
+    mergeInto: (n) => `បញ្ចូល<b>សំណើលេខ ${n}</b> ទៅក្នុងសំណើណា?`,
+    pickCard: 'ជ្រើសរើសកាតមួយ។', bApprove: '✅ អនុម័ត', bHide: '🙈 លាក់', bShow: '👁 បង្ហាញ',
+    here: { reports: '📍 ប្រើ topic នេះសម្រាប់សំណើ', help: '❓ ប្រើ topic នេះសម្រាប់សំណួរ', tips: '💡 ប្រើ topic នេះសម្រាប់ចំណេះដឹង' },
+    setupTap: 'បើក topic នីមួយៗ ផ្ញើ /setup ក្នុងនោះ រួចចុចប៊ូតុងខាងក្រោម។', setupWhere: 'ដើម្បីជ្រើសរើស topic សូមបើក topic នោះក្នុងក្រុម រួចផ្ញើ /setup។',
+    bWatchOff: '🔇 ឈប់អានការជជែក', bWatchOn: '👂 អានការជជែក', bTipsOff: '💡 បិទចំណេះដឹងប្រចាំសប្ដាហ៍', bPost: '📌 ដាក់ម៉ឺនុយក្នុង topic នេះ', bReset: '🔌 ផ្ដាច់ក្រុមនេះ', resetSure: 'ផ្ដាច់ bot ពីក្រុមនេះមែនទេ? សំណើចាស់នៅតែរក្សាទុក។', yesReset: '🔌 បាទ/ចាស ផ្ដាច់',
+    bMove: '➡️ ប្ដូរមកក្រុមនេះ', moveNo: 'អ្នកត្រូវជាអ្នកគ្រប់គ្រងក្នុងក្រុមទាំងពីរ។', menuPosted: 'បានដាក់ម៉ឺនុយ និងខ្ទាស់ហើយ។', menuNotPinned: 'បានដាក់ម៉ឺនុយហើយ។ សូមខ្ទាស់ (pin) វាដោយខ្លួនឯង។',
     parts: { reports: 'សំណើកែផែនទី', help: 'សំណួរ', tips: 'ចំណេះដឹងប្រចាំសប្ដាហ៍', watch: 'អានការជជែក' },
     on: 'បើក', off: 'បិទ', needsAdmin: 'ត្រូវតែងតាំង bot ជាអ្នកគ្រប់គ្រង',
     watchOn: 'ខ្ញុំនឹងរកបញ្ហាផែនទី និងសំណួរក្នុងការជជែក ហើយដាក់ក្នុង topic ត្រឹមត្រូវ។', watchOff: 'ខ្ញុំឈប់រកបញ្ហា និងសំណួរក្នុងការជជែកហើយ។ បើកវិញ៖ <code>/setup watch on</code>',
@@ -1110,7 +1134,7 @@ const ADMIN = {
     hours: (h) => (h < 48 ? `${h} ម៉ោង` : `${Math.round(h / 24)} ថ្ងៃ`),
   },
   en: {
-    setupHelp: (rows) => `${h('Setup')}${facts(rows)}${p('Send each of these <u>inside its topic</u>:')}${table(['Command', 'For'], [[code('/setup reports'), 'Map Issues &amp; Reports'], [code('/setup help'), 'Help &amp; Support'], [code('/setup tips'), 'Tips &amp; Resources'], [code('/setup tips off'), 'Stops the weekly tip'], [code('/setup watch off'), 'Stops looking for problems and questions in the chat'], [code('/setup reset'), 'Disconnects this group']])}`,
+    setupHelp: (rows, note) => `${h('Setup')}${facts(rows)}${p(note)}`,
     set: (what) => `This topic is now used for: <b>${what}</b>.`,
     tipsOff: 'The weekly tip is off.',
     otherGroup: 'This bot is already connected to another group.',
@@ -1118,6 +1142,15 @@ const ADMIN = {
     erased: 'All requests and questions are erased.',
     eraseHow: p(`This erases every request and question, and can’t be undone. First send ${code('/setup reset')}, then ${code('/setup erase yes')}.`),
     groupOnly: 'Please send this command in the group.',
+    panel: h('👮 Admins') + p('Choose what to do.'),
+    bSetup: '⚙️ Group setup', bStats: '📊 Numbers', bMissed: '❓ Unanswered', bCards: '🗂 Help cards', bRequests: '📋 Manage requests', bBackup: '⬇️ Backup',
+    pickRequest: 'Choose a request.', bClose: '✅ Close', bMerge: '🔗 Merge', bDelete: '🗑 Delete', deleteSure: (n) => `Delete <b>request ${n}</b>? This can’t be undone.`, yesDelete: '🗑 Yes, delete',
+    mergeInto: (n) => `Merge <b>request ${n}</b> into which one?`,
+    pickCard: 'Choose a card.', bApprove: '✅ Approve', bHide: '🙈 Hide', bShow: '👁 Show',
+    here: { reports: '📍 Use this topic for requests', help: '❓ Use this topic for questions', tips: '💡 Use this topic for tips' },
+    setupTap: 'Open each topic, send /setup there, and tap a button below.', setupWhere: 'To choose a topic, open it in the group and send /setup there.',
+    bWatchOff: '🔇 Stop reading the chat', bWatchOn: '👂 Read the chat', bTipsOff: '💡 Stop the weekly tip', bPost: '📌 Put the menu in this topic', bReset: '🔌 Disconnect this group', resetSure: 'Disconnect the bot from this group? The old requests stay stored.', yesReset: '🔌 Yes, disconnect',
+    bMove: '➡️ Move to this group', moveNo: 'You have to be an admin of both groups.', menuPosted: 'The menu is posted and pinned.', menuNotPinned: 'The menu is posted. Please pin it yourself.',
     parts: { reports: 'map requests', help: 'questions', tips: 'the weekly tip', watch: 'reading the chat' },
     on: 'on', off: 'off', needsAdmin: 'make the bot an admin first',
     watchOn: 'I’ll look for map problems and questions in the chat, and post them in the right topic.', watchOff: 'I’ve stopped looking for problems and questions in the chat. To start again: <code>/setup watch on</code>',
@@ -1146,8 +1179,16 @@ const ADMIN = {
   },
 };
 
+// Typed commands still work. Telegram's own list shows only those in 'shown',
+// because everything else has a button.
 const COMMANDS = {
+  shown: {
+    private: ['menu'],
+    group: ['menu', 'fix'],
+    admins: ['menu', 'fix', 'setup', 'save'],
+  },
   member: [
+    ['menu', 'បើកម៉ឺនុយ', 'Open the menu'],
     ['help', 'សួរអំពីការកែផែនទី', 'Ask about map editing'],
     ['fix', 'រាយការណ៍កន្លែងដែលត្រូវកែ', 'Report a place to fix'],
     ['open', 'មើលសំណើដែលនៅបើក', 'See open requests'],
@@ -2011,7 +2052,7 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
    * seconds); otherwise it is a quiet reply.
    */
   async function say(ctx, text, rows, { edit: inPlace = true } = {}) {
-    const p = base(text, rows);
+    const p = base(text, withHome(ctx, rows));
     if (ctx.isPrivate) {
       if (ctx.cb && inPlace && ctx.message?.message_id && (ctx.message.text || ctx.message.rich_message)) {
         const ok = await editOr(() => edit('editMessageText', { chat_id: ctx.chatId, message_id: ctx.message.message_id, ...p }));
@@ -2045,11 +2086,63 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
     });
   }
 
+  /** Every screen that one person sees leads back to the menu. */
+  function withHome(ctx, rows = []) {
+    if (!ctx.isPrivate && !ctx.cb && !ctx.message?.ephemeral_message_id) return rows;
+    const t = T[ctx.L];
+    const has = (data) => rows.flat().some((b) => b?.callback_data === data);
+    const nav = [ctx.back && !has(ctx.back) ? btn(t.back, ctx.back) : null, ctx.atHome || has('h') ? null : btn(t.home, 'h')];
+    return [...rows, nav];
+  }
+
   /** Short pop-up after a button tap. Every tap gets exactly one. */
   async function toast(ctx, text, alert = false) {
     if (!ctx.cb || ctx.answered) return;
     ctx.answered = true;
     await quietly(() => api.answerCallbackQuery({ callback_query_id: ctx.cb.id, ...(text ? { text: cut(text, 190), show_alert: alert } : {}) }));
+  }
+
+  // ------------------------------------------------------------------- menu
+
+  /** The two buttons under the message box in a private chat. */
+  const keyboard = (L) => ({ keyboard: [[{ text: T[L].kbMenu }, { text: T[L].kbPlace, request_location: true }]], resize_keyboard: true, is_persistent: true });
+
+  async function menuButtons(ctx) {
+    const t = T[ctx.L];
+    // In the group, typing would be seen by everyone, so those two go on in private.
+    const [fix, ask] = ctx.isPrivate ? [] : [await privateUrl('fix'), await privateUrl('ask')];
+    const go = (text, data, url) => (url ? link(text, url) : btn(text, data));
+    const lessons = await lessonButton(ctx, 'home');
+    return [
+      [go(t.mReport, 'h:fix', fix), go(t.mAsk, 'h:ask', ask)],
+      [btn(t.mOpen, 'o'), btn(t.mMine, 'h:mine')],
+      [btn(t.mTopics, 'm'), btn(t.mQuiz, 'u:0')],
+      [lessons && { ...lessons, text: t.mLessons }, btn(t.mScript, 'c:roadcheck')],
+    ];
+  }
+
+  async function mainMenu(ctx, opt) {
+    const t = T[ctx.L];
+    const home = await store.home();
+    const admin = (await isAdmin(ctx, home.chat)) || (!ctx.isPrivate && (await isAdmin(ctx, ctx.chatId)));
+    return say({ ...ctx, atHome: true }, t.mainMenu, [...(await menuButtons(ctx)), [btn(t.mSettings, 'h:set'), admin ? btn(t.mAdmin, 'ad') : null]], opt);
+  }
+
+  async function menuTap(ctx, what) {
+    const t = T[ctx.L];
+    switch (what) {
+      case undefined: return mainMenu(ctx);
+      case 'fix':
+      case 'ask': {
+        const url = ctx.isPrivate ? null : await privateUrl(what);
+        return say(ctx, what === 'fix' ? t.reportNow : t.askNow, [url ? [link(what === 'fix' ? t.mReport : t.mAsk, url)] : what === 'fix' ? [btn(t.howLink, 'c:link')] : [btn(t.mTopics, 'm')]]);
+      }
+      case 'mine': return mine(ctx);
+      case 'set': return say(ctx, t.langPick, [[btn('ខ្មែរ', 'l:km'), btn('English', 'l:en')], [btn(t.mPrivacy, 'h:privacy'), btn(t.mForget, 'h:forget')]]);
+      case 'privacy':
+      case 'forget': return command({ ...ctx, back: 'h:set' }, what, '');
+      default: return null;
+    }
   }
 
   // ------------------------------------------------------------------ cards
@@ -2624,7 +2717,7 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
     if (index >= cards.length) return say(ctx, t.quizEnd, [], { edit: false });
     return api.sendPoll({
       chat_id: ctx.chatId, ...pollFor(cards[index], ctx.L),
-      reply_markup: markup([[btn(t.quizRead, `c:${cards[index].key}`), btn(t.quizNext, `u:${index + 1}`)]]),
+      reply_markup: markup([[btn(t.quizRead, `c:${cards[index].key}`), btn(t.quizNext, `u:${index + 1}`)], [btn(t.home, 'h')]]),
     });
   }
 
@@ -2635,7 +2728,7 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
     if (ctx.isPrivate) return say(ctx, A.groupOnly);
     const home = await store.home();
     if (!(await isAdmin(ctx, ctx.chatId))) return say(ctx, T[ctx.L].adminsOnly);
-    if (home.chat && home.chat !== ctx.chatId) return say(ctx, A.otherGroup);
+    if (home.chat && home.chat !== ctx.chatId) return say(ctx, A.otherGroup, [[btn(A.bMove, 'su:move')]]);
     const [what, extra] = args.toLowerCase().split(/\s+/);
     if (['reports', 'help', 'tips'].includes(what)) {
       if (what === 'tips' && extra === 'off') { await store.setSetting('tips', null); return say(ctx, A.tipsOff); }
@@ -2657,13 +2750,132 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
       await store.eraseEverything();
       return say(ctx, A.erased);
     }
+    return say(ctx, ...(await setupView(ctx)));
+  }
+
+  /** What is set up, with a button for each change. */
+  async function setupView(ctx) {
+    const A = ADMIN[ctx.L];
+    const home = await store.home();
     const state = ['reports', 'help', 'tips'].map((k) => [A.parts[k], home.chat && home[k] !== null ? `✅ ${A.isSet}` : `⬜ ${A.notSet}`]);
     const off = (await store.getSetting('watch')) === 'off';
     const me = await quietly(() => api.getMe({}));
-    const role = me && (await quietly(() => api.getChatMember({ chat_id: ctx.chatId, user_id: me.id })));
+    const role = me && (await quietly(() => api.getChatMember({ chat_id: home.chat || ctx.chatId, user_id: me.id })));
     const reads = me?.can_read_all_group_messages || role?.status === 'administrator';
     state.push([A.parts.watch, off ? `⬜ ${A.off}` : reads ? `✅ ${A.on}` : `⬜ ${A.needsAdmin}`]);
-    return say(ctx, A.setupHelp(state));
+    // Only a message that everyone sees is sure to be in the topic it is about.
+    const inTopic = !ctx.isPrivate && !ctx.message?.ephemeral_message_id;
+    return [A.setupHelp(state, inTopic ? A.setupTap : A.setupWhere), [
+      ...(inTopic ? ['reports', 'help', 'tips'].map((k) => [btn(A.here[k], `su:${k}`)]) : []),
+      ...(home.chat ? [
+        [inTopic ? btn(A.bPost, 'su:post') : null],
+        [off ? btn(A.bWatchOn, 'su:watch:on') : btn(A.bWatchOff, 'su:watch:off')],
+        [home.tips !== null ? btn(A.bTipsOff, 'su:tipsoff') : null],
+        [btn(A.bReset, 'su:reset')],
+      ] : []),
+    ]];
+  }
+
+  /** A button under the setup message. Only an admin may use it, whoever asked for the message. */
+  async function setupTap(ctx, what, extra) {
+    const A = ADMIN[ctx.L];
+    const home = await store.home();
+    const group = ctx.isPrivate ? home.chat : ctx.chatId;
+    const no = (text) => toast(ctx, text.replace(/<[^>]+>/g, ''), true);
+    if (!(await isAdmin(ctx, group))) return no(T[ctx.L].adminsOnly);
+    const inTopic = !ctx.isPrivate && !ctx.message.ephemeral_message_id;
+    const show = async (text, rows) => (inTopic
+      ? editOr(() => edit('editMessageText', { chat_id: ctx.chatId, message_id: ctx.message.message_id, ...base(text, rows) }))
+      : say({ ...ctx, back: 'ad' }, text, rows));
+    if (what === 'move') {
+      if (ctx.isPrivate || !home.chat || home.chat === ctx.chatId) return toast(ctx, T[ctx.L].changed);
+      if (!(await isAdmin(ctx, home.chat))) return no(A.moveNo);
+      for (const k of ['reports', 'help', 'tips']) await store.setSetting(k, null);
+      await store.setSetting('chat', ctx.chatId);
+      return show(...(await setupView(ctx)));
+    }
+    if (home.chat && home.chat !== group) return no(A.otherGroup);
+    if (['reports', 'help', 'tips'].includes(what)) {
+      if (!inTopic) return no(A.setupWhere);
+      await store.setSetting('chat', ctx.chatId);
+      await store.setSetting(what, ctx.threadId || 0);
+      await no(A.set(A.parts[what]));
+    } else if (what === 'watch') await store.setSetting('watch', extra === 'off' ? 'off' : null);
+    else if (what === 'tipsoff') await store.setSetting('tips', null);
+    else if (what === 'reset') return show(A.resetSure, [[btn(A.yesReset, 'su:resetyes'), btn(T[ctx.L].cancel, 'su:show')]]);
+    else if (what === 'resetyes' && home.chat) {
+      for (const k of ['chat', 'reports', 'help', 'tips']) await store.setSetting(k, null);
+      await store.setSetting('last_group', home.chat);
+      return show(A.reset);
+    } else if (what === 'post') {
+      if (!inTopic || !home.chat) return no(A.setupWhere);
+      const rows = [...(await menuButtons({ ...ctx, L: 'km' })), [btn(T.km.mSettings, 'h:set'), btn('English', 'l:en')]];
+      const sent = await quietly(() => send({ chat_id: ctx.chatId, ...thread(ctx.threadId), ...base(GROUP.menu, rows), disable_notification: true }));
+      if (!sent) return no(T[ctx.L].oops);
+      const pinned = await quietly(() => api.pinChatMessage({ chat_id: ctx.chatId, message_id: sent.message_id, disable_notification: true }));
+      return no(pinned ? A.menuPosted : A.menuNotPinned);
+    }
+    return show(...(await setupView(ctx)));
+  }
+
+  // ----------------------------------------------------------- admin buttons
+
+  async function adminTap(plainCtx, what, x, y) {
+    const A = ADMIN[plainCtx.L];
+    const t = T[plainCtx.L];
+    const home = await store.home();
+    const ctx = { ...plainCtx, back: 'ad' };
+    if (!home.chat && !ctx.isPrivate && (await isAdmin(ctx, ctx.chatId))) return say(plainCtx, ...(await setupView({ ...ctx, message: { ephemeral_message_id: 1 } })));
+    if (!home.chat) return say(plainCtx, t.noGroup);
+    if (!(await isAdmin(ctx, home.chat))) return toast(plainCtx, t.adminsOnly, true);
+    const pages = (list, page, size, key) => {
+      const n = Math.max(0, Math.min(Number(page) || 0, Math.ceil(list.length / size) - 1));
+      return [list.slice(n * size, n * size + size), [n > 0 ? btn(t.prev, `${key}:${n - 1}`) : null, (n + 1) * size < list.length ? btn(t.next, `${key}:${n + 1}`) : null]];
+    };
+    const name = (r) => `${STATUS[r.status].mark} ${r.id}. ${CARD_TYPES[r.type][ctx.L]}, ${provinceName(r.province, ctx.L)}`;
+    const id = Number(x);
+    switch (what) {
+      case undefined: return say(plainCtx, A.panel, [
+        [btn(A.bRequests, 'ad:reqs'), btn(A.bMissed, 'ad:missed')],
+        [btn(A.bCards, 'ad:cards'), btn(A.bStats, 'ad:stats')],
+        [btn(A.bSetup, 'ad:setup'), btn(A.bBackup, 'ad:export')],
+      ]);
+      case 'setup': return say(ctx, ...(await setupView({ ...ctx, message: { ephemeral_message_id: 1 } })));
+      case 'stats':
+      case 'missed':
+      case 'export': return adminCommand(ctx, what, '');
+      case 'reqs': {
+        const all = await store.live();
+        if (!all.length) return say(ctx, t.openNone);
+        const [list, nav] = pages(all, x, 8, 'ad:reqs');
+        return say(ctx, A.pickRequest, [...list.map((r) => [btn(name(r), `ad:req:${r.id}`)]), nav]);
+      }
+      case 'req': {
+        const r = await store.request(id);
+        if (!r) return say(ctx, A.noRequest(id));
+        const url = groupMessageUrl(r.chat_id, r.message_id, r.thread_id);
+        const live = LIVE.includes(r.status);
+        return say({ ...ctx, back: 'ad:reqs' }, listOf('', [r], ctx.L, { withStatus: true }) + (r.note ? quote(esc(r.note)) : ''), [
+          url ? [link(t.seeRequest, url)] : [],
+          [live ? btn(A.bClose, `ad:close:${id}`) : null, live ? btn(A.bMerge, `ad:merge:${id}`) : null, btn(A.bDelete, `ad:del:${id}`)],
+        ]);
+      }
+      case 'close': return adminCommand({ ...ctx, back: 'ad:reqs' }, 'close', String(id));
+      case 'del': return say({ ...ctx, back: `ad:req:${id}` }, A.deleteSure(id), [[btn(A.yesDelete, `ad:delyes:${id}`)]]);
+      case 'delyes': return adminCommand({ ...ctx, back: 'ad:reqs' }, 'delete', String(id));
+      case 'merge': {
+        if (y && !y.startsWith('p')) return adminCommand({ ...ctx, back: 'ad:reqs' }, 'merge', `${id} ${Number(y)}`);
+        const [list, nav] = pages((await store.live()).filter((r) => r.id !== id), y?.slice(1), 8, `ad:merge:${id}`);
+        return say({ ...ctx, back: `ad:req:${id}` }, list.length ? A.mergeInto(id) : t.openNone, [...list.map((r) => [btn(name(r), `ad:merge:${id}:${r.id}`)]), nav.map((b) => b && { ...b, callback_data: b.callback_data.replace(/:(\d+)$/, ':p$1') })]);
+      }
+      case 'cards': {
+        const mark = (c) => (c.hidden ? '🙈 ' : c.pending ? '⏳ ' : '');
+        const [list, nav] = pages(await allCards(), x, 10, 'ad:cards');
+        return say(ctx, A.pickCard, [...list.map((c) => [btn(`${mark(c)}${c.title[ctx.L]}`, `ad:card:${c.key}`)]), nav]);
+      }
+      case 'card': return editCards({ ...ctx, back: 'ad:cards' }, ['approve', 'hide', 'show'].includes(y) ? `${x} ${y}` : x);
+      default: return null;
+    }
   }
 
   const checkText = (s) => (s.length > 1500 ? 'tooLong' : null);
@@ -2686,7 +2898,7 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
     const value = (m[3] || '').trim();
     const card = cards.find((c) => c.key === key);
     if (!card) return say(ctx, A.noCard);
-    if (!verb) return say(ctx, `<p><code>${esc(card.key)}</code></p>${h(esc(card.title.km))}${blocks(card.body.km)}<hr/>${h(esc(card.title.en))}${blocks(card.body.en)}`);
+    if (!verb) return say(ctx, `<p><code>${esc(card.key)}</code></p>${h(esc(card.title.km))}${blocks(card.body.km)}<hr/>${h(esc(card.title.en))}${blocks(card.body.en)}${fold('/card …', A.cardHow)}`, [[card.pending ? btn(A.bApprove, `ad:card:${key}:approve`) : null, card.hidden ? btn(A.bShow, `ad:card:${key}:show`) : btn(A.bHide, `ad:card:${key}:hide`)]]);
     if (checkText(value)) return say(ctx, A.tooLong);
     const own = async (patch) => store.saveCard(key, patch);
     if ((verb === 'km' || verb === 'en') && value) await own({ [verb]: esc(value) });
@@ -2795,7 +3007,7 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
       return say(ctx, A.merged(a, b));
     }
     if (cmd === 'missed') {
-      if (!ctx.isPrivate && !ctx.message.ephemeral_message_id) return say(ctx, A.ownAccount);
+      if (!ctx.isPrivate && !ctx.cb && !ctx.message.ephemeral_message_id) return say(ctx, A.ownAccount);
       const rows = await store.missed(20);
       if (!rows.length) return say(ctx, A.missedNone);
       const list = [];
@@ -2897,6 +3109,7 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
       // A reply to the bot. Act on a place, leave other talk alone.
       return startReport({ ...ctx, message: { ...m, reply_to_message: undefined } }, undefined, { quietIfNoLink: true });
     }
+    if (m.text && [T.km.kbMenu, T.en.kbMenu].includes(m.text.trim())) return mainMenu(ctx);
     const got = placeFromMessage(m);
     // An album arrives as one message per picture. The first one is enough.
     if (m.media_group_id && cache) {
@@ -2917,6 +3130,11 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
   async function setLang(ctx, L, opt) {
     await store.setLang(ctx.userId, L);
     ctx.L = L;
+    if (ctx.isPrivate) {
+      // The buttons under the message box change with a new message only.
+      await send({ chat_id: ctx.chatId, ...base(T[L].langSet), reply_markup: keyboard(L) });
+      return mainMenu(ctx, { edit: false });
+    }
     return say(ctx, T[L].langSet, menuRows(await visible(), L), opt);
   }
 
@@ -2928,12 +3146,17 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
         if (args === 'steps') return firstSteps(ctx);
         if (args === 'quiz') return quiz(ctx, 0);
         if (args === 'open') return openList(ctx);
+        if (args === 'menu') return mainMenu(ctx);
+        if (args === 'fix' || args === 'ask') return menuTap(ctx, args);
         const card = args.startsWith('card_') && (await visible()).find((c) => c.key === args.slice(5));
         if (card) return say(ctx, ...(await cardView(ctx, card)));
         const lesson = /^lesson_([a-z]+)(?:_(?:km|en))?$/.exec(args)?.[1];
         if (lesson && config.learnUrl) return say(ctx, t.lessonReady, [[await lessonButton(ctx, lesson)], [btn(t.allTopics, 'ma')]]);
-        return say(ctx, t.hello(esc(nameOf(ctx.user))), [[btn(t.firstSteps, 's')], [await lessonButton(ctx, 'home')], [btn(t.allTopics, 'ma')], [btn('ខ្មែរ', 'l:km'), btn('English', 'l:en')]]);
+        if (!ctx.isPrivate) return mainMenu(ctx);
+        await send({ chat_id: ctx.chatId, ...base(t.hello(esc(nameOf(ctx.user)))), reply_markup: keyboard(ctx.L) });
+        return mainMenu(ctx);
       }
+      case 'menu': return mainMenu(ctx);
       case 'help': return answer(ctx, args);
       case 'fix': return startReport(ctx, args);
       case 'open': return openList(ctx);
@@ -2963,7 +3186,7 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
     }
   }
 
-  async function button(ctx, [k, a, b]) {
+  async function button(ctx, [k, a, b, c]) {
     const t = T[ctx.L];
     const home = async () => store.home();
     // Buttons on posts everyone sees must not change that post.
@@ -2975,10 +3198,13 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
       return sent;
     };
     switch (k) {
+      case 'h': return menuTap(ctx, a);
+      case 'ad': return adminTap(ctx, a, b, c);
+      case 'su': return setupTap(ctx, a, b);
       case 'm': return say(ctx, ctx.isPrivate ? t.menuPrivate : t.menu, menuRows(await visible(), ctx.L), opt);
       case 'ma': return say(ctx, ctx.isPrivate ? t.menuPrivate : t.menu, menuRows(await visible(), ctx.L, true, Number(a) || 0), opt);
       case 'c': {
-        const card = (await visible()).find((c) => c.key === a);
+        const card = (await visible()).find((one) => one.key === a);
         return card ? say(ctx, ...(await cardView(ctx, card)), opt) : toast(ctx, t.gone);
       }
       case 'v': {
@@ -3115,7 +3341,8 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
       // Khmer is also the default for every other app language.
       const codes = L === 'km' ? [undefined, 'km'] : ['en'];
       const i = L === 'km' ? 1 : 2;
-      const list = (rows, hide) => rows.map((c) => ({ command: c[0], description: c[i], ...(hide && config.hiddenCommands.includes(c[0]) ? { is_ephemeral: true } : {}) }));
+      const all = [...COMMANDS.member, ...COMMANDS.admin];
+      const list = (names, hide) => names.map((n) => all.find((c) => c[0] === n)).map((c) => ({ command: c[0], description: c[i], ...(hide && config.hiddenCommands.includes(c[0]) ? { is_ephemeral: true } : {}) }));
       for (const code of codes) {
         const lc = code ? { language_code: code } : {};
         // Side by side: 'tgcloud run' is stopped after 3 seconds, and each call takes about 0.2.
@@ -3123,9 +3350,9 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
           quietly(() => api.setMyName({ name: config.name[L], ...lc })),
           quietly(() => api.setMyDescription({ description: PROFILE[L].description, ...lc })),
           quietly(() => api.setMyShortDescription({ short_description: PROFILE[L].short, ...lc })),
-          api.setMyCommands({ commands: list(COMMANDS.member, false), scope: { type: 'all_private_chats' }, ...lc }),
-          api.setMyCommands({ commands: list(COMMANDS.member, true), scope: { type: 'all_group_chats' }, ...lc }),
-          api.setMyCommands({ commands: list([...COMMANDS.member, ...COMMANDS.admin], true), scope: { type: 'all_chat_administrators' }, ...lc }),
+          api.setMyCommands({ commands: list(COMMANDS.shown.private, false), scope: { type: 'all_private_chats' }, ...lc }),
+          api.setMyCommands({ commands: list(COMMANDS.shown.group, true), scope: { type: 'all_group_chats' }, ...lc }),
+          api.setMyCommands({ commands: list(COMMANDS.shown.admins, true), scope: { type: 'all_chat_administrators' }, ...lc }),
         ]);
       }
     }
@@ -3463,6 +3690,11 @@ function makeTelegram({ now, onChange = () => {}, me = { id: 999, is_bot: true, 
       onChange();
       return true;
     },
+    pinChatMessage(p) {
+      const m = chats.get(p.chat_id)?.messages.get(p.message_id) || bad('message to pin not found');
+      m.pinned = true;
+      return true;
+    },
     answerCallbackQuery(p) {
       if (!fresh.has(p.callback_query_id)) bad('query is too old');
       if ((p.text || '').length > 200) bad('MESSAGE_TOO_LONG');
@@ -3677,8 +3909,8 @@ const sendGroup = (text) => run(async () => {
 });
 
 const TRY = {
-  group: ['/help', '/help ផ្លូវអត់ឈ្មោះដាក់ម៉េច', `/fix ${L1}`, '/open', '/quiz'],
-  dm: ['/start', 'ម៉េចបានផ្លូវចេះតែដាច់', 'speed limit ខុសធ្វើម៉េច', L2 + ' ផ្លូវថ្មី', 'LOC', '/open', '/mine', '/quiz', '/lang'],
+  group: ['/menu', '/help', '/help ផ្លូវអត់ឈ្មោះដាក់ម៉េច', `/fix ${L1}`, '/open', '/quiz'],
+  dm: ['/menu', '/start', 'ម៉េចបានផ្លូវចេះតែដាច់', 'speed limit ខុសធ្វើម៉េច', L2 + ' ផ្លូវថ្មី', 'LOC', '/open', '/mine', '/quiz', '/lang'],
   admin: ['/stats', '/missed', '/card', '/card alley'],
 };
 
