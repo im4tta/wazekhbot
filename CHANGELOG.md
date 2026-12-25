@@ -1,5 +1,14 @@
 # What changed
 
+## 1.2.0, 25 December 2026
+
+- **The lessons page opens inside Telegram** as a Mini App, hosted by Telegram beside the bot. Your page is unchanged in `lessons/lessons.html`.
+- 17 of the 19 help cards have a button to the matching lesson, in the reader's language. The first message and the private chat's menu button open the whole page.
+- In groups the button works too: by way of the private chat, or straight in once the Main Mini App is on in BotFather.
+- `/privacy` says that lesson progress stays on the person's own device.
+- The practice page opens the lessons too.
+- 68 tests, up from 62. Nothing changes in the database.
+
 ## 1.1.0, 25 December 2026
 
 ### Fixed

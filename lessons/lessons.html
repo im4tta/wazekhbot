@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="km" data-lang="km">
+<head>
+<meta charset="utf-8">
+<title>រៀនកែផែនទី Waze</title>
+<meta name="claude:search" content="A Khmer learning hub for people who edit the Waze map in Cambodia, with an English button. Sixteen one-minute lessons set along a road of red-topped kilometre stones, a find-the-mistakes village map, a quiz, a seven-day start plan, a pre-send checklist, a help message helper, and a searchable list of road types, shortcuts, words and common questions. Unofficial community guide.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;700&family=Moul&display=swap">
+<style>
+:root{color-scheme:light;--field:#1F6B3A;--deep:#154D2A;--paddy:#E7F2D9;--red:#C4302B;--soil:#BF6237;--ink:#15241A;--soft:#4C5E51;--line:#CADBC0;--sun:#F4C430;--paper:#fff}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.75 "Kantumruy Pro","Khmer OS Battambang","Noto Sans Khmer",system-ui,sans-serif;overflow-x:clip;overflow-wrap:anywhere}
+[data-lang=en] body{line-height:1.55}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}
+h1{font:400 32px/1.75 Moul,"Khmer OS Muol Light","Kantumruy Pro",serif}
+[data-lang=en] h1{font:700 40px/1.1 "Kantumruy Pro",system-ui,sans-serif}
+h2{font-size:26px;line-height:1.5;font-weight:700}h3{font-size:18px;line-height:1.6;font-weight:700}
+a{color:#0F5C8C}button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}:focus-visible{outline:3px solid #0F5C8C;outline-offset:2px;border-radius:6px}
+b{font-weight:700}svg{display:block;width:100%;height:auto}
+.in{max-width:1080px;margin:auto;padding:0 18px}.nar{max-width:720px}
+.sm{font-size:15px;color:var(--soft)}
+[hidden]{display:none!important}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 20px;border:0;border-radius:10px;background:var(--red);color:#fff;font-weight:700;text-decoration:none;text-align:center}
+.btn:hover{background:#A62621}.btn.b{background:var(--field)}.btn.b:hover{background:var(--deep)}
+.btn.g{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 1.5px #8FA98E}.btn.g:hover{background:var(--paddy)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+/* top bar */
+header{position:sticky;top:0;z-index:5;background:var(--deep);color:#fff}
+header .in{display:flex;align-items:center;gap:2px}
+nav{display:flex;flex:1;gap:2px}
+nav a{flex:none;display:flex;align-items:center;min-height:56px;padding:0 10px;color:#fff;text-decoration:none;font-weight:500;font-size:16px;white-space:nowrap;box-shadow:inset 0 -4px transparent}
+nav a[aria-current]{box-shadow:inset 0 -4px var(--sun);font-weight:700}
+#lang{flex:none;margin-left:auto;min-width:52px;min-height:44px;border:1.5px solid #ffffff90;border-radius:9px;background:none;color:#fff;font-weight:700;font-size:15px}
+header :focus-visible{outline-color:var(--sun)}
+/* hero */
+.hero{background:var(--field);color:#fff}
+.hero .in{display:grid;gap:14px;padding-top:22px;padding-bottom:0}
+.hero p{max-width:34em}
+.scene{margin:0 -18px;touch-action:pan-y}.scene svg{user-select:none;-webkit-user-select:none}
+#grab{cursor:grab;touch-action:none}#grab:focus{outline:none}#grab:focus-visible .ring{stroke:#0F5C8C;stroke-width:5}
+.say{background:var(--deep);padding:14px 0}.say .in{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}.say p{flex:1 1 240px;color:#fff}
+@media(prefers-reduced-motion:no-preference){.ring{animation:r 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}@keyframes r{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.35);opacity:0}}}
+/* lesson road */
+.road{padding-block:34px 44px}
+.sum{display:flex;align-items:center;gap:14px;margin:14px 0 6px}.bar{flex:1;height:12px;border-radius:6px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--red)}
+.grp{margin-top:30px}.grp>h3{font-size:21px}
+.stones{margin-top:10px;background:repeating-linear-gradient(#fff 0,#fff 14px,transparent 14px,transparent 32px) 30px 0/3px 100% no-repeat,linear-gradient(90deg,transparent 14px,#5B6660 14px,#5B6660 48px,transparent 48px)}
+.stones a{position:relative;display:grid;grid-template-columns:62px 1fr;gap:14px;align-items:center;min-height:86px;padding:8px 10px 8px 0;color:var(--ink);text-decoration:none;border-radius:12px}
+.stones a:hover{background:linear-gradient(90deg,transparent 62px,var(--paddy) 62px)}
+.stones b{display:block;line-height:1.55}.stones .sm{display:block;line-height:1.6}
+.stone{width:50px;margin:auto}
+@media(max-width:430px){header .in{padding:0 8px}nav{gap:0}nav a{padding:0 8px;font-size:15px}#lang{min-width:46px}}
+@media(min-width:900px){.hero .in{grid-template-columns:1fr 1.15fr;align-items:center;gap:36px;padding-top:0}.scene{margin:0}h1{font-size:40px}[data-lang=en] h1{font-size:52px}.groups{display:grid;grid-template-columns:1fr 1fr;gap:8px 48px}}
+/* lesson */
+.lead{font-size:19px;font-weight:500;margin-top:8px}
+.top{background:var(--paddy);padding:22px 0 26px}.top .in{display:grid;grid-template-columns:1fr;gap:6px}
+.back{display:inline-flex;align-items:center;min-height:44px;color:var(--deep);font-weight:500}
+.pic{margin:22px 0;display:grid;gap:14px}.pic.two{grid-template-columns:1fr 1fr}
+.pic figure{margin:0}.pic svg{border-radius:12px;background:#E4EFD6}.pic figcaption{display:flex;gap:7px;padding-top:7px;font-size:15px;line-height:1.6}
+.mk{flex:none;width:22px;height:22px;margin-top:2px}
+.steps{counter-reset:s;display:grid;gap:14px;margin:18px 0}
+.steps li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:12px}
+.steps li::before{content:counter(s);width:34px;height:34px;border-radius:50%;background:var(--field);color:#fff;font-weight:700;text-align:center;line-height:34px;align-self:start}
+.box{border-radius:14px;padding:16px 18px;margin:18px 0}.bad{background:#FBE6E1}.do{background:#FFF3C9}.box h3{margin-bottom:3px}
+.ask{border:2px solid var(--line);border-radius:14px;padding:18px;margin:24px 0}
+.opts{display:grid;gap:10px;margin-top:12px}
+.opts button{display:flex;gap:10px;align-items:flex-start;text-align:start;min-height:50px;padding:10px 14px;border:1.5px solid #9DB59B;border-radius:10px;background:#fff}
+.opts button:not(:disabled):hover{background:var(--paddy)}.opts button:disabled{cursor:default;color:var(--ink)}
+.opts .ok{background:#DDF0D2;border-color:var(--field);font-weight:700}.opts .no{background:#FBE6E1;border-color:var(--red)}
+.why{margin-top:12px;font-weight:500}
+.foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:26px 0 48px}
+/* sections */
+.sec{padding:32px 0}.sec.f{background:var(--paddy)}.sec h2+p{margin-top:4px}
+.vill{max-width:460px;margin:18px auto 0}.vill svg{border-radius:14px}
+.two2{display:grid;gap:26px}@media(min-width:860px){.two2{grid-template-columns:460px 1fr;align-items:start}}
+.hit{cursor:pointer}.hit:focus{outline:none}.hit:focus-visible circle{stroke:#0F5C8C;stroke-width:4}
+.found{display:grid;gap:10px;margin-top:14px}.found li{background:#fff;border-radius:12px;padding:12px 15px;border:1.5px solid var(--line)}
+.tick{display:grid;gap:4px;margin-top:14px}.tick label{display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start;padding:11px 8px;border-radius:10px;cursor:pointer;min-height:48px}
+.tick label:hover{background:#ffffff90}.tick input{width:26px;height:26px;margin:2px 0 0;accent-color:var(--field)}.tick input:checked+span{color:var(--soft)}
+.fld{display:grid;gap:5px;margin-top:14px}.fld label{font-weight:700}
+.fld input,.fld select,.fld textarea,#find{width:100%;min-height:50px;padding:10px 13px;border:1.5px solid #8FA98E;border-radius:10px;background:#fff;font-size:17px}
+textarea{resize:vertical;line-height:1.6}
+.msg{white-space:pre-wrap;background:#fff;border:1.5px solid var(--line);border-radius:4px 16px 16px 16px;padding:14px 16px;margin:16px 0 12px}
+.rules{display:grid;gap:0;margin-top:12px}.rules li{padding:14px 0;border-top:1.5px solid var(--line);display:grid;gap:3px}
+.tag{justify-self:start;font-size:14px;font-weight:700;border-radius:6px;padding:1px 9px;line-height:1.7}.t0{background:#CFE9C0}.t1{background:#FFE08A}.t2{background:#F6C9C0}
+.res{margin-top:6px}.res h3{padding:20px 0 4px}.res li{display:grid;grid-template-columns:minmax(110px,34%) 1fr;gap:14px;padding:11px 0;border-top:1px solid var(--line);align-items:start}
+.res li.w{grid-template-columns:1fr;gap:3px}.sw{display:block;height:12px;border-radius:6px;margin-top:8px;border:1.5px solid #6E7B72}
+kbd{font:700 15px/1.6 "Kantumruy Pro",sans-serif;background:var(--paddy);border:1px solid #A9C09F;border-bottom-width:3px;border-radius:6px;padding:1px 7px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.chips button{min-height:44px;padding:4px 15px;border-radius:22px;border:1.5px solid #8FA98E;background:#fff}.chips [aria-pressed=true]{background:var(--field);color:#fff;border-color:var(--field)}
+.links li{border-top:1px solid var(--line)}.links a{display:flex;min-height:52px;align-items:center;padding:8px 0}
+footer{background:var(--deep);color:#fff;padding:24px 0 34px;font-size:15px}
+main:focus{outline:none}
+</style>
+</head>
+<body>
+<header><div class="in"><nav id="nav"></nav><button id="lang" type="button">EN</button></div></header>
+<main id="main" tabindex="-1"></main>
+<footer><div class="in"><p id="tgf" style="margin-bottom:12px"></p><p id="note"></p></div></footer>
+<script>
+{
+// All words on the page. Every text is a pair: [Khmer, English].
+const L=[
+{id:'start',g:0,t:['ចាប់ផ្តើម និង​សាកល្បង​ដោយ​សុវត្ថិភាព','Start, and try things safely'],
+ s:['Practice mode ជា​កន្លែង​សាកល្បង។ អ្វី​ដែល​អ្នកធ្វើ​នៅ​ទីនោះ មិន​ប៉ះពាល់​ផែនទី​ពិត​ទេ។','Practice mode is a place to try things. Nothing you do there touches the real map.'],
+ st:[['បើក Waze Map Editor លើ​កុំព្យូទ័រ ហើយ​ទុក​ទំព័រ​នេះ​លើ​ទូរស័ព្ទ​នៅ​ក្បែរ។','Open the Waze Map Editor on a computer, and keep this page on your phone beside it.'],
+ ['ចុច **Try practice mode**។ អ្នក​នឹង​ឃើញ​អក្សរ You are in practice mode។','Press **Try practice mode**. You will see the words You are in practice mode.'],
+ ['ចុច​លើ​ផ្លូវ​មួយ។ ព័ត៌មាន​របស់​ផ្លូវ​នោះ​បង្ហាញ​នៅ​ខាងឆ្វេង។','Press any road. Its details open on the left.'],
+ ['ពេល​ត្រៀមខ្លួន​រួច ចូល​ដោយ​គណនី Waze របស់​អ្នក ដើម្បី​កែ​ផែនទី​ពិត។','When you feel ready, sign in with your own Waze account to edit the real map.']],
+ m:['សាក​ប៊ូតុង​ថ្មីៗ​លើ​ផែនទី​ពិត។ អ្នកបើកបរ​ប្រើ​ផែនទី​នោះ​មែនទែន។','Trying new buttons on the real map. Drivers really use that map.'],
+ d:['ក្នុង Practice mode គូរ​ផ្លូវ​មួយ រួច​ចុច Ctrl+Z ដើម្បី​លុបចោល​វិញ។','In practice mode, draw one road, then press Ctrl+Z to take it back.'],
+ q:['អ្នក​ចង់​ដឹង​ថា​ប៊ូតុង​មួយ​ធ្វើអ្វី។ គួរ​សាក​នៅឯណា?','You want to know what a button does. Where do you try it?'],
+ a:[['លើ​ផែនទី​ពិត រួច​កែ​វិញ​ពេលក្រោយ','On the real map, and fix it later'],['ក្នុង Practice mode','In practice mode'],['កុំ​សាក​សោះ','Nowhere, never try it']],k:1,
+ w:['Practice mode មិន​រក្សាទុក​អ្វី​លើ​ផែនទី​ពិត​ទេ ដូច្នេះ​អ្នក​សាក​បាន​តាមចិត្ត។','Practice mode saves nothing to the real map, so you can try freely.']},
+
+{id:'setup',g:0,t:['រៀបចំ៖ គីឡូម៉ែត្រ និង​ស្រទាប់​ផែនទី','Set up kilometres and map layers'],
+ s:['ប្ដូរ​ទៅ​គីឡូម៉ែត្រ​ជាមុន​សិន បើ​មិន​ដូច្នេះ​ទេ ល្បឿន​ដែល​អ្នក​ដាក់​នឹង​ខុស។','Switch to kilometres first, or the speeds you enter will be wrong.'],
+ st:[['បើក **Settings** ហើយ​ត្រង់ Units ជ្រើស **Metric**។ បើ​ល្បឿន​បង្ហាញ mph នោះ​មិនទាន់​ប្ដូរ​ទេ។','Open **Settings** and set Units to **Metric**. If speeds still show mph, it has not changed yet.'],
+ ['ទុក **Draw new roads as two-way** ឱ្យ​បើក ព្រោះ​ផ្លូវ​ភាគច្រើន​ជា​ផ្លូវ​ទ្វេ​ទិស។','Leave **Draw new roads as two-way** on, because most roads are two-way.'],
+ ['ចុច **Shift+I** ដើម្បី​បើក​ឬ​បិទ​រូបភាព​ពីលើ​អាកាស។ ចុច **Shift+G** ដើម្បី​មើល​ចំណុច GPS របស់​អ្នកបើកបរ។','Press **Shift+I** to show or hide the photo from above. Press **Shift+G** to see drivers’ GPS points.'],
+ ['ចុច **L** ដើម្បី​បើក​ស្រទាប់​ទាំងអស់។ រូបភាព​ខ្លះ​ថ្មី​ជាង​រូបភាព​ធម្មតា។','Press **L** to open all the layers. Some of the extra photos are newer than the usual one.']],
+ m:['ដាក់លេខ 40 ពេល​អេក្រង់​នៅ mph។ អ្នកបើកបរ​នឹង​ឃើញ​ប្រហែល 64 km/h។','Typing 40 while the screen is in mph. Drivers would see about 64 km/h.'],
+ d:['បើក Settings ហើយ​ពិនិត្យ​ថា Units ជា Metric។','Open Settings and check that Units says Metric.'],
+ q:['ស្លាក​សញ្ញា​សរសេរ 40 ប៉ុន្តែ​ផ្លូវ​នោះ​បង្ហាញ 25។ មូលហេតុ​ដែល​ទំនង​បំផុត?','The sign says 40, but the road shows 25. What is the most likely reason?'],
+ a:[['កម្មវិធី​កំពុង​បង្ហាញ​ជា mph','The editor is showing mph'],['ស្លាក​សញ្ញា​ខុស','The sign is wrong'],['ផ្លូវត្រូវ​បាន​ចាក់សោ','The road is locked']],k:0,
+ w:['25 mph ស្មើ​ប្រហែល 40 km/h។ ប្ដូរ Units ទៅ Metric មុន​ពេល​កែ​អ្វី។','25 mph is about 40 km/h. Change Units to Metric before you edit anything.']},
+
+{id:'area',g:0,t:['តំបន់​កែ កម្រិត និង​ការ​ផ្ញើ​ពិនិត្យ','Your area, your level and sending for review'],
+ s:['បើកបរ​ដោយ​បើក Waze ធ្វើ​ឱ្យ​តំបន់​ដែល​អ្នក​កែ​បាន​ធំឡើង។','Driving with Waze open makes the area you can edit bigger.'],
+ st:[['ចុច **Shift+E** ដើម្បី​មើល​តំបន់​ដែល​អ្នក​កែ​បាន។','Press **Shift+E** to see the area you can edit.'],
+ ['ចង់បាន​តំបន់​ធំជាង? បើកបរ​នៅ​ទីនោះ​ដោយ​បើក Waze។ តំបន់​នោះ​នៅ​បាន​ប្រហែល 90 ថ្ងៃ។','Want more area? Drive there with Waze open. It stays yours for about 90 days.'],
+ ['ផ្លូវ​ដែល​អ្នកមាន​សិទ្ធិ​កែ៖ ចុច **Save**។ ផ្លូវ​ដែល​ចាក់សោ​ខ្ពស់​ជាង​កម្រិត​អ្នក៖ ចុច **Send for review** ហើយ​ពន្យល់​ហេតុផល។','A road you may edit: press **Save**. A road locked above your level: press **Send for review** and say why.'],
+ ['កម្រិត 1 ផ្ញើ​សំណើ​បាន​ដល់ទៅ 10 ក្នុង​មួយថ្ងៃ។','At level 1 you can send up to 10 suggestions a day.'],
+ ['មើល​ប្រអប់ **Tile build** នៅ​ខាងក្រោម​ស្តាំ។ វា​ប្រាប់​ថា​ពេលណា​ការ​កែ​របស់​អ្នក​ទៅដល់​អ្នកបើកបរ។','Look at the **Tile build** box, bottom right. It tells you when your edits will reach drivers.']],
+ m:['លាយ​ការ​កែ​ធម្មតា​ជាមួយ​សំណើ។ ចុច Save លើ​ការ​កែ​របស់​អ្នកជា​មុន រួច​ទើប​ធ្វើ​សំណើ។','Mixing normal edits with a suggestion. Save your own edits first, then make the suggestion.'],
+ d:['ចុច Shift+E ហើយ​រក​ផ្លូវ​មួយ​ក្នុង​តំបន់​របស់​អ្នក។','Press Shift+E and find one road inside your own area.'],
+ q:['ផ្លូវ​ធំ​មួយ​ខុស ប៉ុន្តែ​វា​ចាក់សោ​ខ្ពស់​ជាង​កម្រិត​អ្នក។ ធ្វើអ្វី?','A main road is wrong, but it is locked above your level. What do you do?'],
+ a:[['គូរ​ផ្លូវ​ថ្មី​ពីលើ​វា','Draw a new road on top of it'],['ផ្ញើ​សំណើ ហើយ​ពន្យល់​ហេតុផល','Send a suggestion and say why'],['លុប​វា​ចោល','Delete it']],k:1,
+ w:['សំណើ​ទៅដល់​អ្នក​កែ​កម្រិតខ្ពស់។ ហេតុផល​ច្បាស់ ធ្វើ​ឱ្យ​គេ​យល់ព្រម​បាន​លឿន។','A suggestion goes to a senior editor. A clear reason gets it approved faster.']},
+
+{id:'join',g:1,t:['គូរ​ផ្លូវ ហើយ​ភ្ជាប់​ឱ្យ​ជាប់','Draw a road and join it'],
+ s:['ផ្លូវ​ពីរ​ប៉ះ​គ្នា​លើ​រូបភាព មិនមែន​មានន័យថា​ភ្ជាប់គ្នា​ទេ។ ត្រូវ​មាន​ចំណុច​មូល​ត្រង់កន្លែង​ជួប។','Two roads that touch in the picture are not joined yet. There must be a round dot where they meet.'],
+ st:[['ចុច **I** ហើយ​ចុច​លើ​ផ្លូវ​ដែល​មានស្រាប់ ដើម្បី​ចាប់ផ្តើម។','Press **I**, then press on the road that is already there to begin.'],
+ ['ចុច​តាម​បណ្តោយ​ផ្លូវ​លើ​រូបភាព។ ចុច​ពីរ​ដង​ដើម្បី​បញ្ចប់។','Press along the road in the photo. Double press to finish.'],
+ ['ផ្លូវ​ចាស់​មិនទាន់​ជាប់? ជ្រើស​វា អូស​ចុង​របស់​វា​ទៅលើ​ផ្លូវ​ម្ខាងទៀត រហូតដល់​ឃើញ​ចំណុច​មូល។','An old road is not joined? Select it and drag its end onto the other road until a round dot shows.'],
+ ['ពង្រីក​ផែនទី ហើយ​ពិនិត្យ​ចុង​ទាំងពីរ។','Zoom in and check both ends.']],
+ m:['ចុង​ផ្លូវ​ឈប់​មុន​ដល់​ផ្លូវ​មួយទៀត​បន្តិច។ Waze គិតថា​ទៅ​មិន​រួច ហើយ​នាំ​អ្នកបើកបរ​វាង​ឆ្ងាយ។','The end stops just short. Waze thinks you cannot get through, and sends drivers the long way round.'],
+ d:['ក្នុង Practice mode គូរ​ផ្លូវ​មួយ​ចេញពី​ផ្លូវ​ធំ ហើយ​រក​ចំណុច​មូល​ត្រង់កន្លែង​ជួប។','In practice mode, draw a road off a bigger one and find the round dot where they meet.'],
+ q:['តើ​ដឹង​ដោយ​របៀបណា​ថា​ផ្លូវ​ពីរ​ភ្ជាប់គ្នា​ហើយ?','How do you know two roads are joined?'],
+ a:[['វា​ប៉ះ​គ្នា​លើ​រូបភាព','They touch in the photo'],['វា​មាន​ពណ៌​ដូចគ្នា','They are the same colour'],['មាន​ចំណុច​មូល​ត្រង់កន្លែង​ជួប','There is a round dot where they meet']],k:2,
+ w:['ចំណុច​មូល​ជា​ចំណុចប្រសព្វ។ គ្មាន​វា Waze មិន​អាច​នាំ​ផ្លូវ​ឆ្លង​បានទេ។','The dot is the junction. Without it, Waze cannot take anyone through.']},
+
+{id:'name',g:1,t:['ឈ្មោះ​ផ្លូវ និង​ពេលណា​ត្រូវ​ជ្រើស None','Street names, and when to choose None'],
+ s:['មិន​ស្គាល់ឈ្មោះ​មិនជា​បញ្ហា​ទេ។ ជ្រើស None ហើយ​កុំ​បង្កើត​ឈ្មោះ។','Not knowing the name is fine. Choose None, and never make one up.'],
+ st:[['ជ្រើស​ផ្លូវ ហើយ​ចុច **E** ដើម្បី​បើក​អាសយដ្ឋាន។','Select the road and press **E** to open its address.'],
+ ['មាន​ស្លាក​ឈ្មោះ​ផ្លូវ? សរសេរ​តាម​ស្លាក​នោះ។','Is there a street sign? Write what the sign says.'],
+ ['មិន​ស្គាល់ឈ្មោះ? ត្រង់ Street ជ្រើស **None**។','No name known? For Street, choose **None**.'],
+ ['ពិនិត្យ​ថា City ត្រឹមត្រូវ រួច​ចុច **Apply**។','Check that City is right, then press **Apply**.'],
+ ['ចុច **Shift+D** ដើម្បី​រក​ផ្លូវ​ដែល​នៅ​ខ្វះ​ឈ្មោះ។','Press **Shift+D** to find roads that still have no name.']],
+ m:['ទុក​អាសយដ្ឋាន​ឱ្យ​នៅ​ទទេ ឬ​សរសេរ​ឈ្មោះ​ទូទៅ​ដូចជា “ផ្លូវ​តូច”។ នោះ​មិនមែន​ជា​ឈ្មោះ​ទេ។','Leaving the address empty, or writing something general like “small road”. That is not a name.'],
+ d:['រក​ផ្លូវ​ថ្មី​មួយ​ដែល​អ្នក​គូរ ហើយ​ពិនិត្យ​ថា Street មានឈ្មោះ​ពិត ឬ None។','Find a road you drew and check that Street has a real name or None.'],
+ q:['អ្នក​គូរ​ច្រក​មួយ តែ​គ្មាន​ស្លាក ហើយ​គ្មាន​នរណា​ស្គាល់ឈ្មោះ។ ដាក់​អ្វី?','You drew a small lane. No sign, and nobody knows a name. What do you put?'],
+ a:[['“ផ្លូវលំ”','“Village road”'],['None','None'],['ឈ្មោះ​ផ្លូវ​ដែល​នៅ​ជិត​បំផុត','The name of the nearest road']],k:1,
+ w:['None ប្រាប់​ថា​អ្នក​បាន​ពិនិត្យ ហើយ​ផ្លូវ​នេះ​មិន​មានឈ្មោះ​ដែលគេ​ស្គាល់។ អ្នក​ផ្សេង​អាច​បន្ថែម​ពេលក្រោយ។','None says you checked and there is no known name. Someone can add one later.']},
+
+{id:'turns',g:1,t:['ទិស​ផ្លូវ និង​ការ​បត់','Direction and turns'],
+ s:['ផ្លូវ​ភ្ជាប់គ្នា​ហើយ នៅតែ​បត់​មិនបាន បើ​សញ្ញា​ព្រួញ​នៅ​ពណ៌ក្រហម។','Even a joined road cannot be used if its turn arrow is red.'],
+ st:[['ផ្លូវ​ភាគច្រើន​ជា **Two way**។ ដាក់​ឯកទិស​តែ​ពេល​មាន​ស្លាក​សញ្ញា ឬ​អ្នកដឹង​ច្បាស់។ ចុច **R** ដើម្បី​ប្ដូរ។','Most roads are **Two way**. Make it one-way only with a sign or sure knowledge. Press **R** to change it.'],
+ ['ជ្រើស​ផ្លូវ ហើយ​មើល​ព្រួញ​នៅ​ចុង​ទាំងពីរ។ បៃតង បត់​បាន។ ក្រហម បត់​មិនបាន។','Select the road and look at the arrows at both ends. Green can turn. Red cannot.'],
+ ['ផ្លូវ​ថ្មី៖ ចុច **Q** រួច **W** ដើម្បី​បើក​ការ​បត់​ទាំងអស់។','On a new road, press **Q** then **W** to open every turn.'],
+ ['បន្ទាប់មក បិទ​តែ​ការ​បត់​ដែល​មាន​ស្លាក​ហាម។','Then close only the turns that a sign forbids.']],
+ m:['ដាក់​ផ្លូវ​ឯកទិស​ព្រោះ​មើលទៅ​តូច។ ផ្លូវ​តូច​ភាគច្រើន​ទៅ​បាន​ទាំងពីរ​ទិស។','Making a road one-way because it looks narrow. Most narrow roads go both ways.'],
+ d:['ជ្រើស​ផ្លូវ​មួយ​ដែល​អ្នក​ស្គាល់ ហើយ​ប្រៀបធៀប​ព្រួញ​របស់​វា​ជាមួយ​ផ្លូវ​ពិត។','Select a road you know and compare its arrows with the real street.'],
+ q:['អ្នក​ភ្ជាប់​ផ្លូវ​ថ្មី​រួចហើយ ប៉ុន្តែ Waze មិនដែល​ប្រើ​វា។ ពិនិត្យ​អ្វី​មុន?','You joined a new road, but Waze never uses it. What do you check first?'],
+ a:[['ព្រួញ​បត់​នៅ​ចុង​ផ្លូវ','The turn arrows at its ends'],['ពណ៌​រូបភាព','The colour of the photo'],['ចំនួន​ការ​កែ​របស់​អ្នក','How many edits you have']],k:0,
+ w:['ព្រួញ​ក្រហម​បិទផ្លូវ ទោះ​ភ្ជាប់គ្នា​ល្អ​ក៏ដោយ។','A red arrow shuts the road, even when it is joined well.']},
+
+{id:'types',g:1,t:['ប្រភេទ​ផ្លូវ និង​ច្រក​តូច','Road types and alleys'],
+ s:['ប្រភេទ​ផ្លូវ​ប្រាប់ Waze ថា​អ្នកណា​គួរ​ឆ្លងកាត់​ផ្លូវ​នេះ។','The road type tells Waze who should drive through.'],
+ st:[['ផ្លូវ​ធម្មតា​ក្នុង​ភូមិ​ឬ​បុរី៖ **Street**។','A normal road in a village or housing area is a **Street**.'],
+ ['ផ្លូវ​សំខាន់​ជាង​នៅក្នុង​ទីប្រជុំជន៖ **Primary Street**។','A more important road in town is a **Primary Street**.'],
+ ['ផ្លូវជាតិ និង​ផ្លូវ​ខេត្ត ច្រើន​ចាក់សោ។ បើ​ឃើញ​ខុស ផ្ញើ​សំណើ។','National and provincial roads are often locked. If one looks wrong, send a suggestion.'],
+ ['ច្រក​ដែល​ម៉ូតូ​ទៅ​បាន តែ​ឡាន​ពិបាក៖ ប្រទេស​ខ្លះ​ប្រើ **Passageway**។ នៅ​កម្ពុជា​មិនទាន់​មានច្បាប់​សរសេរ​ច្បាស់​ទេ ដូច្នេះ​សួរ​ក្នុង​ក្រុម​ជាមុន។','For alleys where motorbikes pass but cars struggle, some countries use **Passageway**. Cambodia has no written rule yet, so ask in the group first.'],
+ ['កុំ​ប្រើ​ផ្លូវ​ថ្មើរជើង​សម្រាប់​ច្រក​ដែល​ម៉ូតូ​ទៅ​បាន។ Waze នឹង​មិន​នាំ​យានយន្ត​ណា​ឆ្លង​ទេ។','Do not use a walking path where motorbikes can pass. Waze will never send a vehicle through.']],
+ m:['លើក​ប្រភេទ​ផ្លូវ​ឱ្យ​ខ្ពស់​ដើម្បី​ឱ្យ​វា​លេចធ្លោ។ វា​នាំ​ឡាន​ច្រើន​ចូល​ផ្លូវ​តូច។','Giving a road a higher type so it stands out. That sends too many cars down a small road.'],
+ d:['មើល​តារាង​ប្រភេទ​ផ្លូវ​ក្នុង​ទំព័រ​ស្វែងរក ហើយ​រក​ពណ៌​ផ្លូវ​នៅមុខ​ផ្ទះ​អ្នក។','Open the road type table under Look up and find the colour of the road outside your home.'],
+ q:['ច្រក​មួយ ម៉ូតូ​ទៅ​បាន ឡាន​ពិបាក។ ធ្វើអ្វី​មុន?','An alley where motorbikes pass and cars struggle. What do you do first?'],
+ a:[['ដាក់ជា​ផ្លូវ​ថ្មើរជើង','Set it as a walking path'],['លុបវា','Delete it'],['សួរ​ក្នុង​ក្រុម​ថា​នៅ​កម្ពុជា​ប្រើ​ប្រភេទ​ណា','Ask the group which type Cambodia uses']],k:2,
+ w:['ផ្លូវ​ថ្មើរជើង​បិទ​ម៉ូតូ។ រឿង​ច្រក​តូច​នៅ​កម្ពុជា​មិនទាន់​សម្រេច ដូច្នេះ​សួរ​ជាមុន​ល្អ​ជាង។','A walking path shuts out motorbikes. Alleys are not settled for Cambodia yet, so asking first is best.']},
+
+{id:'speed',g:1,t:['ល្បឿន​កំណត់ និង​ផ្លូវ​ដី','Speed limits and dirt roads'],
+ s:['ដាក់​ល្បឿន​តាម​ស្លាក​សញ្ញា មិនមែន​តាម​ការស្មាន​ទេ។','Take the speed from a sign, never from a guess.'],
+ st:[['រក​ស្លាក​ល្បឿន​លើ​ផ្លូវ​ពិត ឬ​សួរ​អ្នក​នៅ​ទីនោះ​ឱ្យ​ថតរូប។','Find the speed sign on the real road, or ask someone there for a photo.'],
+ ['ដាក់​ល្បឿន​សម្រាប់​ទិស​ទាំងពីរ បើ​ស្លាក​ទាំងពីរ​ខាង​ដូចគ្នា។','Fill in both directions if the signs match on both sides.'],
+ ['គ្មាន​ស្លាក? ទុក​ឱ្យ​នៅ​ទទេ ហើយ​សួរ​ក្នុង​ក្រុម។','No sign? Leave it empty and ask in the group.'],
+ ['ផ្លូវ​ដី៖ ធីក **Unpaved** ក្នុង Road details។','A dirt road: tick **Unpaved** under Road details.']],
+ m:['ប្ដូរ​ល្បឿន​ដែល​មានស្រាប់​ដោយ​គ្មាន​ភស្តុតាង។ ការព្រមាន​ល្បឿន​ខុស អាច​នាំ​ឱ្យ​អ្នកបើកបរ​បើក​លឿន​ពេក។','Changing a speed that is already there without proof. A wrong limit can lead a driver to go too fast.'],
+ d:['ពេល​អ្នក​ចេញក្រៅ​លើកក្រោយ ចាំ​មើល​ស្លាក​ល្បឿន​មួយ រួច​ប្រៀបធៀប​ជាមួយ​ផែនទី។ កុំ​ថតរូប​ពេល​កំពុង​បើកបរ។','Next time you go out, notice one speed sign and compare it with the map. Do not take photos while driving.'],
+ q:['អ្នកបើកបរ​ម្នាក់​រាយការណ៍​ថា 50 គួរជា 80 តែ​គ្មាន​រូប។ ធ្វើអ្វី?','A driver reports that 50 should be 80, with no photo. What do you do?'],
+ a:[['ប្ដូរ​ទៅ 80 ភ្លាម','Change it to 80 now'],['ដាក់ 65 នៅ​កណ្តាល','Put 65, in the middle'],['សួររក​ស្លាក​សញ្ញា មុន​ពេល​ប្ដូរ','Ask about the sign before changing it']],k:2,
+ w:['របាយការណ៍​ជា​តម្រុយ មិនមែន​ជា​ភស្តុតាង​ទេ។ រូប​ស្លាក​សញ្ញា​ធ្វើ​ឱ្យ​ច្បាស់។','A report is a clue, not proof. A photo of the sign settles it.']},
+
+{id:'check',g:1,t:['ពិនិត្យ​មុន​ផ្ញើ','Check before you send'],
+ s:['មួយ​នាទី​ពិនិត្យ ជួយ​ឱ្យ​សំណើ​របស់​អ្នក​មិន​ត្រូវ​គេ​បដិសេធ។','One minute of checking keeps your suggestion from being turned down.'],
+ st:[['ពិនិត្យ​ចុង​ផ្លូវ​ទាំងពីរ រួច​ឈ្មោះ ទិស ការ​បត់ ប្រភេទ និង​ល្បឿន។','Check both ends, then the name, direction, turns, type and speed.'],
+ ['ក្នុង​សំណើ សរសេរ​ពីរ​ចំណុច៖ អ្វី​ដែល​ខុស និង​អ្នកដឹង​ដោយ​របៀបណា។','In a suggestion, write two things: what is wrong, and how you know.'],
+ ['កែ​តំបន់​តូច​មួយម្ដង ហើយ​ចុច Save ញឹកញាប់។','Work on one small area at a time and save often.'],
+ ['កែ​ដោយដៃ និង​ភ្នែក​ខ្លួនឯង។ កុំ​ប្រើ​កម្មវិធី​កែ​ផ្លូវ​ច្រើន​ក្នុង​ពេល​តែមួយ។','Edit with your own hands and eyes. Do not use a program that changes many roads at once.']],
+ m:['ផ្ញើ​ដោយ​សរសេរ​តែ “fix road”។ អ្នកពិនិត្យ​ត្រូវ​ទាយ ហើយ​សំណើ​របស់​អ្នក​រង់ចាំ​យូរ។','Sending with only “fix road”. The reviewer has to guess, and your suggestion waits.'],
+ d:['បើក​បញ្ជី​ពិនិត្យ​ក្នុង​ទំព័រ​ឧបករណ៍ ហើយ​ប្រើ​វា​លើ​ផ្លូវ​មួយ។','Open the checklist under Tools and use it on one road.'],
+ q:['សារណា​ជួយ​អ្នកពិនិត្យ​បាន​ល្អ​ជាងគេ?','Which message helps the reviewer most?'],
+ a:[['Fix road please','Fix road please'],['ផ្លូវ​នេះ​ជា​ផ្លូវ​ទ្វេ​ទិស ខ្ញុំ​បើក​កាត់​ម្សិលមិញ គ្មាន​ស្លាក​ឯកទិស','This road is two-way. I drove it yesterday and there is no one-way sign'],['សូម​យល់​ព្រម​លឿនៗ','Please approve quickly']],k:1,
+ w:['វា​ប្រាប់​ទាំង​អ្វី​ដែល​ខុស និង​អ្នកដឹង​ដោយ​របៀបណា។','It says what is wrong and how you know.']},
+
+{id:'simple',g:2,t:['កុំ​លុប៖ កែ​ផ្លូវ​ដែល​មានស្រាប់','Do not delete: repair what is there'],
+ s:['ផ្លូវ​ចាស់​ផ្ទុក​ទិន្នន័យ​ល្បឿន​ពី​អ្នកបើកបរ។ លុបវា ទិន្នន័យ​នោះ​បាត់។','An old road holds speed data from drivers. Delete it and that is lost.'],
+ st:[['ផ្លូវ​នៅ​ខុសកន្លែង​បន្តិច? អូស​ចំណុច​របស់​វា ជំនួស​ឱ្យ​ការ​លុប​ហើយ​គូរ​ថ្មី។','Is the road a little out of place? Drag its points instead of deleting and drawing again.'],
+ ['ប្រើ​ចំ​ណុ​ចតិចៗ។ ផ្លូវត្រង់​ត្រូវការ​តែ​ចុង​ពីរ។ ដា​ក់​ម៉ៅ​ស៍​លើ​ចំណុច​លើស ហើយ​ចុច **D**។','Use few points. A straight road needs only its two ends. Hover an extra point and press **D**.'],
+ ['កុំ​ទុក​កំណាត់ផ្លូវ​ខ្លី​ជាង 5 ម៉ែត្រ។','Leave no piece of road shorter than 5 metres.'],
+ ['ផ្លូវ​វិល​ជុំ​ដែល​ត្រឡប់​មក​ចំណុច​ដដែល ត្រូវ​ចែក​ជា 3 កំណាត់។','A loop that comes back to the same dot must be cut into 3 pieces.'],
+ ['ចង់​លុប​ផ្លូវ​មែន? សួរ​អ្នក​កែ​កម្រិតខ្ពស់​ជាមុន។','Really need to delete a road? Ask a senior editor first.']],
+ m:['លុប​ផ្លូវ​ទាំងមូល ព្រោះ​វា​មិន​ត្រូវ​នឹង​រូបភាព​បន្តិច។','Deleting a whole road because it is slightly off the photo.'],
+ d:['ក្នុង Practice mode អូស​ផ្លូវ​កោង​មួយ​ឱ្យ​ត្រូវ​នឹង​រូបភាព ដោយ​ប្រើ​ចំណុច​តិច​បំផុត។','In practice mode, make one curved road fit the photo with as few points as you can.'],
+ q:['ផ្លូវ​មួយ​ឃ្លាតពី​រូបភាព 6 ម៉ែត្រ។ ធ្វើអ្វី?','A road is 6 metres off the photo. What do you do?'],
+ a:[['អូស​ចំណុច​របស់​វា​ទៅ​កន្លែងត្រូវ','Drag its points into place'],['លុប ហើយ​គូរ​ថ្មី','Delete it and draw a new one'],['គូរ​ផ្លូវ​ទីពីរ​នៅ​ក្បែរ','Draw a second road beside it']],k:0,
+ w:['ការ​អូស​រក្សា​ទិន្នន័យ​ល្បឿន​ទុក។ ពិនិត្យ​ជាមួយ​ចំណុច GPS ផង ព្រោះ​រូបភាព​ក៏អាច​ឃ្លាត។','Dragging keeps the speed data. Look at the GPS points too, because photos can be off as well.']},
+
+{id:'bridge',g:2,t:['ស្ពាន និង​ផ្លូវ​ឆ្លង​ពីលើ','Bridges and roads that cross over'],
+ s:['ផ្លូវ​ឆ្លង​ពីលើ​គ្នា មិន​ត្រូវ​ភ្ជាប់គ្នា​ទេ។','Roads that pass over each other must not be joined.'],
+ st:[['ផ្លូវ​នៅ​លើ​ដី៖ Elevation ជា **Ground**។','A road on the ground has its Elevation at **Ground**.'],
+ ['ផ្លូវ​ឆ្លង​ពីលើ​ផ្លូវ​មួយទៀត៖ លើកឡើង​មួយ​ថ្នាក់ ដោយ​ចុច **Ctrl+↑**។','A road passing over another goes one step up: press **Ctrl+↑**.'],
+ ['មិន​ត្រូវ​មាន​ចំណុច​មូល​ត្រង់កន្លែង​ឆ្លង​ទេ។','There must be no round dot where they cross.'],
+ ['ស្ពាន​លើទឹក​ដែល​គ្មាន​ផ្លូវ​ខាងក្រោម មិន​ចាំបាច់​កាត់​ផ្លូវ​ទេ។','A bridge over water with no road below does not need the road cut.']],
+ m:['ភ្ជាប់​ស្ពាន​អាកាស​ជាមួយ​ផ្លូវ​ខាងក្រោម។ Waze នឹង​ប្រាប់​អ្នកបើកបរ​ឱ្យ​បត់​កណ្តាល​អាកាស។','Joining an overpass to the road below. Waze would tell drivers to turn in mid-air.'],
+ d:['រក​ស្ពាន​អាកាស​មួយ​លើ​ផែនទី ហើយ​មើល Elevation របស់​ផ្លូវ​ទាំងពីរ។','Find an overpass on the map and look at the Elevation of both roads.'],
+ q:['ស្ពាន​អាកាស​ឆ្លង​ពីលើ​ផ្លូវ​មួយ។ តើ​ត្រូវ​មាន​ចំណុច​មូល​ត្រង់នោះ​ទេ?','An overpass crosses a road. Should there be a round dot there?'],
+ a:[['ទេ ហើយ Elevation ត្រូវ​ខុសគ្នា','No, and their Elevation must differ'],['មាន','Yes'],['មាន តែ​ដាក់​ព្រួញ​ក្រហម','Yes, but with red arrows']],k:0,
+ w:['អ្នក​មិន​អាច​បត់​ពី​ស្ពាន​ចុះ​មក​ផ្លូវ​ខាងក្រោម​បានទេ ដូច្នេះ​វា​មិន​ត្រូវ​ភ្ជាប់គ្នា។','You cannot turn from the bridge onto the road below, so they are not joined.']},
+
+{id:'split',g:2,t:['ពេលណា​ត្រូវ​គូរ​ផ្លូវ​ជា​ពីរ​ខ្សែ','When to draw a road as two lines'],
+ s:['ផ្លូវ​មួយ គូរ​មួយ​ខ្សែ លើកលែងតែ​មាន​ខណ្ឌ​កណ្ដាល​ពិតប្រាកដ។','One road is one line, unless a real divider runs down the middle.'],
+ st:[['មើលផ្លូវ​ពិត៖ តើ​អ្នក​អាច​បត់​ឆ្លង​ទៅ​ម្ខាងទៀត​បានទេ?','Look at the real road. Can you turn across to the other side?'],
+ ['មានតែ​គំនូស​ថ្នាំ ឬ​របាំង​ស្តើង៖ ទុក​មួយ​ខ្សែ។','Only paint or a thin barrier: keep one line.'],
+ ['ខណ្ឌ​កណ្ដាល​ធំ​ទូលាយ ប្រហែល 5 ម៉ែត្រ​ឡើង​ទៅ៖ អាច​ជា​ពីរ​ខ្សែ​ឯកទិស។','A wide divider, about 5 metres or more: it may be two one-way lines.'],
+ ['មុន​បំបែក សួរ​អ្នក​កែ​កម្រិតខ្ពស់ ព្រោះ​ការ​ដាក់​ត្រឡប់មកវិញ​ពិបាក។','Ask a senior editor before you split, because putting it back is hard work.']],
+ m:['គូរ​ផ្លូវ​តូច​ជា​ពីរ​ខ្សែ ព្រោះ​វា​មាន​គំនូស​កណ្ដាល។ ផែនទី​ពិបាក​អាន ហើយ​អ្នកបើកបរ​ទទួលការ​ណែនាំ​លើស។','Drawing a small road as two lines because it has a painted centre. The map gets messy and drivers hear extra directions.'],
+ d:['រក​ផ្លូវ​ពីរ​ខ្សែ​មួយ​នៅ​ទីក្រុង​របស់​អ្នក ហើយ​ពិនិត្យ​ថា​ខណ្ឌ​កណ្ដាល​ពិតជា​មាន។','Find one road in your city drawn as two lines and check that the divider is real.'],
+ q:['ផ្លូវ​មួយ​មាន​គំនូសលឿង​ពីរ​នៅ​កណ្ដាល គ្មាន​ខណ្ឌ។ គូរ​ប៉ុន្មាន​ខ្សែ?','A road has two yellow painted lines and no divider. How many lines do you draw?'],
+ a:[['ពីរ​ខ្សែ','Two'],['មួយ​ខ្សែ','One'],['បី​ខ្សែ','Three']],k:1,
+ w:['គំនូស​ថ្នាំ​មិន​បំបែក​ផ្លូវ​ទេ។ មួយ​ខ្សែ Two way គឺ​គ្រប់គ្រាន់។','Paint does not divide a road. One two-way line is enough.']},
+
+{id:'place',g:3,t:['បន្ថែម​ទីកន្លែង','Add a place'],
+ s:['ទីកន្លែង​ល្អ នាំ​អ្នកបើកបរ​ទៅដល់​ច្រកចូល​ត្រឹមត្រូវ។','A good place brings drivers to the right entrance.'],
+ st:[['ស្វែងរក​ជាមុន ក្រែង​មាន​ហើយ។','Search first, in case it is already there.'],
+ ['ហាង និង​ភោជនីយដ្ឋាន​ភាគច្រើន៖ ជ្រើស **Point**។ កន្លែង​ធំ ដូចជា​ផ្សារ​ធំ ឬ​ស្ថានីយ​ប្រេង៖ **Area**។','Most shops and restaurants: choose **Point**. Large sites, such as a big market or a fuel station: **Area**.'],
+ ['ដាក់ឈ្មោះ និង Categories តាមអ្វី​ដែល​ពិតជា​មាន។','Fill in the name and Categories from what is really there.'],
+ ['ដាក់ **Entry points** ត្រង់​ច្រកចូល នៅ​ខាង​ផ្លូវ​ដែល​ត្រូវ។','Put **Entry points** at the way in, on the correct road.'],
+ ['ភ្ជាប់​ទៅ Google place ដែល​ដូចគ្នា បើ​មាន។','Link the matching Google place if there is one.']],
+ m:['ដាក់​ផ្ទះ​ឯកជន​ជាទី​កន្លែង។ កុំ​ដាក់ឈ្មោះ​មនុស្ស ឬ​លេខទូរស័ព្ទ​ផ្ទាល់ខ្លួន។','Adding a private home as a place. Never add a person’s name or their private phone number.'],
+ d:['រក​ទីកន្លែង​មួយ​ដែល​អ្នក​ស្គាល់ ហើយ​ពិនិត្យ​ថា Entry points នៅត្រង់​ច្រកចូល។','Find a place you know and check that Entry points sits at the way in.'],
+ q:['ហាង​កាហ្វេ​តូច​មួយ​ក្នុង​ផ្ទះល្វែង។ ជ្រើស​អ្វី?','A small café in a shophouse. Which do you choose?'],
+ a:[['Area','Area'],['Point','Point'],['គូរ​ផ្លូវ​ទៅ​វា','Draw a road to it']],k:1,
+ w:['ហាង​ភាគច្រើន​ជា Point។ Area សម្រាប់​កន្លែង​ធំ​ដែល​អ្នកបើកបរ​ប្រើ​សម្គាល់​ផ្លូវ។','Most shops are a Point. Area is for large sites that drivers use as landmarks.']},
+
+{id:'reports',g:3,t:['ឆ្លើយ​របាយការណ៍​ពី​អ្នកបើកបរ','Answer a driver’s report'],
+ s:['របាយការណ៍​មួយ គឺ​មនុស្សម្នាក់​កំពុង​សុំ​ជំនួយ។ ឆ្លើយ​គេ​ដោយ​គួរសម។','A report is a person asking for help. Answer them kindly.'],
+ st:[['ចុច **Shift+U** ដើម្បី​មើល​របាយការណ៍ ហើយ​ចុច **]** ដើម្បី​ទៅ​មួយ​បន្ទាប់។','Press **Shift+U** to see the reports, and **]** to move to the next one.'],
+ ['អាន​អ្វី​ដែលគេ​សរសេរ ហើយ​មើលផ្លូវ​ដែល Waze ប្រាប់​គេ និង​ផ្លូវ​ដែលគេ​បើក​ពិត។','Read what they wrote. Look at the route Waze gave and the way they really drove.'],
+ ['រក​មូលហេតុ៖ ផ្លូវ​មិន​ជាប់ ព្រួញ​ក្រហម ឬ​ទិស​ខុស ជា​រឿង​ញឹកញាប់។','Look for the cause. A road not joined, a red arrow or a wrong direction is common.'],
+ ['មិន​ច្បាស់? សួរ​គេ​សំណួរ​តែមួយ ខ្លី និង​ងាយ​ឆ្លើយ។','Not clear? Ask them one short question that is easy to answer.'],
+ ['កែរួច ប្រាប់​គេ ហើយ​ទើប​ដាក់ជា solved។','Fix it, tell them, and only then mark it solved.']],
+ m:['បិទ​របាយការណ៍​ដោយ​មិន​ឆ្លើយ។ អ្នកបើកបរ​នោះ​ប្រហែល​មិន​រាយការណ៍​ម្ដងទៀត​ទេ។','Closing a report without a reply. That driver may never report again.'],
+ d:['បើក​របាយការណ៍​មួយ​នៅក្នុង​តំបន់​អ្នក ហើយ​សរសេរ​ថា​មូលហេតុ​អាច​ជា​អ្វី មុន​ពេល​កែ។','Open one report in your area and write down the likely cause before you change anything.'],
+ q:['របាយការណ៍​សរសេរ​តែ “ខុសផ្លូវ”។ ធ្វើអ្វី?','A report says only “wrong way”. What do you do?'],
+ a:[['បិទវា ព្រោះ​មិន​ច្បាស់','Close it, because it is unclear'],['សួរ​ថា​គេ​ចង់​បត់​ទៅណា ហើយ​មើលផ្លូវ​ដែលគេ​បើក','Ask where they meant to turn, and look at how they drove'],['ប្ដូរ​ផ្លូវ​ទាំងអស់​នៅ​ជិត​នោះ','Change every road nearby']],k:1,
+ w:['ផ្លូវ​ដែលគេ​បើក​ពិត ច្រើនតែ​បង្ហាញ​បញ្ហា។ សំណួរ​មួយ​បំពេញ​ផ្នែក​ដែល​ខ្វះ។','The way they drove often shows the problem. One question fills the gap.']},
+
+{id:'review',g:3,t:['ពិនិត្យ​សំណើ​របស់​អ្នកដទៃ','Review other people’s suggestions'],
+ s:['អ្នកពិនិត្យ​កាន់តែ​ច្រើន អ្នកថ្មី​រង់ចាំ​កាន់តែ​តិច។','The more reviewers there are, the less new editors wait.'],
+ st:[['សៀវភៅ​ណែនាំ​របស់ Waze សរសេរ​ថា អ្នក​អាច​ពិនិត្យ​សំណើ​ក្នុង​តំបន់​របស់​អ្នក រហូតដល់​កម្រិត​របស់​អ្នក។ បើក​ផ្ទាំង **Review** ហើយ​មើល​ថា​មាន​ឬ​អត់។','Waze’s guide says you can review suggestions inside your own area, up to your own level. Open the **Review** tab and see whether you have any.'],
+ ['អាន​ហេតុផល ហើយ​ប្រៀបធៀប​ជាមួយ​រូបភាព និង​ចំណុច GPS។','Read the reason, then compare it with the photo and the GPS points.'],
+ ['យល់ព្រម៖ ការ​កែ​នោះ​បើក​ជា​ព្រាង។ កែ​ចំណុច​ខ្វះ រួច​ចុច **Save**។','To approve, the change opens as a draft. Fix what is missing, then press **Save**.'],
+ ['បដិសេធ៖ សរសេរ​ហេតុផល និង​អ្វី​ដែលគេ​គួរ​ធ្វើ​លើកក្រោយ។','To turn one down, write why, and what to do next time.'],
+ ['មិន​ប្រាកដ? ទុកវា ហើយ​សួរ​អ្នក​កែ​កម្រិតខ្ពស់។','Not sure? Leave it and ask a senior editor.']],
+ m:['យល់ព្រម​ដោយ​មិន​មើល ព្រោះ​ចង់​ជួយ​មិត្ត។ កំហុស​នោះ​ទៅដល់​អ្នកបើកបរ​ទាំងអស់។','Approving without looking, to help a friend. That mistake reaches every driver.'],
+ d:['បើក​ផ្ទាំង Review ហើយ​រាប់​ថា​មាន​សំណើ​ប៉ុន្មាន​កំពុង​រង់ចាំ​នៅ​ជិត​អ្នក។','Open the Review tab and count how many suggestions are waiting near you.'],
+ q:['សំណើ​មួយ​ល្អ តែ​ភ្លេច​ភ្ជាប់​ចុង​ម្ខាង។ ធ្វើអ្វី?','A suggestion is good, but one end is not joined. What do you do?'],
+ a:[['យល់ព្រម​ជា​ព្រាង ភ្ជាប់​ចុង​នោះ Save ហើយ​ប្រាប់​គេ','Approve it as a draft, join the end, save, and tell them'],['បដិសេធ​ដោយ​គ្មាន​ហេតុផល','Turn it down with no reason'],['យល់ព្រម ហើយ​ទុក​ចុង​នោះ','Approve it and leave the end']],k:0,
+ w:['ផែនទី​ត្រឹមត្រូវ ហើយ​អ្នកថ្មី​រៀន​បានអ្វី​មួយ​ដោយ​មិន​បាក់ទឹកចិត្ត។','The map is right, and the new editor learns something without losing heart.']},
+
+{id:'grow',g:3,t:['ឡើង​កម្រិត និង​ជួយ​អ្នកថ្មី','Move up a level and help newcomers'],
+ s:['ការ​កែ​ត្រឹមត្រូវ​ជា​រៀងរាល់​សប្ដាហ៍ ល្អ​ជាង​ការ​កែ​ច្រើន​ក្នុង​មួយថ្ងៃ។','Good edits every week beat a great many in one day.'],
+ st:[['កម្រិត 2 នៅ 3,000 ការកែ និង​កម្រិត 3 នៅ 25,000 ឡើង​ដោយ​ស្វ័យប្រវត្តិ។','Level 2 at 3,000 edits and level 3 at 25,000 come by themselves.'],
+ ['កម្រិត 4 ឡើងទៅ ត្រូវការ​ការយល់ព្រម៖ ជំនាញ និង​ការ​ជួយ​សហគមន៍​រាប់បញ្ចូល​ទាំងអស់។','Level 4 and up needs approval. Skill counts, and so does helping others.'],
+ ['ផ្លូវ​ដដែល រាប់​តែម្ដង​ក្នុង 24 ម៉ោង។ ការ​កាត់​ផ្លូវ​ដើម្បី​បាន​ពិន្ទុ ធ្វើ​ឱ្យ​ខូច​ផែនទី។','The same road counts once in 24 hours. Cutting roads up for points only damages the map.'],
+ ['រៀន​បន្ថែម​នៅ Waze Academy ដោយ​ឥតគិតថ្លៃ មាន​ជា​ភាសាអង់គ្លេស។','Learn more at Waze Academy. It is free, and in English.'],
+ ['ជួយ​អ្នកថ្មី​ម្នាក់​ឱ្យធ្វើ​ការ​កែ​ល្អ 5 ដំបូង។','Help one newcomer through their first 5 good edits.']],
+ m:['កែ​តែ​ដើម្បី​ចំនួន។ អ្នកពិនិត្យ​មើលឃើញ​ប្រវត្តិ​ការ​កែ​របស់​អ្នក។','Editing only for the number. Reviewers can see your history.'],
+ d:['ជ្រើស​តំបន់​តូច​មួយ​ជិត​ផ្ទះ ហើយ​សន្យា​ខ្លួនឯង​ថា​នឹង​ថែ​វា​រៀងរាល់​សប្ដាហ៍។','Pick one small area near home and decide to look after it every week.'],
+ q:['អ្វី​ជួយ​អ្នក​ឱ្យ​ឡើង​ដល់កម្រិត 4?','What helps you reach level 4?'],
+ a:[['កែ​លឿន​បំផុត​តាមដែល​អាច','Editing as fast as possible'],['កាត់​ផ្លូវ​ជា​កំ​ណា​ត់​តូចៗ','Cutting roads into tiny pieces'],['ការ​កែ​ល្អ និង​ការ​ជួយ​អ្នកដទៃ','Good edits, and helping others']],k:2,
+ w:['ចាប់ពី​កម្រិត 4 មាន​មនុស្ស​ពិនិត្យ​ជំនាញ និង​ការចូលរួម​របស់​អ្នក។','From level 4, people look at your skill and how you take part.']}
+];
+
+const G=[
+ [['ចាប់ផ្តើម','Getting started'],['ធ្វើ​ម្ដង រួច​ប្រើ​បាន​រហូត','Do once, use for good']],
+ [['គូរ​ផ្លូវ​ឱ្យ​ត្រូវ','Get a road right'],['មូលដ្ឋាន​ដែល​អ្នកពិនិត្យ​មើល​មុនគេ','What reviewers look at first']],
+ [['ករណី​ពិបាក','Harder cases'],['អាន​មុន​ពេល​លុប ឬ​បំបែក','Read before you delete or split']],
+ [['ជួយ​សហគមន៍','Help the community'],['ទីកន្លែង របាយការណ៍ និង​អ្នកថ្មី','Places, reports and newcomers']]
+];
+
+// Find the mistakes. x,y = where to press in the 360 x 440 village map; l = lesson to read
+const F=[
+ {id:'gap',x:92,y:132,l:'join',t:['ផ្លូវ​មិន​ជាប់','The road is not joined'],w:['ចុង​ផ្លូវ​ឈប់​មុន​ដល់​ផ្លូវ​លឿង។ អូស​វា​ទៅ​រហូតដល់​ឃើញ​ចំណុច​មូល។','It stops short of the yellow road. Drag the end until a round dot shows.']},
+ {id:'name',x:290,y:66,l:'name',t:['ផ្លូវ​គ្មាន​ឈ្មោះ','The road has no address'],w:['ពណ៌ក្រហម​ប្រាប់​ថា​អាសយដ្ឋាន​នៅ​ទទេ។ ដាក់ឈ្មោះ​ពី​ស្លាក ឬ​ជ្រើស None។','Red means its address is empty. Add the name from a sign, or choose None.']},
+ {id:'speed',x:196,y:160,l:'speed',t:['ល្បឿន​ខុស','The speed is wrong'],w:['ស្លាក​សរសេរ 40 តែ​ផែនទី​មាន 64។ មាន​នរណា​ម្នាក់​បាន​ដាក់ 40 ពេល​អេក្រង់​នៅ mph។','The sign says 40 and the map says 64. Someone typed 40 while the screen was in mph.']},
+ {id:'bridge',x:270,y:262,l:'bridge',t:['ស្ពាន​ភ្ជាប់នឹង​ផ្លូវ​ខាងក្រោម','The bridge is joined to the road below'],w:['មាន​ចំណុច​មូល​ត្រង់កន្លែង​ឆ្លង។ ដក​វា​ចេញ ហើយ​លើក​ស្ពាន​ឡើង​មួយ​ថ្នាក់។','There is a round dot where they cross. Take it away and raise the bridge one step.']},
+ {id:'twin',x:84,y:300,l:'split',t:['ផ្លូវ​តូច​គូរ​ពីរ​ខ្សែ','A small road drawn as two lines'],w:['គ្មាន​ខណ្ឌ​កណ្ដាល​ទេ។ មួយ​ខ្សែ Two way គឺ​គ្រប់គ្រាន់។','There is no divider. One two-way line is enough.']},
+ {id:'turn',x:182,y:372,l:'turns',t:['ព្រួញ​ក្រហម​គ្មាន​ហេតុផល','A red arrow with no reason'],w:['គ្មាន​ស្លាក​ហាម​បត់​ទេ តែ​ផែនទី​បិទ​ការ​បត់។ បើក​វា​វិញ។','No sign forbids this turn, but the map shuts it. Open it again.']}
+];
+
+const Q=[
+ {q:['អ្នក​គូរ​ផ្លូវ​ថ្មី 5។ បន្ទាប់ពី​នោះ ធ្វើអ្វី​មុន?','You have drawn 5 new roads. What comes next?'],a:[['គូរ 5 ទៀត','Draw 5 more'],['ពិនិត្យ​ចុង​ផ្លូវ ឈ្មោះ និង​ព្រួញ','Check the ends, names and arrows'],['ផ្ញើ​តំណ​ទៅ​មិត្ត','Send the link to a friend']],k:1,w:['រក​កំហុស​លើ​ផ្លូវ 5 ងាយ​ជាង​លើ​ផ្លូវ 50។','Mistakes are easier to find in 5 roads than in 50.'],l:'check'},
+ {q:['រូបភាព​ពីលើ​អាកាស​បង្ហាញ​វាលស្រែ តែ​ចំណុច GPS ជាច្រើន​រត់​ជា​ខ្សែ។ មានន័យថា​អ្វី?','The photo shows rice fields, but many GPS points run in a line. What does it mean?'],a:[['ប្រហែល​មានផ្លូវ​ថ្មី ព្រោះ​រូបភាព​ចាស់','There may be a new road, and the photo is old'],['GPS ខូច','GPS is broken'],['មនុស្ស​កំពុង​ដើរលេង','People are out for a walk']],k:0,w:['រូបភាព​អាច​ចាស់​ជាង​ផ្លូវ។ បើក​ស្រទាប់​រូបភាព​ផ្សេង ហើយ​សួរ​អ្នក​នៅ​ទីនោះ។','A photo can be older than the road. Try another photo layer and ask someone there.'],l:'setup'},
+ {q:['ផ្លូវ​មួយ​ឆ្លងផ្លូវ​មួយទៀត​ត្រង់​ភ្លើងស្តុប។ ត្រូវ​មាន​អ្វី?','Two roads cross at traffic lights. What must be there?'],a:[['Elevation ខុសគ្នា','Different Elevation'],['គ្មានអ្វី​ទេ','Nothing'],['ចំណុច​មូល ហើយ​ការ​បត់​ត្រឹមត្រូវ','A round dot, with the right turns']],k:2,w:['រថយន្ត​អាច​បត់​នៅ​ទីនោះ ដូច្នេះ​ផ្លូវត្រូវ​ភ្ជាប់គ្នា។','Cars can turn there, so the roads must be joined.'],l:'join'},
+ {q:['ផ្លូវ​មួយ​បែរជា​ទិស​ផ្ទុយ​ក្នុង​ផែនទី តែ​អ្នក​មិនបាន​ទៅ​ទីនោះ។ ធ្វើអ្វី?','A one-way road looks reversed on the map, but you have not been there. What do you do?'],a:[['ប្ដូរ​វា​ភ្លាម','Change it now'],['សួរ​អ្នក​នៅ​ទីនោះ ឬ​មើល​ទិស​ចំណុច GPS មុន','Ask someone there, or look at which way the GPS points go'],['លុបវា','Delete it']],k:1,w:['ទិស​ខុស​នាំ​អ្នកបើកបរ​បញ្ច្រាស​ផ្លូវ។ ត្រូវ​ប្រាកដជា​មុន។','A wrong direction sends drivers against traffic. Be sure first.'],l:'turns'},
+ {q:['សំណើ​របស់​អ្នក​ត្រូវ​បាន​បដិសេធ។ ធ្វើអ្វី?','Your suggestion was turned down. What do you do?'],a:[['ផ្ញើ​វា​ម្ដងទៀត​ដដែល','Send the same one again'],['ឈប់កែ','Stop editing'],['អាន​ហេតុផល កែ ហើយ​សួរ​បើ​មិន​យល់','Read the reason, fix it, and ask if it is unclear']],k:2,w:['ហេតុផល​នោះ​ជា​មេរៀន​ឥតគិតថ្លៃ។ អ្នក​កែ​ល្អៗ​ទាំងអស់​ធ្លាប់​ត្រូវ​បដិសេធ។','That reason is a free lesson. Turned-down suggestions are a normal part of learning.'],l:'check'},
+ {q:['អ្នកសុំ​ជំនួយ​ក្នុង​ក្រុម។ ត្រូវ​ផ្ញើ​អ្វី​ជានិច្ច?','You ask the group for help. What do you always send?'],a:[['តំណ​ទៅ​កន្លែង​នោះ​លើ​ផែនទី','The link to that spot on the map'],['ពាក្យសម្ងាត់','Your password'],['គ្រាន់តែ​រូប​មួយ','Only a photo']],k:0,w:['ចុច Alt+P ដើម្បី​ចម្លង​តំណ។ អ្នកជួយ​បើក​ចំកន្លែង​ភ្លាម។ កុំ​ផ្ញើ​ពាក្យសម្ងាត់​ឱ្យ​នរណា​សោះ។','Press Alt+P to copy the link, and helpers land on the exact spot. Never send anyone a password.'],l:'check'},
+ {q:['ផ្លូវលំ​មួយ​មាន​ភក់​នៅ​រដូវវស្សា តែ​ឡាន​ទៅ​បាន។ ដាក់​អ្វី?','A village road is muddy in the rains, but cars use it. How do you set it?'],a:[['Street ហើយ​ធីក Unpaved','Street, with Unpaved ticked'],['ផ្លូវ​ថ្មើរជើង','A walking path'],['កុំ​គូរ​វា','Leave it off the map']],k:0,w:['Unpaved ឱ្យ​អ្នកបើកបរ​ជ្រើស​ជៀស​ផ្លូវ​ដី​បាន ដោយ​ផ្លូវ​នៅតែ​មាន។','Unpaved lets drivers choose to avoid dirt, while the road stays on the map.'],l:'speed'},
+ {q:['អ្នក​ឃើញ​ផ្លូវ​មួយ​ខុស តែ Save មិន​អនុញ្ញាត។ មូលហេតុ?','You see a mistake, but you cannot save it. Why?'],a:[['គណនី​ខូច','Your account is broken'],['ផ្លូវ​ចាក់សោ ឬនៅ​ក្រៅ​តំបន់​របស់​អ្នក','The road is locked, or outside your area'],['អ៊ីនធឺណិត​យឺត','The internet is slow']],k:1,w:['ផ្ញើ​សំណើ ឬ​បើកបរ​នៅ​ទីនោះ​ដោយ​បើក Waze ដើម្បី​បាន​តំបន់​កែ។','Send a suggestion, or drive there with Waze open to gain the area.'],l:'area'},
+ {q:['ផ្លូវ​ចាស់​មួយ​បិទ ព្រោះ​គេ​កំពុង​សាងសង់ 2 ខែ។ ធ្វើអ្វី?','A road is shut for 2 months of building work. What do you do?'],a:[['លុប​ផ្លូវ','Delete the road'],['ដាក់​ព្រួញ​ក្រហម​ទាំងអស់','Make every arrow red'],['កុំ​លុប។ ប្រាប់​អ្នក​កែ​កម្រិតខ្ពស់​ឱ្យ​ដាក់​ការ​បិទផ្លូវ','Do not delete. Ask a senior editor to add a closure']],k:2,w:['ការ​បិទផ្លូវ​ចប់​នៅ​ថ្ងៃកំណត់ ហើយ​ផ្លូវ​នៅ​ដដែល។','A closure ends on its date, and the road is still there.'],l:'simple'},
+ {q:['ភោជនីយដ្ឋាន​មួយ​មាន​រួចហើយ តែ​ឈ្មោះ​ចាស់។ ធ្វើអ្វី?','A restaurant is on the map with an old name. What do you do?'],a:[['បន្ថែម​ទីកន្លែង​ទីពីរ','Add a second place'],['កែ​ឈ្មោះ​ទីកន្លែង​ដែល​មានស្រាប់','Correct the name of the one there'],['លុប ហើយ​គូរ​ផ្លូវ','Delete it and draw a road']],k:1,w:['ទីកន្លែង​ពីរ​ដូចគ្នា ធ្វើ​ឱ្យ​អ្នកបើកបរ​ច្រឡំ។','Two copies of one place confuse drivers.'],l:'place'},
+ {q:['អ្នកមាន 2,600 ការកែ ចង់​ដល់ 3,000។ វិធី​ណា​ល្អ?','You have 2,600 edits and want 3,000. Which way is good?'],a:[['ជួសជុល​ផ្លូវ​ពិត​ក្នុង​តំបន់​អ្នក','Repair real roads in your area'],['រំកិល​ផ្លូវ​ទៅមក','Move roads back and forth'],['កាត់​ផ្លូវ​ឱ្យ​ខ្លីៗ','Cut roads into short pieces']],k:0,w:['ការ​កែ​ដែល​មានប្រយោជន៍​រាប់​ដូចគ្នា ហើយ​អ្នកពិនិត្យ​ទុកចិត្ត​អ្នក។','Useful edits count just the same, and reviewers learn to trust you.'],l:'grow'},
+ {q:['ផ្លូវ​ពីរ​ប៉ះ​គ្នា តែ​គ្មាន​ចំណុច​មូល ហើយ​នៅ​កម្ពស់​ដូចគ្នា។ អ្នក​ស្គាល់​កន្លែង​នោះ និង​បត់​បាន។ ធ្វើអ្វី?','Two roads touch with no round dot, at the same height. You know the spot, and you can turn there. What do you do?'],a:[['ទុកវា ព្រោះ​ខ្លាច​ខុស','Leave it, in case you are wrong'],['ភ្ជាប់​វា ពិនិត្យ​ព្រួញ រួច​ផ្ញើ','Join them, check the arrows, and send'],['ដាក់ឈ្មោះ​ផ្លូវ​ដូចគ្នា','Give them the same name']],k:1,w:['កុំ​ខ្លាច។ បើ​អ្នក​ស្គាល់​កន្លែង​នោះ នេះ​ជា​ការ​កែ​ដែល​ជួយ​អ្នកបើកបរ​បាន​ច្រើន​បំផុត។','Do not be afraid. When you know the place, this is one of the most useful edits there is.'],l:'join'}
+];
+
+const D=[
+ [['អាន​មេរៀន 1 ដល់ 3 ហើយ​សាក Practice mode 10 នាទី','Read lessons 1 to 3 and try practice mode for 10 minutes'],'start'],
+ [['អាន​មេរៀន 4។ ភ្ជាប់​ផ្លូវ 3 ក្នុង Practice mode','Read lesson 4. Join 3 roads in practice mode'],'join'],
+ [['ពិនិត្យ​ផ្លូវ​នៅ​ជុំវិញ​ផ្ទះ​អ្នក៖ ឈ្មោះ និង​ព្រួញ','Check the names and arrows of roads around your home'],'name'],
+ [['កែ​អ្វី​តូច​មួយ​ដែល​អ្នកដឹង​ច្បាស់ ហើយ Save ឬ​ផ្ញើ​ពិនិត្យ','Fix one small thing you know for sure, then save it or send it for review'],'check'],
+ [['រក​កំហុស 6 លើ​ផែនទី​ភូមិ','Find the 6 mistakes on the village map'],'#practice'],
+ [['បើកបរ​ផ្លូវ​ថ្មី​មួយ​ដោយ​បើក Waze រួច​មើល​តំបន់​កែ​ថ្មី','Drive one new road with Waze open, then look at your new area'],'area'],
+ [['ធ្វើការ​កែ​ល្អ 5 ហើយ​សុំ​អ្នកជំនាញ​ម្នាក់​មើល','Make 5 good edits and ask an experienced editor to look'],'grow']
+];
+
+const C=[
+ ['ចុង​ទាំងពីរ​មាន​ចំណុច​មូល​ត្រង់កន្លែង​ភ្ជាប់','Both ends show a round dot where they join'],
+ ['ផ្លូវ​មានឈ្មោះ​ពី​ស្លាក ឬ None ហើយ City ត្រូវ','The road has a name from a sign, or None, and the right City'],
+ ['ទិស​ផ្លូវត្រូវ​នឹង​ផ្លូវ​ពិត','The direction matches the real road'],
+ ['ព្រួញ​បត់​បើក លើកលែងតែ​កន្លែង​មាន​ស្លាក​ហាម','Turn arrows are open, except where a sign forbids it'],
+ ['ប្រភេទ​ផ្លូវត្រូវ ហើយ​ផ្លូវ​ដី​ធីក Unpaved','The type is right, and dirt roads have Unpaved ticked'],
+ ['ល្បឿន​មក​ពី​ស្លាក គិតជា km/h ឬ​ទុក​ទទេ','The speed is from a sign, in km/h, or left empty'],
+ ['ស្ពាន​គ្មាន​ចំណុច​មូល​ជាមួយ​ផ្លូវ​ខាងក្រោម','A bridge has no round dot with the road below'],
+ ['ខ្ញុំ​សរសេរ​ថា​អ្វី​ខុស និង​ដឹង​ដោយ​របៀបណា','I wrote what was wrong and how I know']
+];
+
+const H=[
+ ['join',['ផ្លូវ​មិន​ភ្ជាប់គ្នា','Roads not joined']],['name',['ឈ្មោះ​ផ្លូវ','Street name']],['turns',['ទិស​ផ្លូវ ឬ​ការ​បត់','Direction or turns']],['types',['ប្រភេទ​ផ្លូវ ឬ​ច្រក​តូច','Road type or alley']],['speed',['ល្បឿន​កំណត់','Speed limit']],['place',['ទីកន្លែង','Place']],['review',['សំណើ​របស់ខ្ញុំ​កំពុង​រង់ចាំ','My suggestion is waiting']],['other',['ផ្សេងទៀត','Something else']]
+];
+
+// Cambodia rules. s: 0 use now, 1 old and needs checking, 2 not settled
+const R=[
+ [0,['មិន​ស្គាល់ឈ្មោះ​ផ្លូវ','Unknown street name'],['ត្រង់ Street ជ្រើស None។ កុំ​បង្កើត​ឈ្មោះ។','Choose None for Street. Do not make one up.']],
+ [1,['កម្រិត​ចាក់សោ','Lock levels'],['ប្រកាស​ឆ្នាំ 2019៖ Street 1, Primary Street 2 ឬ 3, Minor Highway 4, Major Highway និង Freeway 5។','From a 2019 post: Street 1, Primary Street 2 or 3, Minor Highway 4, Major Highway and Freeway 5.']],
+ [1,['ផ្លូវ​កំពុង​សាងសង់','Roads being built'],['ឆ្នាំ 2019 អ្នក​កែ​កម្រិតខ្ពស់​រក្សា​វា​ឱ្យ​លាក់​ពី​អ្នកបើកបរ។ កុំ​គូរ​វា​ជា Street មុន​ពេល​បើក​ឱ្យ​ប្រើ។','In 2019, senior editors kept these hidden from drivers. Do not draw one as a Street before it opens.']],
+ [2,['ច្រក​ម៉ូតូ','Motorbike alleys'],['Passageway ឬ​ប្រភេទ​ផ្សេង? សួរ​មុន​ពេល​ដាក់។','Passageway, or another type? Ask before you set it.']],
+ [2,['ឈ្មោះ​ផ្លូវជាតិ','National road names'],['ផែនទី​ឥឡូវ​ប្រើ​ច្រើនបែប ដូចជា NHway និង Nr។ កុំ​ប្ដូរ​មុន​មានការ​សម្រេច។','The map now mixes forms such as NHway and Nr. Do not change them until this is settled.']],
+ [2,['អក្សរខ្មែរ​ក្នុង​ឈ្មោះ​ផ្លូវ','Khmer script in street names'],['មិនទាន់​មានច្បាប់​សរសេរ។ ធ្វើតាម​ផ្លូវ​នៅ​ជុំវិញ ហើយ​សួរ។','No written rule yet. Follow the roads around it, and ask.']],
+ [2,['ផ្លូវ​គ្មាន​ស្លាក​ល្បឿន','Roads with no speed sign'],['ទុក​ទទេ​សិន។ កុំ​ដាក់លេខ​ទូទៅ។','Leave it empty for now. Do not fill in a general number.']]
+];
+const RS=[['ប្រើ​ឥឡូវ','Use now'],['ចាស់ ត្រូវ​បញ្ជាក់','Old, please confirm'],['មិនទាន់​សម្រេច','Not settled']];
+
+const T=[ // road types: colour, dash, name, when
+ ['#fff',0,'Street',['ផ្លូវ​ធម្មតា​ក្នុង​ភូមិ បុរី ឬ​សង្កាត់','Normal road in a village, housing area or neighbourhood']],
+ ['#F4C430',0,'Primary Street',['ផ្លូវ​សំខាន់​ក្នុង​ទីប្រជុំជន','Important road in a town']],
+ ['#4FA35B',0,'Minor Highway',['ផ្លូវ​ធំ​រវាង​តំបន់។ ច្រើន​ចាក់សោ','Larger road between areas. Often locked']],
+ ['#3E7CC2',0,'Major Highway',['ផ្លូវ​ជា​តិ​ធំៗ។ ច្រើន​ចាក់សោ','Main national roads. Often locked']],
+ ['#7A55B5',0,'Freeway',['ផ្លូវ​ល្បឿន​លឿន','Expressway']],
+ ['#8FA9BC',0,'Passageway',['ផ្លូវ​ចង្អៀត។ នៅ​កម្ពុជា សួរ​មុន​ប្រើ','Narrow way. In Cambodia, ask before using']],
+ ['#9A8F80',1,'Walking Trail',['សម្រាប់​តែ​អ្នកថ្មើរជើង។ គ្មាន​យានយន្ត​ណា​ទៅ​បាន','For walkers only. No vehicle is sent here']]
+];
+const K=[
+ ['Ctrl+Z',['លុបចោល​ការ​កែ​ចុងក្រោយ','Undo']],['Ctrl+Shift+Z',['ធ្វើវិញ','Redo']],['Ctrl+S',['រក្សាទុក','Save']],['F',['ស្វែងរក​ទីកន្លែង','Search']],
+ ['I',['គូរ​ផ្លូវ','Draw a road']],['O',['គូរ​វង់មូល','Draw a roundabout']],['E',['កែ​ឈ្មោះ និង​អាសយដ្ឋាន','Edit the address']],['R',['ប្ដូរ​ទិស​ផ្លូវ','Change direction']],
+ ['W',['បើក​ការ​បត់​ទាំងអស់','Allow all turns']],['Q',['បិទ​ការ​បត់​ទាំងអស់','Close all turns']],['Shift+Z',['បង្ហាញ​ការ​បត់​ដែល​បិទ','Show closed turns']],
+ ['D',['លុប​ចំណុច​ក្រោម​ម៉ៅ​ស៍','Delete the point under the mouse']],['Ctrl+↑ / Ctrl+↓',['លើក ឬ​បន្ថយ Elevation','Raise or lower Elevation']],['Ctrl+A',['ជ្រើស​ផ្លូវ​ទាំងមូល','Select the whole street']],
+ ['Alt+P',['ចម្លង​តំណ​ទៅ​កន្លែង​នេះ','Copy the link to this spot']],['L',['បើក​ស្រទាប់','Open layers']],['Shift+I',['រូបភាព​ពីលើ​អាកាស','Photo from above']],['Shift+G',['ចំណុច GPS','GPS points']],
+ ['Shift+D',['បង្ហាញផ្លូវ​គ្មាន​ឈ្មោះ','Show roads with no name']],['Shift+E',['តំបន់​ដែល​អ្នក​កែ​បាន','Your editable area']],['Shift+U',['របាយការណ៍​ពី​អ្នកបើកបរ','Drivers’ reports']],['Shift+P',['បញ្ហា​ផែនទី','Map problems']],['] / [',['បញ្ហា​បន្ទាប់ ឬមុន','Next or previous issue']],['Shift+↑ / Shift+↓',['ពង្រីក ឬ​បង្រួម','Zoom in or out']]
+];
+const W=[
+ ['Segment',['កំណាត់ផ្លូវ៖ ផ្នែក​មួយ​របស់​ផ្លូវ ពី​ចំណុចប្រសព្វ​មួយ​ទៅ​មួយ','One piece of road, from junction to junction']],
+ ['Node, junction',['ចំណុចប្រសព្វ៖ ចំណុច​មូល​ត្រង់​ផ្លូវ​ភ្ជាប់គ្នា','The round dot where roads join']],
+ ['Turn',['ការ​បត់​ពី​ផ្លូវ​មួយ​ទៅ​ផ្លូវ​មួយទៀត','Going from one road into another']],
+ ['Two way / One way',['ផ្លូវ​ទ្វេ​ទិស / ផ្លូវ​ឯកទិស','Traffic both ways, or one way only']],
+ ['Dead end',['ផ្លូវទាល់','A road that goes nowhere further']],
+ ['Unpaved',['ផ្លូវ​ដី','A dirt road']],
+ ['Lock level',['កម្រិត​ចាក់សោ៖ កម្រិតទាប​បំផុត​ដែល​អាច​កែ​ផ្លូវ​នេះ','The lowest level that may edit this road']],
+ ['Elevation',['កម្ពស់​ផ្លូវ​ធៀប​នឹង​ផ្លូវ​ដែល​វា​ឆ្លង','Height compared with the road it crosses']],
+ ['Suggestion',['សំណើ៖ ការ​កែ​ដែល​រង់ចាំ​អ្នកពិនិត្យ','An edit that waits for a reviewer']],
+ ['Update Request (UR)',['របាយការណ៍​ពី​អ្នកបើកបរ','A report from a driver']],
+ ['Map Problem (MP)',['បញ្ហា​ដែល Waze រក​ឃើញ​ពី GPS','A problem Waze found from GPS']],
+ ['Place',['ទីកន្លែង ដូចជា​ហាង ផ្សារ ឬវត្ត','A shop, market, pagoda and so on']],
+ ['Permalink',['តំណ​ទៅ​កន្លែង​មួយ​លើ​ផែនទី','A link to one spot on the map']],
+ ['Tile build',['ពេល​ដែល​ផែនទី​ថ្មី​ទៅដល់​អ្នកបើកបរ','When the new map reaches drivers']],
+ ['Local Champ',['អ្នកដឹកនាំ​សហគមន៍​កែ​ផែនទី​ក្នុង​ប្រទេស','The community leader for a country']]
+];
+const A=[
+ [['ហេតុអ្វី​ផ្លូវ​ខ្ញុំ​គូរ​មិនទាន់​ចេញ​ក្នុង Waze?','Why is my road not in Waze yet?'],['បើ​អ្នក Save រួច វា​រង់ចាំ​ការ​ធ្វើ​បច្ចុប្បន្នភាព​ផែនទី។ មើល​ប្រអប់ Tile build។ បើ​អ្នក​ផ្ញើ​សំណើ វា​រង់ចាំ​អ្នកពិនិត្យ​ជាមុន។','If you saved it, it waits for the next map update. Look at the Tile build box. If you sent a suggestion, a reviewer must look first.'],'area'],
+ [['សំណើ​ខ្ញុំ​រង់ចាំ​យូរ។ ធ្វើអ្វី?','My suggestion has waited a long time. What can I do?'],['ពិនិត្យ​ថា​ហេតុផល​ច្បាស់ រួច​ផ្ញើ​តំណ​ក្នុង​ក្រុម ហើយ​សុំ​គេ​មើល។ ប្រើ​កម្មវិធី​សរសេរ​សារ​ក្នុង​ទំព័រ​ឧបករណ៍។','Check that your reason is clear, then send the link to the group and ask. The message helper is under Tools.'],'check'],
+ [['ខ្ញុំ​ធ្វើខុស​ហើយ Save បាត់។ ធ្វើអ្វី?','I saved a mistake. What now?'],['កែ​វា​វិញ​ភ្លាម បើ​អ្នកដឹង​របៀប។ បើ​មិនដឹង ផ្ញើ​តំណ​ក្នុង​ក្រុម​ហើយ​ប្រាប់​ត្រង់ៗ។ គ្រប់គ្នា​ធ្លាប់​ខុស។','Put it right at once if you know how. If not, send the link to the group and say so. Everyone has done it.'],'simple'],
+ [['ខ្ញុំ​កែ​តាម​ទូរស័ព្ទ​បានទេ?','Can I edit on a phone?'],['កុំព្យូទ័រ​ស្រួល​ជាង​ឆ្ងាយ​សម្រាប់​កែ​ផ្លូវ។ លើ​ទូរស័ព្ទ អ្នក​អាច​រាយការណ៍​បញ្ហា​ក្នុង Waze ហើយ​បើកបរ​ដើម្បី​បាន​តំបន់​កែ។','A computer is far better for editing roads. On a phone, report problems in Waze and drive to gain editing area.'],'start'],
+ [['តំបន់​ខ្ញុំ​គ្មាន​ផ្លូវ​សោះ។ ចាប់ផ្តើម​ពីណា?','My area has no roads at all. Where do I start?'],['ចាប់ពី​ផ្លូវ​ធំ​ដែល​មានស្រាប់ រួច​គូរ​ចេញ​មក​ក្រៅ​ម្ដង​មួយ​ផ្លូវ។ ផ្លូវ​ដែល​មិន​ជាប់​ផ្លូវ​ធំ អ្នកបើកបរ​ទៅ​មិនដល់​ទេ។','Start at a main road that is there and work outwards, one road at a time. A road joined to nothing cannot be reached.'],'join'],
+ [['រូបភាព​មិន​ច្បាស់ ឬ​ចាស់។ ធ្វើអ្វី?','The photo is blurred or old. What can I do?'],['ចុច L ហើយ​សាក​រូបភាព​បន្ថែម​ផ្សេងទៀត។ មើល​ចំណុច GPS។ បើ​នៅ​មិន​ច្បាស់ កុំ​គូរ។','Press L and try another photo layer. Look at the GPS points. If it is still unclear, do not draw.'],'setup'],
+ [['អ្នកណា​យល់ព្រម​សំណើ​ខ្ញុំ?','Who approves my suggestion?'],['អ្នក​កែ​ដែល​មានកម្រិត​គ្រប់គ្រាន់ ហើយ​មាន​តំបន់​នោះ។ នៅ​កម្ពុជា​មាន​អ្នកពិនិត្យ​តិច ដូច្នេះ​សំណើ​ច្បាស់​ជួយ​គេ​បាន​ច្រើន។','An editor with a high enough level who covers that area. Cambodia has few reviewers, so a clear suggestion helps a lot.'],'review'],
+ [['ខ្ញុំ​ចង់បាន​គ្រូ​ណែនាំ​ម្នាក់','I would like a mentor'],['សួរ​ក្នុង​ក្រុម​ជាមុន។ Waze ក៏​មាន​សំណុំ​បែបបទ​សុំ​គ្រូ​ណែនាំ​ជា​ភាសាអង់គ្លេស​ដែរ។ តំណ​នៅ​ខាងក្រោម។','Ask the group first. Waze also has a mentor request form in English. The link is below.'],'grow']
+];
+const X=[
+ ['https://www.waze.com/editor',['កម្មវិធី​កែ​ផែនទី Waze','Waze Map Editor']],
+ ['https://www.waze.com/discuss/t/waze-academy-courses/379744',['Waze Academy៖ វគ្គសិក្សា​ឥតគិតថ្លៃ','Waze Academy: free courses']],
+ ['https://www.waze.com/discuss/t/resources-for-new-editors/379699',['ឯកសារ​សម្រាប់​អ្នក​កែ​ថ្មី','Resources for new editors']],
+ ['https://support.google.com/waze/answer/14324943',['របៀប​ផ្ញើ​សំណើ','How to suggest an edit']],
+ ['https://support.google.com/waze/answer/6264191?hl=en',['កម្រិត និង​តំបន់​កែ','Levels and editing area']],
+ ['https://www.waze.com/discuss/t/new-waze-editor-ask-for-a-mentor/379687',['សុំ​គ្រូ​ណែនាំ','Ask for a mentor']],
+ ['https://www.waze.com/discuss/c/editors/cambodia/4161',['វេទិកា​កម្ពុជា​នៅ Waze Discuss','Cambodia section of Waze Discuss']]
+];
+
+// ---------- state ----------
+const KEY='wkh1', $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let S={lang:'km',done:[],days:[],ticks:[],found:[],quiz:{i:0,ok:0,pick:null},help:{type:'join',place:'',link:'',saw:''},find:'',cat:'all',joined:false};
+const merge=d=>{if(d&&typeof d=='object')for(const k in S)if(d[k]!==undefined&&typeof d[k]==typeof S[k])S[k]=d[k]};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const i18n=p=>p[S.lang=='km'?0:1];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const t=p=>esc(i18n(p)).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+const num=n=>S.lang=='km'?String(n).replace(/\d/g,d=>'០១២៣៤៥៦៧៨៩'[d]):String(n);
+const TG='https://t.me/+84jiQtXRR2Y0OWQ1',tgb=(p,c='b')=>`<a class="btn ${c}" href="${TG}" target="_blank" rel="noopener">${t(p)}</a>`;
+const calm=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const U={
+ nav:[['home',['មេរៀន','Lessons']],['practice',['អនុវត្ត','Practice']],['tools',['ឧបករណ៍','Tools']],['find',['ស្វែងរក','Look up']]],
+ h1:['រៀន​កែ​ផែនទី Waze','Learn to edit the Waze map'],
+ intro:['ផ្លូវ​មួយ​ដែល​អ្នក​ភ្ជាប់​ត្រឹមត្រូវ ជួយ​អ្នកបើកបរ​គ្រប់គ្នា​ដែល​មក​ក្រោយ។ មេរៀន​ខ្លី 16 ក្នុង​មួយ​មេរៀន​ប្រហែល​មួយ​នាទី។','One road joined well helps every driver who comes after you. Sixteen short lessons, about a minute each.'],
+ drag:['សាកមើល៖ អូស​ចុង​ផ្លូវ​ដី​ទៅ​ភ្ជាប់នឹង​ផ្លូវ​ធំ។','Try it: drag the end of the dirt road onto the main road.'],
+ joined:['ភ្ជាប់​ហើយ! ឥឡូវ​ឡាន​ទៅមុខ​បាន​ហើយ។ នេះ​ជា​ការ​កែ​ដែល​ផែនទី​យើង​ត្រូវការ​បំផុត។','Joined! Now the car can get through. This is the edit our map needs most.'],
+ near:['ជិត​ហើយ។ អូស​បន្តិចទៀត រហូតដល់​ប៉ះ​ផ្លូវ​ធំ។','Nearly. Drag a little more, until it touches the main road.'],
+ joinbtn:['ភ្ជាប់​ឱ្យ​ខ្ញុំ','Join it for me'],again:['សាក​ម្ដងទៀត','Try again'],
+ go:['ចាប់ផ្តើម​មេរៀន​ទី 1','Start lesson 1'],cont:['បន្តមេរៀន','Carry on'],
+ lessons:['មេរៀន​តាម​បណ្តោយ​ផ្លូវ','Lessons along the road'],lsub:['គោល​គីឡូម៉ែត្រ​ក្លាយជា​ពណ៌ក្រហម ពេល​អ្នកឆ្លើយ​ត្រូវ។','A kilometre stone turns red when you answer its question right.'],
+ of:['ចប់ {a} ក្នុង {b}','{a} of {b} done'],back:['មេរៀន​ទាំងអស់','All lessons'],mist:['កំហុស​ញឹកញាប់','Common mistake'],now:['ធ្វើ​ឥឡូវ','Do it now'],ask:['សំណួរ​មួយ','One question'],
+ right:['ត្រូវហើយ។','Right.'],wrong:['មិនទាន់​ត្រូវ​ទេ។','Not quite.'],retry:['ឆ្លើយ​ម្ដងទៀត','Answer again'],prev:['មុន','Back'],next:['បន្ទាប់','Next'],fin:['ទៅ​អនុវត្ត','Go to practice'],
+ ftitle:['រក​កំហុស 6 ក្នុង​ភូមិ​នេះ','Find the 6 mistakes in this village'],fsub:['ចុច​លើ​កន្លែងណា​ដែល​អ្នក​គិតថា​ខុស។','Press any spot that looks wrong.'],fn:['រកឃើញ {a} ក្នុង {b}','{a} of {b} found'],fine:['កន្លែង​នេះ​ត្រឹមត្រូវ។ សាក​កន្លែង​ផ្សេង។','This spot is fine. Try another.'],fall:['រក​ឃើញ​ទាំងអស់! ភ្នែក​អ្នក​ដូច​អ្នកពិនិត្យ​ហើយ។','All found! You have a reviewer’s eye.'],show:['បង្ហាញ​មួយ','Show me one'],reset:['ចាប់ផ្តើម​ឡើងវិញ','Start again'],read:['អាន​មេរៀន','Read the lesson'],spot:['កន្លែង','Spot'],
+ qtitle:['ស្ថានភាព​ពិត 12','12 real situations'],qsub:['ជ្រើស​ចម្លើយ​មួយ។ ការ​ពន្យល់​លេចឡើង​ភ្លាម។','Choose an answer. The reason shows straight away.'],qn:['សំណួរ {a} ក្នុង {b}','Question {a} of {b}'],qend:['អ្នកឆ្លើយ​ត្រូវ {a} ក្នុង {b}','You got {a} of {b} right'],qgood:['ល្អ​ណាស់។ ឥឡូវ​យក​វា​ទៅ​ប្រើលើ​ផែនទី​ពិត។','Well done. Now use it on the real map.'],qmore:['អាន​មេរៀន​ដែល​អ្នកឆ្លើយ​ខុស រួច​សាក​ម្ដងទៀត។','Read the lessons for the ones you missed, then try again.'],result:['មើល​លទ្ធផល','See the result'],
+ dtitle:['7 ថ្ងៃ​ដំបូង​របស់​អ្នក','Your first 7 days'],dsub:['ប្រហែល 15 នាទី​ក្នុង​មួយថ្ងៃ។ ការ​ធីក​រក្សាទុក​ក្នុង​ទូរស័ព្ទ​នេះ​ប៉ុណ្ណោះ។','About 15 minutes a day. Your ticks stay on this phone only.'],day:['ថ្ងៃទី','Day'],
+ ctitle:['ពិនិត្យ​មុន​ផ្ញើ','Check before you send'],csub:['ប្រើ​វា​សម្រាប់​ផ្លូវ​នី​មួយៗ។','Use it for each road.'],cok:['រួចរាល់។ អ្នក​អាច Save ឬ​ផ្ញើ​បាន។','All set. You can save or send it.'],clr:['លុប​ធីក សម្រាប់​ផ្លូវ​បន្ទាប់','Clear for the next road'],
+ htitle:['សុំ​ជំនួយ​ឱ្យ​បាន​ចម្លើយ​លឿន','Ask for help and get a quick answer'],hsub:['បំពេញ​ខាងក្រោម រួច​ចម្លង​សារ​ទៅ​ដាក់​ក្នុង​ក្រុម។ ទំព័រ​នេះ​មិន​ផ្ញើ​អ្វី​ដោយខ្លួនឯង​ទេ។','Fill this in, then copy the message into the group. This page sends nothing by itself.'],
+ hty:['អំពីអ្វី?','What is it about?'],hpl:['នៅឯណា?','Where is it?'],hpe:['ឧ. ភូមិ សង្កាត់ ខេត្ត','For example village, commune, province'],hli:['តំណ​ផែនទី','Map link'],hle:['ចុច Alt+P ក្នុង​កម្មវិធី​កែ​ផែនទី រួច​បិទភ្ជាប់​នៅ​ទីនេះ','Press Alt+P in the map editor, then paste it here'],hsa:['អ្នក​ឃើញ​អ្វី ហើយ​ដឹង​ដោយ​របៀបណា?','What did you see, and how do you know?'],
+ nolink:['ភ្លេច​តំណ? បើ​គ្មាន​តំណ អ្នកជួយ​ពិបាក​រក​កន្លែង​នោះ។','No link yet? Without it, helpers struggle to find the spot.'],copy:['ចម្លង​សារ','Copy the message'],copied:['ចម្លង​ហើយ។ បិទភ្ជាប់​ក្នុង​ក្រុម។','Copied. Paste it into the group.'],nocopy:['ចម្លង​មិនបាន។ សូម​ចុច​ឱ្យ​ជាប់​លើ​សារ ដើម្បី​ចម្លង​ដោយដៃ។','Could not copy. Press and hold the message to copy it by hand.'],
+ rtitle:['ច្បាប់​សម្រាប់​កម្ពុជា រហូតមកដល់​ពេលនេះ','Rules for Cambodia so far'],rsub:['កម្ពុជា​មិនទាន់​មាន​ទំព័រ​ច្បាប់​ផ្លូវការ​ទេ។ បញ្ជី​នេះ​បង្ហាញ​អ្វី​ដែល​រក​ឃើញ​នៅ​ថ្ងៃទី 25 ធ្នូ 2026។ បើ​សង្ស័យ សួរ​អ្នក​កែ​កម្រិតខ្ពស់។','Cambodia has no official page of rules yet. This list shows what was found on 25 December 2026. When in doubt, ask a senior editor.'],
+ stitle:['ស្វែងរក','Look up'],ph:['វាយ​ពាក្យ ឧ. ស្ពាន, None, Ctrl','Type a word, such as bridge, None or Ctrl'],cats:[['all',['ទាំងអស់','All']],['type',['ប្រភេទ​ផ្លូវ','Road types']],['faq',['សំណួរ','Questions']],['key',['គ្រាប់ចុច​រហ័ស','Shortcuts']],['word',['ពាក្យ','Words']]],none:['រក​មិនឃើញ។ សាក​ពាក្យ​ខ្លី​ជាង​នេះ ឬ​ភាសា​មួយទៀត។','Nothing found. Try a shorter word, or the other language.'],
+ xtitle:['តំណ​ផ្លូវការ​របស់ Waze','Official Waze links'],xsub:['ភាគច្រើន​ជា​ភាសាអង់គ្លេស។','Mostly in English.'],
+ tg:['សហគមន៍ Waze កម្ពុជា នៅ Telegram','Waze Cambodia community on Telegram'],tsub:['សួរ​សំណួរ សុំ​គេ​មើល​ការ​កែ​របស់​អ្នក ហើយ​ជួយ​អ្នកថ្មី។','Ask questions, have your edits looked at, and help newcomers.'],tgo:['ចូល​ក្រុម Telegram','Join on Telegram'],topen:['បើក​ក្រុម Telegram','Open the Telegram group'],
+ foot:['នេះ​ជា​ទំព័រ​ណែនាំ​របស់​សហគមន៍ មិនមែន​ធ្វើ​ដោយ Waze និង​មិនមែន​ជា​ទំព័រ​ផ្លូវការ​ទេ។ ពិនិត្យ​ជាមួយ​កម្មវិធី​កែ​ផែនទី នៅ​ថ្ងៃទី 25 ធ្នូ 2026។ Waze អាច​ប្ដូរ​ប៊ូតុង និង​ច្បាប់។','A community guide. It is not made by Waze and is not an official page. Checked against the map editor on 25 December 2026. Waze may change its buttons and rules.']
+};
+const f=(p,a,b)=>t(p).replace('{a}',a).replace('{b}',b);
+
+// ---------- drawing helpers ----------
+const pth=(d,c,w,x='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
+const rd=(d,c='#fff',w=11)=>pth(d,'#7C8A80',w+4)+pth(d,c,w);
+const dot=(x,y,r=7)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#15241A" stroke-width="3"/>`;
+const arr=(x,y,a,c)=>`<g transform="translate(${x} ${y}) rotate(${a})"><circle r="10" fill="${c}"/><path d="M-4 1 L0 -5 L4 1 M0 -4 V6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+const sign=(x,y,n)=>`<g transform="translate(${x} ${y})"><path d="M0 14V34" stroke="#5B6660" stroke-width="4"/><circle r="17" fill="#fff" stroke="#C4302B" stroke-width="5"/><text y="6" text-anchor="middle" font-size="17" font-weight="700" fill="#15241A">${n}</text></g>`;
+const tag=(x,y,s,c='#15241A',w=0)=>{w=w||s.length*8.2+16;return`<g transform="translate(${x} ${y})"><rect x="${-w/2}" y="-13" width="${w}" height="26" rx="6" fill="${c}"/><text y="5" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${s}</text></g>`};
+const palm=(x,y,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 0C2 -14 -2 -28 0 -42" stroke="#7A5533" stroke-width="5" fill="none" stroke-linecap="round"/><g fill="#174F2B">${[-80,-45,-12,20,55,90,130,-130,180].map(a=>`<path transform="translate(0 -44) rotate(${a})" d="M0 0C5 -8 5 -16 0 -23C-5 -16 -5 -8 0 0"/>`).join('')}</g></g>`;
+const hut=(x,y,k=1,r='#A8452C')=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M-14 0V14M14 0V14M0 0V14" stroke="#6B4A2E" stroke-width="3.5"/><rect x="-18" y="-14" width="36" height="15" fill="#E9C68E"/><rect x="-4" y="-9" width="9" height="10" fill="#7A5533"/><path d="M-25 -12L-12 -29H12L25 -12Z" fill="${r}"/></g>`;
+const plot=(d,c)=>`<path d="${d}" fill="${c}"/>`;
+const mk=ok=>`<svg class="mk" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="11" fill="${ok?'#1F6B3A':'#C4302B'}"/><path d="${ok?'M6 11.5l3.5 3.5L16 8':'M7 7l8 8M15 7l-8 8'}" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const pin=(x,y,c='#C4302B',s='')=>`<g transform="translate(${x} ${y})"><path d="M0 0C-5 -10 -15 -15 -15 -27A15 15 0 0 1 15 -27C15 -15 5 -10 0 0Z" fill="${c}" stroke="#fff" stroke-width="2.5"/>${s||'<circle cy="-27" r="5.5" fill="#fff"/>'}</g>`;
+const tuk=`<g><ellipse cx="0" cy="17" rx="24" ry="4" fill="#00000030"/><path d="M-20 -13H9L15 2H20V12H-22V-6Z" fill="#C4302B"/><path d="M-24 -17H11" stroke="#15241A" stroke-width="5" stroke-linecap="round"/><path d="M-16 -11H-3V0H-16ZM1 -11H7L11 0H1Z" fill="#DDF1F5"/><path d="M-22 5H20" stroke="#F4C430" stroke-width="3"/><circle cx="-13" cy="13" r="6" fill="#15241A"/><circle cx="13" cy="13" r="6" fill="#15241A"/><circle cx="-13" cy="13" r="2" fill="#fff"/><circle cx="13" cy="13" r="2" fill="#fff"/></g>`;
+const stone=(n,done)=>`<svg class="stone" viewBox="0 0 50 62" aria-hidden="true"><path d="M7 58V25A18 18 0 0 1 43 25V58Z" fill="#fff" stroke="#15241A" stroke-width="2.5"/><path d="M7 27V25A18 18 0 0 1 43 25V27Z" fill="${done?'#C4302B':'#DCE3DD'}" stroke="#15241A" stroke-width="2.5"/><path d="M3 58H47" stroke="#15241A" stroke-width="4" stroke-linecap="round"/><text x="25" y="49" fill="#15241A" text-anchor="middle" font-family="Kantumruy Pro,sans-serif" font-size="${String(n).length>1?17:20}" font-weight="700">${n}</text>${done?'<path d="M18 18l5 5 9-10" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>':''}</svg>`;
+
+// lesson pictures: [svg inside 160x130, caption, good?] , one or two each
+const P={
+ start:[['<rect width="320" height="150" fill="#15241A"/><rect x="8" y="8" width="304" height="134" rx="6" fill="#E4EFD6"/><rect x="8" y="8" width="96" height="134" fill="#fff"/>'+[34,52,70].map(y=>`<rect x="20" y="${y}" width="${y==52?50:70}" height="8" rx="4" fill="#CADBC0"/>`).join('')+'<rect x="16" y="102" width="80" height="26" rx="6" fill="#1F6B3A"/><text x="56" y="119" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">Practice</text>'+rd('M112 96C170 80 220 110 300 84')+rd('M200 16V94')+dot(200,94),['ផ្ទាំង​ព័ត៌មាន​នៅ​ឆ្វេង ផែនទី​នៅ​ស្តាំ','Details on the left, the map on the right'],null,320,150]],
+ setup:[[sign(50,48,40)+tag(112,48,'40 mph','#C4302B')+rd('M-10 108H170'),['ខុស៖ នៅជា mph','Wrong: still in mph'],0],[sign(50,48,40)+tag(112,48,'40 km/h','#1F6B3A')+rd('M-10 108H170'),['ត្រូវ៖ Metric','Right: Metric'],1]],
+ area:[[plot('M20 75C10 30 90 10 150 22C230 10 250 60 235 100C215 145 120 140 70 132C40 126 22 105 20 75Z','#F8E08E')+rd('M-10 84C80 60 170 100 330 70')+rd('M270 -10V74','#3E7CC2')+dot(270,74)+tag(120,120,'Save','#1F6B3A')+tag(240,122,'Send for review','#0F5C8C')+`<g transform="translate(110 72)">${tuk}</g>`,['ពណ៌លឿង៖ តំបន់​ដែល​អ្នក​កែ​បាន','Yellow: the area you can edit'],null,320,150]],
+ join:[[rd('M-10 96H170','#F4C430',13)+rd('M80 -10V66')+'<circle cx="80" cy="78" r="17" fill="none" stroke="#C4302B" stroke-width="3" stroke-dasharray="5 5"/>',['ខុស៖ នៅ​ឃ្លាត​បន្តិច','Wrong: a small gap'],0],[rd('M-10 96H170','#F4C430',13)+rd('M80 -10V92')+dot(80,96),['ត្រូវ៖ មាន​ចំណុច​មូល','Right: a round dot'],1]],
+ name:[[rd('M-10 88C50 60 110 90 170 50','#E0463F')+tag(80,30,'?','#C4302B',34),['ខុស៖ អាសយដ្ឋាន​ទទេ','Wrong: empty address'],0],[rd('M-10 88C50 60 110 90 170 50')+tag(80,30,'None','#1F6B3A'),['ត្រូវ៖ Street ជា None','Right: Street is None'],1]],
+ turns:[[rd('M-10 96H170')+rd('M80 -10V92')+dot(80,96)+arr(46,66,-90,'#C4302B')+arr(114,66,90,'#C4302B'),['បិទ៖ គ្មាន​នរណា​បត់​បាន','Shut: nobody can turn'],0],[rd('M-10 96H170')+rd('M80 -10V92')+dot(80,96)+arr(46,66,-90,'#1F6B3A')+arr(114,66,90,'#1F6B3A'),['បើក៖ បត់​បាន​ទាំងពីរ​ខាង','Open: both turns work'],1]],
+ types:[[rd('M-10 40H330','#3E7CC2',16)+rd('M-10 112H330','#F4C430',13)+rd('M70 40V112')+rd('M230 40V112')+pth('M70 76H230','#7C8A80',11)+pth('M70 76H230','#8FA9BC',7)+hut(150,64,.7)+hut(110,102,.6)+hut(195,102,.6)+tag(278,18,'Highway','#255F9C')+tag(278,137,'Primary','#7A5C00')+tag(33,76,'Street','#5B6660'),['ខ្សែ​ស្តើង​ពណ៌ប្រផេះ​ខៀវ​នៅ​កណ្ដាល ជា Passageway','The thin blue-grey line in the middle is a Passageway'],null,320,150]],
+ speed:[[rd('M-10 104H170')+'<text x="80" y="62" text-anchor="middle" font-size="46" font-weight="700" fill="#C4302B">?</text>',['ខុស៖ ស្មាន​លេខ','Wrong: a guessed number'],0],[rd('M-10 104H170')+sign(80,42,60),['ត្រូវ៖ អាន​ពី​ស្លាក','Right: read from the sign'],1]],
+ check:[[rd('M-10 100H330','#F4C430',13)+rd('M160 -10C150 30 170 60 160 96')+dot(160,100)+arr(126,72,-90,'#1F6B3A')+arr(194,72,90,'#1F6B3A')+tag(218,28,'None','#1F6B3A')+tag(98,28,'Two way','#1F6B3A'),['ភ្ជាប់ មានឈ្មោះ ទ្វេ​ទិស ហើយ​បត់​បាន','Joined, named, two-way, and the turns are open'],null,320,150]],
+ simple:[[rd('M-10 100L20 84L34 92L52 66L68 74L88 48L104 58L126 30L170 20')+[[20,84],[34,92],[52,66],[68,74],[88,48],[104,58],[126,30]].map(a=>dot(...a,4)).join(''),['ខុស៖ ចំណុច​ច្រើនពេក','Wrong: too many points'],0],[rd('M-10 100C40 86 90 40 170 20')+dot(62,72,4),['ត្រូវ៖ រលូន ចំណុច​តិច','Right: smooth, few points'],1]],
+ bridge:[[rd('M-10 66H170')+rd('M80 -10V140','#F4C430',13)+dot(80,66),['ខុស៖ ភ្ជាប់គ្នា','Wrong: joined'],0],[rd('M-10 66H170')+'<path d="M66 40H94V92H66Z" fill="#7C8A8055"/>'+rd('M80 -10V140','#F4C430',13)+pth('M66 42V90M94 42V90','#15241A',3.5)+tag(124,30,'+1','#1F6B3A')+tag(30,96,'Ground','#5B6660'),['ត្រូវ៖ ស្ពាន​ខ្ពស់​ជាង +1','Right: the bridge is one up'],1]],
+ split:[[rd('M56 -10V140','#fff',9)+rd('M100 -10V140','#fff',9)+pth('M78 -10V140','#C4302B',2.5,'stroke-dasharray="6 7"'),['ខុស៖ មានតែ​គំនូស​ថ្នាំ','Wrong: only paint between'],0],[rd('M80 -10V140','#fff',15)+pth('M80 -10V140','#B9C4BB',2.5,'stroke-dasharray="9 9"'),['ត្រូវ៖ មួយ​ខ្សែ Two way','Right: one two-way line'],1]],
+ place:[['<path d="M30 20H128V84H30Z" fill="#F2A9A0" stroke="#C4302B" stroke-width="2.5"/>'+rd('M-10 112H170'),['ខុស៖ ហាង​តូច​ជា Area','Wrong: a small shop as an Area'],0],[pin(80,72)+dot(80,98,6)+rd('M-10 114H170'),['ត្រូវ៖ Point និង​ច្រកចូល','Right: a Point, with its way in'],1]],
+ reports:[[rd('M-10 104H330','#F4C430',13)+rd('M96 -10V100')+pin(96,102,'#0F5C8C')+'<path d="M140 18H296A10 10 0 0 1 306 28V60A10 10 0 0 1 296 70H164L144 84V70H140A10 10 0 0 1 130 60V28A10 10 0 0 1 140 18Z" fill="#fff" stroke="#15241A" stroke-width="2.5"/><rect x="146" y="32" width="130" height="8" rx="4" fill="#CADBC0"/><rect x="146" y="49" width="84" height="8" rx="4" fill="#CADBC0"/>',['ម្ជុល​មួយ គឺ​អ្នកបើកបរ​ម្នាក់​កំពុង​រង់ចាំ​ចម្លើយ','One pin is one driver waiting for an answer'],null,320,150]],
+ review:[['<rect x="24" y="22" width="272" height="106" rx="10" fill="#fff" stroke="#15241A" stroke-width="2.5"/>'+rd('M40 88C90 66 120 96 176 60')+'<rect x="196" y="38" width="82" height="32" rx="7" fill="#1F6B3A"/><path d="M228 54l6 6 11-12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="196" y="80" width="82" height="32" rx="7" fill="#C4302B"/><path d="M231 90l12 12M243 90l-12 12" stroke="#fff" stroke-width="4" stroke-linecap="round"/>',['មើលរូប​ភាពជា​មុន រួច​ទើប​សម្រេច','Look at the photo first, then decide'],null,320,150]],
+ grow:[[plot('M-10 140C80 120 200 90 330 40V160H-10Z','#8CBF62')+rd('M-10 134C80 116 200 88 330 40','#BF6237',12)+[[60,1,''],[170,2,'3,000'],[272,3,'25,000']].map(([x,n,s],i)=>`<g transform="translate(${x-20} ${[62,38,4][i]}) scale(.8)">${stone(n,1).replace(/<svg[^>]*>|<\/svg>/g,'')}</g>`+(s?`<text x="${x}" y="${[0,122,92][i]}" text-anchor="middle" font-size="16" font-weight="700" fill="#15241A">${s}</text>`:'')).join(''),['កម្រិត 1, 2 និង 3 តាម​ចំនួន​ការ​កែ','Levels 1, 2 and 3 by number of edits'],null,320,150]]
+};
+
+// ---------- hero game ----------
+const line=x=>268-26*(x+10)/500; // the main road
+let end=[238,176];
+const side=e=>`M318 -10C318 70 ${e[0]+4} 70 ${e[0]} ${e[1]}`;
+const scene=()=>`<svg id="game" viewBox="0 0 480 330" role="group" aria-label="${t(U.drag)}">
+<rect width="480" height="330" fill="#7DB357"/>
+${plot('M0 0H290C296 60 230 84 214 150L0 176Z','#8FC465')}${plot('M0 60L236 40L214 118L0 132Z','#6CA54A')}${plot('M350 0H480V118L262 150C270 90 350 80 350 0Z','#A7D172')}${plot('M400 0H480V70L372 86C390 60 400 30 400 0Z','#8FC465')}${plot('M0 296L480 270V330H0Z','#6CA54A')}${plot('M210 286L480 270V330H190Z','#8FC465')}
+<g stroke="#ffffff38" stroke-width="2" fill="none"><path d="M10 86L226 66M10 108L220 92M300 122L470 92M20 312L180 304M250 304L470 292"/></g>
+<path d="M-10 268L490 242" stroke="#4A544E" stroke-width="40"/><path d="M-10 268L490 242" stroke="#fff" stroke-width="2.5" stroke-dasharray="16 14"/>
+<g id="sideR"></g>${palm(70,70,1.1)}${palm(108,152,1.25)}${palm(446,64,1.2)}${palm(398,150)}${hut(396,206,1.1)}${hut(150,60,.95,'#8E3A27')}${hut(48,214,.95)}
+<g transform="translate(436 172) scale(.95)">${stone('6',1).replace(/<svg[^>]*>|<\/svg>|<path d="M18[^>]*>/g,'')}</g>
+<g id="tuk">${tuk}</g>
+<g id="grab" tabindex="0" role="button" aria-label="${t(U.joinbtn)}"><circle r="34" fill="transparent"/><circle class="ring" r="24" fill="none" stroke="#fff" stroke-width="3"/><circle r="13" fill="#fff" stroke="#C4302B" stroke-width="6"/></g></svg>`;
+let run=0;
+function drawSide(){
+ const g=$('#sideR');if(!g)return;const j=S.joined,d=side(end);
+ g.innerHTML=pth(d,'#8A4322',30)+pth(d,'#C9703F',25)+(j?`<circle cx="${end[0]}" cy="${end[1]}" r="11" fill="#fff" stroke="#15241A" stroke-width="4"/>`:'');
+ $('#grab').setAttribute('transform',`translate(${end[0]} ${end[1]})`);$('#grab').style.display=j?'none':'';
+}
+const put=(x,y)=>$('#tuk')?.setAttribute('transform',`translate(${x} ${y-8}) scale(1.25)`);
+function drive(){
+ const me=++run,p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',`${side(end)}L430 ${line(430)}`);
+ let len=0;try{len=p.getTotalLength()}catch{}
+ if(calm()||!len)return put(420,line(420));
+ const t0=performance.now(),step=n=>{if(me!=run||!$('#tuk'))return;const k=Math.min(1,(n-t0)/2600),q=p.getPointAtLength(len*(.24+.74*k*(2-k)));put(q.x,q.y);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step);
+}
+function setJoined(v){S.joined=v;save();run++;const s=$('#saytext');
+ if(v){const x=Math.max(60,Math.min(400,end[0]));end=[x,line(x)];drawSide();drive()}else{end=[238,176];drawSide();put(306,56)}
+ s.innerHTML=t(v?U.joined:U.drag);$('#joinit').textContent=i18n(v?U.again:U.joinbtn)}
+function game(){
+ if(S.joined)end[1]=line(end[0]);drawSide();S.joined?put(420,line(420)):put(306,56);
+ const g=$('#grab'),svg=$('#game');let on=false;
+ const at=e=>{const r=svg.getBoundingClientRect(),k=480/(r.width||480);return[(e.clientX-r.left)*k,(e.clientY-r.top)*k]};
+ g.addEventListener('pointerdown',e=>{on=true;try{g.setPointerCapture(e.pointerId)}catch{};e.preventDefault()});
+ g.addEventListener('pointermove',e=>{if(!on)return;const[x,y]=at(e);end=[Math.max(60,Math.min(400,x)),Math.max(100,Math.min(line(x),y))];if(line(end[0])-end[1]<20){on=false;setJoined(true)}else drawSide()});
+ const up=()=>{if(on&&!S.joined)$('#saytext').innerHTML=t(U.near);on=false};g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up);
+ g.addEventListener('keydown',e=>{if(/^(Enter| |ArrowDown)$/.test(e.key)){e.preventDefault();setJoined(true);$('#joinit').focus()}});
+ $('#joinit').onclick=()=>setJoined(!S.joined);
+}
+
+// ---------- views ----------
+const bar=(a,b)=>`<div class="bar" aria-hidden="true"><i style="width:${100*a/b}%"></i></div>`;
+function home(){
+ const n=S.done.length,nx=L.find(l=>!S.done.includes(l.id))||L[0];
+ return`<section class="hero"><div class="in"><div><h1>${t(U.h1)}</h1><p>${t(U.intro)}</p></div><div class="scene">${scene()}</div></div></section>
+ <div class="say"><div class="in"><p id="saytext" aria-live="polite">${t(S.joined?U.joined:U.drag)}</p><div class="row"><button class="btn g" id="joinit" type="button">${t(S.joined?U.again:U.joinbtn)}</button><a class="btn" href="#lesson-${nx.id}">${t(n&&n<16?U.cont:U.go)}</a></div></div></div>
+ <section class="road"><div class="in"><h2>${t(U.lessons)}</h2><p>${t(U.lsub)}</p><div class="sum">${bar(n,16)}<b>${f(U.of,n,16)}</b></div>
+ <div class="groups">${G.map((g,i)=>`<div class="grp"><h3>${t(g[0])}</h3><p class="sm">${t(g[1])}</p><div class="stones">${L.map((l,k)=>l.g!=i?'':`<a href="#lesson-${l.id}">${stone(num(k+1),S.done.includes(l.id))}<span><b>${t(l.t)}</b></span></a>`).join('')}</div></div>`).join('')}</div></div></section>
+ <section class="sec f"><div class="in"><h2>${t(U.tg)}</h2><p>${t(U.tsub)}</p><div style="margin-top:14px">${tgb(U.tgo)}</div></div></section>`}
+const pics=id=>`<div class="pic ${P[id].length>1?'two':''}">${P[id].map(([s,c,ok,w=160,h=130])=>`<figure><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${t(c)}" font-family="Kantumruy Pro,sans-serif">${s}</svg><figcaption>${ok==null?'':mk(ok)}<span>${t(c)}</span></figcaption></figure>`).join('')}</div>`;
+const opts=(o,pick)=>o.a.map((a,i)=>`<button type="button" data-i="${i}" ${pick==null?'':'disabled'} class="${pick==null?'':i==o.k?'ok':i==pick?'no':''}">${pick!=null&&(i==o.k||i==pick)?mk(i==o.k):''}<span>${t(a)}</span></button>`).join('');
+let lp=null;
+function lesson(id){
+ const i=L.findIndex(l=>l.id==id),l=L[i];if(!l)return home();
+ return`<div class="top"><div class="in nar"><a class="back" href="#home">← ${t(U.back)}</a><div class="row" style="flex-wrap:nowrap;align-items:flex-start;gap:14px"><div style="flex:none;width:50px">${stone(num(i+1),S.done.includes(id))}</div><div><h2>${t(l.t)}</h2></div></div><p class="lead">${t(l.s)}</p></div></div>
+ <div class="in nar">${pics(id)}<ol class="steps">${l.st.map(s=>`<li><span>${t(s)}</span></li>`).join('')}</ol>
+ ${id=='check'?`<a class="btn b" href="#tools">${t(U.ctitle)}</a>`:id=='types'?`<a class="btn b" href="#find">${t(U.cats[1][1])}</a>`:id=='start'?`<a class="btn b" href="${X[0][0]}" target="_blank" rel="noopener">${t(X[0][1])}</a>`:id=='grow'?`<a class="btn b" href="${X[1][0]}" target="_blank" rel="noopener">Waze Academy</a>`:''}
+ <div class="box bad"><h3>${t(U.mist)}</h3><p>${t(l.m)}</p></div><div class="box do"><h3>${t(U.now)}</h3><p>${t(l.d)}</p></div>
+ <section class="ask" id="ask"><h3>${t(U.ask)}</h3><p>${t(l.q)}</p><div class="opts">${opts(l,lp)}</div><div aria-live="polite">${lp==null?'':`<p class="why">${t(lp==l.k?U.right:U.wrong)} ${t(l.w)}</p>${lp==l.k?'':`<button class="btn g" id="retry" type="button" style="margin-top:12px">${t(U.retry)}</button>`}`}</div></section>
+ <div class="foot">${i?`<a class="btn g" href="#lesson-${L[i-1].id}">${t(U.prev)}</a>`:'<span></span>'}${i<15?`<a class="btn" href="#lesson-${L[i+1].id}">${t(U.next)}</a>`:`<a class="btn" href="#practice">${t(U.fin)}</a>`}</div></div>`}
+
+let last=null; // last village answer
+const village=()=>{const has=i=>S.found.includes(i),R4=(d,c,w)=>rd(d,c,w);
+ return`<svg id="vill" viewBox="0 0 360 440" role="group" aria-label="${t(U.ftitle)}" font-family="Kantumruy Pro,sans-serif"><rect width="360" height="440" fill="#CFE6B4"/>
+ ${plot('M0 200L120 190V330L0 340Z','#B4D88F')}${plot('M210 0H360V120L220 130Z','#B4D88F')}${plot('M230 290H360V440H210Z','#A5CE7D')}${plot('M0 0H70V130H0Z','#A5CE7D')}
+ <path d="M-10 240C80 215 140 250 200 226S300 206 370 222" fill="none" stroke="#9CCFE0" stroke-width="22"/>
+ ${R4('M-10 160H370','#F4C430',14)}
+ ${has('gap')?R4('M92 -10V158')+dot(92,160):R4('M92 -10V126')}
+ ${R4('M250 66H370',has('name')?'#fff':'#E0463F')}${R4('M250 -10V158')}${dot(250,66)}${dot(250,160)}
+ ${R4('M-10 262H370','#fff',11)}
+ ${R4('M270 160V450','#8FBBDD',14)}${pth('M256 200V286M284 200V286','#15241A',3.5)}${has('bridge')?'':dot(270,262)}${dot(270,160)}
+ ${has('twin')?R4('M84 262V450','#fff',12):R4('M74 262V450','#fff',7)+R4('M96 262V450','#fff',7)}${dot(84,262)}
+ ${R4('M84 398H270')}${dot(84,398)}${dot(270,398)}${R4('M182 262V398')}${dot(182,262)}${dot(182,398)}
+ ${arr(208,372,90,has('turn')?'#1F6B3A':'#C4302B')}${arr(156,372,-90,'#1F6B3A')}
+ ${sign(152,112,40)}${tag(204,182,has('speed')?'40 km/h':'64 km/h',has('speed')?'#1F6B3A':'#5B6660')}
+ ${palm(32,112)}${palm(332,140,.9)}${palm(338,410)}${hut(40,304)}${hut(134,322,.95,'#8E3A27')}${hut(226,336,.9)}${hut(310,104,.85)}${hut(140,436,.8)}${hut(168,48,1,'#8E3A27')}${palm(214,58,.8)}
+ ${[['a',40,176],['b',310,176],['c',40,262],['d',182,300],['e',240,398],['f',250,112]].map(s=>`<g class="hit" data-no="1" tabindex="0" role="button" aria-label="${t(U.spot)}"><circle cx="${s[1]}" cy="${s[2]}" r="22" fill="transparent"/></g>`).join('')}
+ ${F.map(m=>`<g class="hit" data-f="${m.id}" tabindex="0" role="button" aria-label="${has(m.id)?t(m.t):t(U.spot)}"><circle cx="${m.x}" cy="${m.y+(m.id=='speed'?12:0)}" r="28" fill="transparent"/>${has(m.id)?`<g transform="translate(${m.x+22} ${m.y-24})"><circle r="11" fill="#1F6B3A" stroke="#fff" stroke-width="2"/><path d="M-5 .5l3.5 3.5L5 -3.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g>`:''}</g>`).join('')}</svg>`};
+const quiz=()=>{const z=S.quiz;if(z.i>=Q.length)return`<h3>${f(U.qend,z.ok,Q.length)}</h3><p>${t(z.ok>9?U.qgood:U.qmore)}</p><button class="btn b" id="qre" type="button" style="margin-top:14px">${t(U.again)}</button>`;
+ const q=Q[z.i],p=z.pick;return`<p class="sm">${f(U.qn,z.i+1,Q.length)}</p><h3>${t(q.q)}</h3><div class="opts">${opts(q,p)}</div><div aria-live="polite">${p==null?'':`<p class="why">${t(p==q.k?U.right:U.wrong)} ${t(q.w)}</p><div class="row" style="margin-top:14px"><button class="btn" id="qnx" type="button">${t(z.i<Q.length-1?U.next:U.result)}</button><a class="btn g" href="#lesson-${q.l}">${t(U.read)}</a></div>`}</div>`};
+const foundList=()=>{const n=S.found.length,l=F.find(m=>m.id==last);return`<div class="sum">${bar(n,6)}<b>${f(U.fn,n,6)}</b></div><div aria-live="polite">${last=='no'?`<p>${t(U.fine)}</p>`:''}${n==6?`<p><b>${t(U.fall)}</b></p>`:''}</div><ul class="found">${[...S.found].reverse().map(i=>F.find(m=>m.id==i)).filter(Boolean).map(m=>`<li><h3>${t(m.t)}</h3><p>${t(m.w)}</p><a class="back" href="#lesson-${m.l}">${t(U.read)}</a></li>`).join('')}</ul><div class="row" style="margin-top:14px">${n<6?`<button class="btn g" id="show" type="button">${t(U.show)}</button>`:''}${n?`<button class="btn g" id="fre" type="button">${t(U.reset)}</button>`:''}</div>`};
+const practice=()=>`<section class="sec f"><div class="in"><h2>${t(U.ftitle)}</h2><p>${t(U.fsub)}</p><div class="two2"><div class="vill" id="vbox">${village()}</div><div id="fbox">${foundList()}</div></div></div></section>
+ <section class="sec"><div class="in nar"><h2>${t(U.qtitle)}</h2><p>${t(U.qsub)}</p><div class="ask" id="quiz">${quiz()}</div></div></section>
+ <section class="sec f"><div class="in nar"><h2>${t(U.dtitle)}</h2><p>${t(U.dsub)}</p><div class="tick" id="days">${D.map((d,i)=>`<div class="row" style="flex-wrap:nowrap"><label style="flex:1"><input type="checkbox" id="day${i}" ${S.days.includes(i)?'checked':''}><span><b>${t(U.day)} ${i+1}</b><br>${t(d[0])}</span></label></div>`).join('')}</div></div></section>`;
+
+const helpText=()=>{const h=S.help,e=i18n(H.find(x=>x[0]==h.type)[1]),z=(a,b)=>S.lang=='km'?a:b,v=s=>s.trim()||'…';
+ return z('សូម​ជួយ​មើល​មួយ៖ ','Could someone look at this: ')+e+z('\nកន្លែង៖ ','\nWhere: ')+v(h.place)+z('\nអ្វី​ដែល​ខ្ញុំ​ឃើញ៖ ','\nWhat I saw: ')+v(h.saw)+z('\nតំណ៖ ','\nLink: ')+v(h.link)+z('\nអរគុណ​ច្រើន!','\nThank you!')};
+const tools=()=>`<section class="sec f"><div class="in nar"><h2>${t(U.ctitle)}</h2><p>${t(U.csub)}</p><div class="tick" id="ticks">${C.map((c,i)=>`<label><input type="checkbox" id="tick${i}" ${S.ticks.includes(i)?'checked':''}><span>${t(c)}</span></label>`).join('')}</div><p id="cok" aria-live="polite" style="min-height:30px;font-weight:700"></p><button class="btn b" id="clr" type="button">${t(U.clr)}</button></div></section>
+ <section class="sec"><div class="in nar"><h2>${t(U.htitle)}</h2><p>${t(U.hsub)}</p>
+ <div class="fld"><label for="h-type">${t(U.hty)}</label><select id="h-type">${H.map(h=>`<option value="${h[0]}" ${S.help.type==h[0]?'selected':''}>${t(h[1])}</option>`).join('')}</select></div>
+ <div class="fld"><label for="h-place">${t(U.hpl)}</label><input id="h-place" maxlength="120" value="${esc(S.help.place)}" placeholder="${t(U.hpe)}"></div>
+ <div class="fld"><label for="h-saw">${t(U.hsa)}</label><textarea id="h-saw" rows="3" maxlength="500">${esc(S.help.saw)}</textarea></div>
+ <div class="fld"><label for="h-link">${t(U.hli)}</label><input id="h-link" inputmode="url" maxlength="600" value="${esc(S.help.link)}"><p class="sm">${t(U.hle)}</p></div>
+ <p class="msg" id="msg"></p><p id="nolink" class="sm">${t(U.nolink)}</p><div class="row" style="margin-top:12px"><button class="btn" id="copy" type="button">${t(U.copy)}</button>${tgb(U.topen)}<button class="btn g" id="hre" type="button">${t(U.reset)}</button></div><p id="copied" aria-live="polite" style="min-height:30px"></p></div></section>
+ <section class="sec f"><div class="in nar"><h2>${t(U.rtitle)}</h2><p>${t(U.rsub)}</p><ul class="rules">${R.map(r=>`<li><span class="tag t${r[0]}">${t(RS[r[0]])}</span><h3>${t(r[1])}</h3><p>${t(r[2])}</p></li>`).join('')}</ul></div></section>`;
+
+const norm=s=>s.toLowerCase().replace(/\u200b/g,'');
+function results(){
+ const q=norm(S.find.trim()),hit=(...x)=>!q||norm(x.flat(3).join(' ')).includes(q),on=c=>S.cat=='all'||S.cat==c,cat=c=>`<h3>${t(U.cats.find(x=>x[0]==c)[1])}</h3>`;let o='';
+ const add=(c,rows)=>{if(on(c)&&rows.length)o+=cat(c)+`<ul>${rows.join('')}</ul>`};
+ add('type',T.filter(r=>hit(r[2],r[3])).map(r=>`<li><span><b>${r[2]}</b><span class="sw" style="background:${r[1]?`repeating-linear-gradient(90deg,${r[0]} 0,${r[0]} 10px,#fff 10px,#fff 16px)`:r[0]}"></span></span><span>${t(r[3])}</span></li>`));
+ add('faq',A.filter(r=>hit(r[0],r[1])).map(r=>`<li class="w"><b>${t(r[0])}</b><span>${t(r[1])}</span><a class="back" href="#lesson-${r[2]}">${t(U.read)}</a></li>`));
+ add('key',K.filter(r=>hit(r)).map(r=>`<li><span>${r[0].split(' / ').map(k=>`<kbd>${esc(k)}</kbd>`).join(' ')}</span><span>${t(r[1])}</span></li>`));
+ add('word',W.filter(r=>hit(r)).map(r=>`<li><b>${esc(r[0])}</b><span>${t(r[1])}</span></li>`));
+ if(q&&S.cat=='all'){const l=L.filter(l=>hit(l.t,l.s,l.st,l.m));if(l.length)o+=`<h3>${t(U.nav[0][1])}</h3><ul class="links">${l.map(l=>`<li style="display:block;padding:0"><a href="#lesson-${l.id}">${t(l.t)}</a></li>`).join('')}</ul>`}
+ return o||`<p style="padding:18px 0">${t(U.none)}</p>`}
+const find=()=>`<section class="sec f"><div class="in nar"><h2><label for="find">${t(U.stitle)}</label></h2><input id="find" type="search" autocomplete="off" value="${esc(S.find)}" placeholder="${t(U.ph)}" style="margin-top:10px"><div class="chips" id="cats">${U.cats.map(c=>`<button type="button" data-c="${c[0]}" aria-pressed="${S.cat==c[0]}">${t(c[1])}</button>`).join('')}</div></div></section>
+ <section class="in nar res" id="res" aria-live="polite">${results()}</section>
+ <section class="sec"><div class="in nar"><h2>${t(U.xtitle)}</h2><p>${t(U.xsub)}</p><ul class="links" style="margin-top:8px">${X.map(x=>`<li><a href="${x[0]}" target="_blank" rel="noopener">${t(x[1])}</a></li>`).join('')}</ul></div></section>`;
+
+// ---------- wiring ----------
+const flip=(list,i,on)=>on?list.includes(i)?list:[...list,i]:list.filter(x=>x!==i);
+let view='';
+function render(top){
+ const h=location.hash.slice(1),v=['practice','tools','find'].includes(h)||h.startsWith('lesson-')?h:'home';if(v!=view){lp=null;last=null}view=v;
+ document.documentElement.lang=document.documentElement.dataset.lang=S.lang;
+ $('#nav').innerHTML=U.nav.map(n=>`<a href="#${n[0]}" ${n[0]==(v.startsWith('lesson')?'home':v)?'aria-current="page"':''}>${t(n[1])}</a>`).join('');
+ $('#lang').textContent=S.lang=='km'?'EN':'ខ្មែរ';$('#lang').setAttribute('aria-label',S.lang=='km'?'Switch to English':'ប្ដូរ​ទៅ​ភាសាខ្មែរ');$('#note').innerHTML=t(U.foot);$('#tgf').innerHTML=`<a href="${TG}" target="_blank" rel="noopener" style="color:#fff;display:inline-flex;align-items:center;min-height:44px">${t(U.tg)}</a>`;
+ $('#main').innerHTML=v=='home'?home():v=='practice'?practice():v=='tools'?tools():v=='find'?find():lesson(v.slice(7));
+ if(v=='home')game();else if(v=='practice'){wireVill();wireQuiz();D.forEach((_,i)=>$('#day'+i).onchange=e=>{S.days=flip(S.days,i,e.target.checked);save()})}
+ else if(v=='tools')wireTools();else if(v=='find')wireFind();else wireLesson(v.slice(7));
+ if(top)scrollTo(0,0);save();
+}
+function wireLesson(id){const l=L.find(l=>l.id==id);if(!l)return;
+ $$('#ask .opts button').forEach(b=>b.onclick=()=>{lp=+b.dataset.i;if(lp==l.k)S.done=flip(S.done,id,true);const y=scrollY;render();scrollTo(0,y);$('#ask .why')?.scrollIntoView?.({block:'nearest'})});
+ if($('#retry'))$('#retry').onclick=()=>{lp=null;const y=scrollY;render();scrollTo(0,y);$('#ask .opts button').focus({preventScroll:true})}}
+function wireVill(){
+ const again=()=>{$('#vbox').innerHTML=village();$('#fbox').innerHTML=foundList();save();wireVill()};
+ $$('#vill .hit').forEach(g=>{const go=()=>{const i=g.dataset.f;if(i){S.found=flip(S.found,i,true);last=i}else last='no';again()};g.onclick=go;g.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();const n=$$('#vill .hit').indexOf(g);go();$$('#vill .hit')[n].focus()}}});
+ if($('#show'))$('#show').onclick=()=>{const m=F.find(m=>!S.found.includes(m.id));last=m.id;S.found=flip(S.found,m.id,true);again()};
+ if($('#fre'))$('#fre').onclick=()=>{S.found=[];last=null;again()}}
+function wireQuiz(){
+ const again=()=>{$('#quiz').innerHTML=quiz();save();wireQuiz()},z=S.quiz;
+ $$('#quiz .opts button').forEach(b=>b.onclick=()=>{z.pick=+b.dataset.i;if(z.pick==Q[z.i].k)z.ok++;again();$('#qnx').focus({preventScroll:true})});
+ if($('#qnx'))$('#qnx').onclick=()=>{z.i++;z.pick=null;again();$('#quiz').scrollIntoView?.({block:'nearest'})};
+ if($('#qre'))$('#qre').onclick=()=>{S.quiz={i:0,ok:0,pick:null};again()}}
+function wireTools(){
+ const ok=()=>{$('#cok').textContent=S.ticks.length==C.length?i18n(U.cok):''};ok();
+ C.forEach((_,i)=>$('#tick'+i).onchange=e=>{S.ticks=flip(S.ticks,i,e.target.checked);ok();save()});
+ $('#clr').onclick=()=>{S.ticks=[];C.forEach((_,i)=>$('#tick'+i).checked=false);ok();save()};
+ const msg=()=>{$('#msg').textContent=helpText();$('#nolink').hidden=!!S.help.link.trim();save()};msg();
+ for(const k of['type','place','saw','link'])$('#h-'+k).oninput=$('#h-'+k).onchange=e=>{S.help[k]=e.target.value;$('#copied').textContent='';msg()};
+ $('#hre').onclick=()=>{S.help={type:'join',place:'',link:'',saw:''};for(const k in S.help)$('#h-'+k).value=S.help[k];$('#copied').textContent='';msg()};
+ $('#copy').onclick=()=>{const say=p=>$('#copied').textContent=i18n(p);try{navigator.clipboard.writeText(helpText()).then(()=>say(U.copied),()=>say(U.nocopy))}catch{say(U.nocopy)}}}
+function wireFind(){
+ const up=()=>{$('#res').innerHTML=results();save()};
+ $('#find').oninput=e=>{S.find=e.target.value;up()};
+ $$('#cats button').forEach(b=>b.onclick=()=>{S.cat=b.dataset.c;$$('#cats button').forEach(x=>x.setAttribute('aria-pressed',x==b));up()})}
+const start=d=>{try{merge(JSON.parse(localStorage.getItem(KEY)))}catch{}merge(d);
+ if(!H.some(h=>h[0]==S.help.type))S.help.type='join';S.joined=false;
+ $('#lang').onclick=()=>{S.lang=S.lang=='km'?'en':'km';const y=scrollY;render();scrollTo(0,y)};
+ addEventListener('hashchange',()=>{render(true);$('#main').focus({preventScroll:true})});render()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>

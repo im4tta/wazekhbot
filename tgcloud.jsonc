@@ -1,5 +1,7 @@
 {
   "$schema": "./node_modules/@tgcloud/cli/schema/tgcloud.json",
+  // The lessons page, hosted by Telegram beside the bot. Built by: npm run site
+  "static": { "source": "site" },
   // Times are UTC. Phnom Penh is 7 hours ahead.
   "schedules": {
     "friday-list": { "task": "weekly", "cron": "0 11 * * FRI" }, // Friday 6 PM

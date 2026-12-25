@@ -52,6 +52,11 @@ section > h2 { font-size: 15px; margin: 0; padding: 10px 14px 6px; }
 .opt { display: block; width: 100%; text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 7px 10px; margin-top: 5px; }
 .opt.right { background: #d6efdf; border-color: #69b58a; } .opt.wrong { background: #fbe3df; border-color: #d98f82; }
 .why { margin-top: 6px; color: var(--soft); }
+#app { position: fixed; inset: 0; z-index: 20; background: #0008; display: grid; grid-template-rows: auto 1fr; justify-items: center; }
+#app[hidden] { display: none; }
+.appbar { width: min(440px, 100%); display: flex; align-items: center; justify-content: space-between; background: #154D2A; color: #fff; padding: 4px 6px 4px 14px; margin-top: 2vh; border-radius: 12px 12px 0 0; }
+.appbar button { border: 0; background: none; color: #fff; min-width: 44px; min-height: 44px; font-size: 18px; }
+#app iframe { width: min(440px, 100%); height: 94%; border: 0; background: #fff; }
 .flash { animation: flash 1.6s; } @keyframes flash { 0%, 60% { box-shadow: 0 0 0 4px #7cc5a5; border-radius: 12px; } }
 .tries { display: flex; gap: 6px; overflow-x: auto; padding: 8px 12px 0; }
 .tries .pill { white-space: nowrap; }
@@ -97,6 +102,7 @@ form button { border: 0; background: var(--accent); color: #fff; border-radius: 
     <form id="dmForm"><input autocomplete="off" aria-label="Message to the bot"><button data-t="send"></button></form>
   </section>
 </main>
+<div id="app" hidden><div class="appbar"><b></b><button type="button" aria-label="Close">✕</button></div><iframe title="Lessons"></iframe></div>
 <div id="toast" role="status"></div>
 <script>
 // We are modularizing this manually because the current modularize setting in Emscripten has some issues:
@@ -351,7 +357,9 @@ const config = {
   // Friday list.
   weeklyMaxItems: 8,
 
-  // A link to the group's lessons page. Leave empty until there is one.
+  // The lessons page, opened inside Telegram from the help cards. 'npx tgcloud
+  // push' puts it online and prints its address (https://app….tgcloud.ai/).
+  // Copy that address here. While this is empty, the bot shows no lesson buttons.
   learnUrl: '',
 
   // Shows a "Road Check" button on the lessons card. Off until you turn it on.
@@ -384,6 +392,7 @@ M.cards = (() => {
 const CARDS = [
   {
     key: 'none',
+    lesson: 'name',
     topic: true,
     title: { km: 'ផ្លូវមិនស្គាល់ឈ្មោះ', en: 'Street name unknown' },
     body: {
@@ -400,6 +409,7 @@ const CARDS = [
   },
   {
     key: 'units',
+    lesson: 'setup',
     topic: true,
     title: { km: 'ប្ដូរពី mph ទៅ km/h', en: 'Change mph to km/h' },
     body: {
@@ -416,6 +426,7 @@ const CARDS = [
   },
   {
     key: 'connect',
+    lesson: 'join',
     topic: true,
     title: { km: 'ផ្លូវដែលមិនភ្ជាប់គ្នា', en: 'Roads that don’t connect' },
     body: {
@@ -448,6 +459,7 @@ const CARDS = [
   },
   {
     key: 'speed',
+    lesson: 'speed',
     topic: true,
     title: { km: 'ល្បឿនកំណត់មិនត្រឹមត្រូវ', en: 'Wrong speed limit' },
     body: {
@@ -464,6 +476,7 @@ const CARDS = [
   },
   {
     key: 'start',
+    lesson: 'start',
     topic: true,
     title: { km: '3 ជំហានដំបូងសម្រាប់អ្នកកែថ្មី', en: 'First 3 steps for a new editor' },
     body: {
@@ -480,6 +493,7 @@ const CARDS = [
   },
   {
     key: 'draw',
+    lesson: 'join',
     topic: true,
     title: { km: 'គូរផ្លូវថ្មី', en: 'Draw a new road' },
     body: {
@@ -496,6 +510,7 @@ const CARDS = [
   },
   {
     key: 'names',
+    lesson: 'name',
     pending: true,
     title: { km: 'សរសេរឈ្មោះផ្លូវ ខ្មែរ និងអង់គ្លេស', en: 'Writing road names in Khmer and English' },
     body: {
@@ -507,6 +522,7 @@ const CARDS = [
   },
   {
     key: 'send',
+    lesson: 'area',
     topic: true,
     title: { km: 'Save មិនបាន ឬឃើញ Send for review', en: 'Can’t save, or you see Send for review' },
     body: {
@@ -523,6 +539,7 @@ const CARDS = [
   },
   {
     key: 'when',
+    lesson: 'area',
     topic: true,
     title: { km: 'ពេលណាការកែចេញក្នុង Waze?', en: 'When does an edit show in Waze?' },
     body: {
@@ -539,6 +556,7 @@ const CARDS = [
   },
   {
     key: 'alley',
+    lesson: 'types',
     pending: true,
     title: { km: 'ផ្លូវតូច៖ Alley, Passageway ឬ Pedestrian path', en: 'Alley, passageway or pedestrian path' },
     body: {
@@ -550,6 +568,7 @@ const CARDS = [
   },
   {
     key: 'imagery',
+    lesson: 'setup',
     title: { km: 'ជ្រើសរើសរូបភាពផ្កាយរណប', en: 'Choosing a satellite layer' },
     body: {
       km: 'ចូលបញ្ជីស្រទាប់ (Layers) ក្នុង Map Editor៖\n\n• <b>Satellite imagery</b> ជារូបភាពធម្មតា។ វាអាចចាស់។\n• <b>Additional imagery</b> អាចថ្មីជាង ប៉ុន្តែបង្ហាញសម្រាប់អ្នកកែកម្រិតខ្ពស់។\n• <b>GPS tracks</b> បង្ហាញដានដែលអ្នកប្រើ Waze បានបើកកាត់។\n\nរូបភាពមិនឃើញផ្លូវ មិនមែនមានន័យថាគ្មានផ្លូវទេ។ សូមសួរអ្នកស្គាល់កន្លែងនោះ មុននឹងលុប។',
@@ -565,6 +584,7 @@ const CARDS = [
   },
   {
     key: 'direction',
+    lesson: 'turns',
     title: { km: 'ទិសដៅ ឬការបត់មានការផ្លាស់ប្ដូរ', en: 'Direction or turn has changed' },
     body: {
       km: '<b>ទិសដៅផ្លូវ</b>\nចុចលើផ្លូវ រួចប្ដូរទិសដៅនៅខាងឆ្វេង ឬចុចគ្រាប់ចុច R។ ព្រួញលើផ្លូវបង្ហាញទិស។\n\n<b>ការបត់</b>\nចុចលើផ្លូវ រួចមើលព្រួញនៅផ្លូវប្រសព្វ។ បៃតងបត់បាន ក្រហមបត់មិនបាន។ ចុចលើព្រួញ ដើម្បីប្ដូរ។\n\nសូមកែតែពេលអ្នកបានឃើញស្លាកសញ្ញាពិត។ ទិសដៅខុសអាចនាំអ្នកបើកបរបញ្ច្រាសទិស។',
@@ -580,6 +600,7 @@ const CARDS = [
   },
   {
     key: 'remove',
+    lesson: 'simple',
     title: { km: 'កុំលុបផ្លូវចាស់', en: 'Keep old roads' },
     body: {
       km: 'ការលុបផ្លូវធ្វើឱ្យបាត់ទិន្នន័យល្បឿនរបស់វា។ បើអាច សូមកែផ្លូវចាស់ ជំនួសការគូរថ្មី។\n\n1. អូសផ្លូវចាស់ទៅទីតាំងត្រឹមត្រូវ។\n2. កែឈ្មោះ និងទិសដៅ។\n3. លុបតែពេលផ្លូវនោះពិតជាគ្មាន។\n\nបើមិនប្រាកដថាផ្លូវនោះនៅមានឬអត់ សូមផ្ញើ /fix ជាមួយតំណ ហើយសួរអ្នកស្គាល់កន្លែងនោះ។',
@@ -595,6 +616,7 @@ const CARDS = [
   },
   {
     key: 'shape',
+    lesson: 'bridge',
     title: { km: 'រង្វង់មូល និងស្ពាន', en: 'Roundabouts and bridges' },
     body: {
       km: '<b>រង្វង់មូល</b>\nចុចគ្រាប់ចុច <b>O</b> រួចគូររង្វង់មូលរបស់ Waze។ កុំគូរផ្លូវធម្មតាជារង្វង់ដោយដៃ។\n\n<b>ស្ពាន និងផ្លូវក្រោមដី</b>\nផ្លូវដែលឆ្លងពីលើគ្នា មិនត្រូវមានចំណុចប្រសព្វទេ។ ចុចលើស្ពាន រួចប្ដូរ <b>Elevation</b> ទៅ 1។ ផ្លូវខាងក្រោមនៅ Ground។\n\nបើរង្វង់មូល ឬស្ពានមានរួចហើយ តែខុស សូមផ្ញើ /fix ជាមួយតំណ មុននឹងលុប។',
@@ -620,6 +642,7 @@ const CARDS = [
   },
   {
     key: 'levels',
+    lesson: 'area',
     pending: true,
     title: { km: 'កម្រិតអ្នកកែ និងសោផ្លូវ', en: 'Editor levels and road locks' },
     body: {
@@ -631,6 +654,7 @@ const CARDS = [
   },
   {
     key: 'review',
+    lesson: 'check',
     title: { km: 'សុំឱ្យគេពិនិត្យការកែ', en: 'Ask for a review' },
     body: {
       km: '1. ចម្លងតំណ (Permalink) នៅកន្លែងដែលអ្នកបានកែ។\n2. ផ្ញើ /fix ជាមួយតំណនោះ។\n3. ជ្រើសរើស <b>ពិនិត្យការកែរបស់ខ្ញុំ</b>។\n\nសំណើនឹងបង្ហាញក្នុង Map Issues &amp; Reports ហើយខ្ញុំប្រាប់អ្នក ពេលមានគេពិនិត្យរួច។',
@@ -641,6 +665,7 @@ const CARDS = [
   },
   {
     key: 'learn',
+    lesson: 'home',
     title: { km: 'កន្លែងរៀន', en: 'Where to learn' },
     body: {
       km: '• <b>ក្នុងក្រុមនេះ៖</b> topic Tips &amp; Resources និងពាក្យបញ្ជា /help។\n• <b>សាកល្បងចំណេះដឹង៖</b> /quiz មានសំណួរខ្លីៗជាភាសាខ្មែរ។\n• <b>ពី Waze៖</b> មគ្គុទេសក៍ចាប់ផ្ដើម ជាភាសាអង់គ្លេស។ ចុចប៊ូតុងខាងក្រោម។\n\nវិធានក្នុងមគ្គុទេសក៍របស់ប្រទេសផ្សេង អាចខុសពីកម្ពុជា។ បើមិនប្រាកដ សូមសួរមុន។',
@@ -706,7 +731,10 @@ const T = {
     gone: 'សារនេះចាស់ហើយ។ សូមផ្ញើម្ដងទៀត។',
     pending: '<i>ចំណាំ៖ វិធានសម្រាប់កម្ពុជា កំពុងរង់ចាំអ្នកកែជាន់ខ្ពស់បញ្ជាក់។</i>',
     listen: 'ស្ដាប់ចម្លើយជាសំឡេង',
-    lessons: 'មេរៀនជាភាសាខ្មែរ',
+    lessons: 'បើកមេរៀន',
+    lessonsShort: 'មេរៀន',
+    lesson: 'មើលមេរៀនមានរូប',
+    lessonReady: 'ចុចប៊ូតុងខាងក្រោម ដើម្បីបើកមេរៀន។',
     // fix
     needLink: 'សូមផ្ញើតំណទីតាំងមកជាមួយ។ ក្នុង Map Editor សូមចុចរូបតំណ (Copy permalink) រួចផ្ញើ /fix ជាមួយតំណនោះ។',
     needLinkPrivate: 'សូមផ្ញើតំណ Waze ឬទីតាំង Telegram នៃកន្លែងនោះមក។ បើនៅលើកុំព្យូទ័រ សូមចុចរូបតំណ (Copy permalink) ក្នុង Map Editor។',
@@ -796,7 +824,7 @@ const T = {
     forgetAsk: 'លុបអ្វីដែលខ្ញុំរក្សាទុកអំពីអ្នកមែនទេ? សំណើរបស់អ្នកនៅក្នុងបញ្ជី ប៉ុន្តែឈ្មោះ លេខសម្គាល់ រូបថត និងកំណត់ចំណាំរបស់អ្នកនឹងត្រូវដកចេញ។ ឈ្មោះអ្នកក្នុងសារផ្សេងរបស់ខ្ញុំក្នុងក្រុម ក៏ត្រូវដកចេញដែរ។',
     forgetYes: 'បាទ/ចាស លុប',
     forgetDone: 'បានលុបហើយ។ កាតក្នុងក្រុមអាចត្រូវការពេលពីរបីនាទី។',
-    privacy: (d) => `<b>ឯកជនភាព</b>\n\n<b>អ្វីដែលខ្ញុំឃើញ៖</b> ពាក្យបញ្ជា សារដែលផ្ញើមកខ្ញុំ ការឆ្លើយតបទៅសាររបស់ខ្ញុំ ការចុចប៊ូតុង និងពេលមានសមាជិកថ្មីចូល។ ខ្ញុំមិនអានការជជែកទាំងមូលទេ។\n\n<b>អ្វីដែលខ្ញុំរក្សាទុក៖</b> ទីតាំង តំណ ប្រភេទ កំណត់ចំណាំ រូបថត និងស្ថានភាពនៃសំណើ សារសំឡេងដែលអ្នកគ្រប់គ្រងរក្សាទុកជាកាត ឈ្មោះខ្លី និងលេខសម្គាល់ Telegram របស់អ្នកស្នើ និងអ្នកជួយ ព្រមទាំងភាសាដែលអ្នកជ្រើស។ សំណួរដែលឆ្លើយមិនបាន ត្រូវរក្សាទុកដោយគ្មានឈ្មោះ។ ពេលខ្ញុំបង្ហោះសារដែលមានឈ្មោះអ្នកក្នុងក្រុម (សំណួររបស់អ្នក ពាក្យស្វាគមន៍ ឬពាក្យអរគុណ) ខ្ញុំចាំថាសារណា ដើម្បីអាចដកឈ្មោះចេញវិញ។\n\n<b>រយៈពេល៖</b> ឈ្មោះ លេខសម្គាល់ រូបថត និងកំណត់ចំណាំ ត្រូវដកចេញ ${d} ថ្ងៃក្រោយពេលសំណើបិទ។ ឈ្មោះក្នុងសារផ្សេងទៀត ត្រូវដកចេញ ${d} ថ្ងៃក្រោយពេលបង្ហោះ។\n\n<b>លុបភ្លាម៖</b> ផ្ញើ /forget។\n\n<b>អ្នកណាឃើញ៖</b> ក្រុមឃើញកាតសំណើ រួមទាំងឈ្មោះខ្លីរបស់អ្នកស្នើ និងអ្នកជួយ។ អ្នកគ្រប់គ្រងអាចទាញយកច្បាប់ចម្លង ដែលគ្មានឈ្មោះ និងលេខសម្គាល់។ ទិន្នន័យស្ថិតលើប្រព័ន្ធរបស់ Telegram ហើយមិនត្រូវបានលក់ទេ។`,
+    privacy: (d) => `<b>ឯកជនភាព</b>\n\n<b>អ្វីដែលខ្ញុំឃើញ៖</b> ពាក្យបញ្ជា សារដែលផ្ញើមកខ្ញុំ ការឆ្លើយតបទៅសាររបស់ខ្ញុំ ការចុចប៊ូតុង និងពេលមានសមាជិកថ្មីចូល។ ខ្ញុំមិនអានការជជែកទាំងមូលទេ។\n\n<b>អ្វីដែលខ្ញុំរក្សាទុក៖</b> ទីតាំង តំណ ប្រភេទ កំណត់ចំណាំ រូបថត និងស្ថានភាពនៃសំណើ សារសំឡេងដែលអ្នកគ្រប់គ្រងរក្សាទុកជាកាត ឈ្មោះខ្លី និងលេខសម្គាល់ Telegram របស់អ្នកស្នើ និងអ្នកជួយ ព្រមទាំងភាសាដែលអ្នកជ្រើស។ សំណួរដែលឆ្លើយមិនបាន ត្រូវរក្សាទុកដោយគ្មានឈ្មោះ។ ពេលខ្ញុំបង្ហោះសារដែលមានឈ្មោះអ្នកក្នុងក្រុម (សំណួររបស់អ្នក ពាក្យស្វាគមន៍ ឬពាក្យអរគុណ) ខ្ញុំចាំថាសារណា ដើម្បីអាចដកឈ្មោះចេញវិញ។\n\n<b>រយៈពេល៖</b> ឈ្មោះ លេខសម្គាល់ រូបថត និងកំណត់ចំណាំ ត្រូវដកចេញ ${d} ថ្ងៃក្រោយពេលសំណើបិទ។ ឈ្មោះក្នុងសារផ្សេងទៀត ត្រូវដកចេញ ${d} ថ្ងៃក្រោយពេលបង្ហោះ។\n\n<b>លុបភ្លាម៖</b> ផ្ញើ /forget។\n\n<b>អ្នកណាឃើញ៖</b> ក្រុមឃើញកាតសំណើ រួមទាំងឈ្មោះខ្លីរបស់អ្នកស្នើ និងអ្នកជួយ។ អ្នកគ្រប់គ្រងអាចទាញយកច្បាប់ចម្លង ដែលគ្មានឈ្មោះ និងលេខសម្គាល់។ ទិន្នន័យស្ថិតលើប្រព័ន្ធរបស់ Telegram ហើយមិនត្រូវបានលក់ទេ។\n\n<b>ទំព័រមេរៀន៖</b> ចម្លើយ និងវឌ្ឍនភាពរបស់អ្នក នៅតែលើឧបករណ៍របស់អ្នកប៉ុណ្ណោះ។ ខ្ញុំមិនឃើញទេ។`,
     tooFast: 'សូមរង់ចាំបន្តិច រួចសាកម្ដងទៀត។',
     unknown: 'ខ្ញុំមិនស្គាល់ពាក្យបញ្ជានេះទេ។ សាក /help។',
     adminsOnly: 'ពាក្យបញ្ជានេះសម្រាប់អ្នកគ្រប់គ្រងក្រុម។',
@@ -823,7 +851,10 @@ const T = {
     gone: 'This message is too old. Please send it again.',
     pending: '<i>Note: a senior editor still has to confirm the rule for Cambodia.</i>',
     listen: 'Listen to the spoken answer',
-    lessons: 'Lessons in Khmer',
+    lessons: 'Open the lessons',
+    lessonsShort: 'Lessons',
+    lesson: 'See the lesson with pictures',
+    lessonReady: 'Tap the button below to open the lesson.',
     needLink: 'Please include the location link. In the Map Editor, click the link icon (Copy permalink), then send /fix with that link.',
     needLinkPrivate: 'Please send me the Waze link or a Telegram location for that place. On a computer, click the link icon (Copy permalink) in the Map Editor.',
     linkNoPlace: 'This link doesn’t show a place. Please zoom to the spot and copy the link again.',
@@ -907,7 +938,7 @@ const T = {
     forgetAsk: 'Delete what I store about you? Your requests stay on the list, but your name, ID, photos and notes come off them. Your name also comes off my other messages in the group.',
     forgetYes: 'Yes, delete',
     forgetDone: 'Deleted. The cards in the group may take a few minutes to follow.',
-    privacy: (d) => `<b>Privacy</b>\n\n<b>What I see:</b> commands, messages sent to me, replies to my messages, button taps, and when someone new joins. I don’t read the whole chat.\n\n<b>What I store:</b> the place, link, type, note, photo and status of a request, voice notes that an admin saves as a help card, the first name and Telegram ID of the people who asked and helped, and your language. Questions I can’t answer are kept without a name. When I post a message with your name in the group (your question, a welcome or a thank-you), I remember which one, so that I can take your name off again.\n\n<b>How long:</b> names, IDs, photos and notes come off a request ${d} days after it closes. Names in other messages come off ${d} days after they are posted.\n\n<b>Delete it now:</b> send /forget.\n\n<b>Who sees it:</b> the group sees the request card, with the first name of the person who asked and the person helping. Admins can download a backup, without names or IDs. The data sits on Telegram’s own hosting and is never sold.`,
+    privacy: (d) => `<b>Privacy</b>\n\n<b>What I see:</b> commands, messages sent to me, replies to my messages, button taps, and when someone new joins. I don’t read the whole chat.\n\n<b>What I store:</b> the place, link, type, note, photo and status of a request, voice notes that an admin saves as a help card, the first name and Telegram ID of the people who asked and helped, and your language. Questions I can’t answer are kept without a name. When I post a message with your name in the group (your question, a welcome or a thank-you), I remember which one, so that I can take your name off again.\n\n<b>How long:</b> names, IDs, photos and notes come off a request ${d} days after it closes. Names in other messages come off ${d} days after they are posted.\n\n<b>Delete it now:</b> send /forget.\n\n<b>Who sees it:</b> the group sees the request card, with the first name of the person who asked and the person helping. Admins can download a backup, without names or IDs. The data sits on Telegram’s own hosting and is never sold.\n\n<b>Lessons page:</b> your answers and progress stay on your own device. I don’t see them.`,
     tooFast: 'Please wait a moment, then try again.',
     unknown: 'I don’t know that command. Try /help.',
     adminsOnly: 'This command is for the group’s admins.',
@@ -1713,6 +1744,7 @@ const nameOf = (u) => cut((u?.first_name || 'Member').replace(/[\s\u0000-\u001f]
 const spot = (i) => `\u0001${i}\u0001`; // where a name goes in a stored post
 const btn = (text, data) => ({ text, callback_data: data });
 const link = (text, url) => ({ text, url });
+const page = (text, url) => ({ text, web_app: { url } }); // opens inside Telegram; private chats only
 const LIVE = ['open', 'taken', 'high'];
 
 // A plain grey 640 x 360 picture. It takes the place of a member's photo.
@@ -1883,13 +1915,32 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
 
   const visible = async () => (await allCards()).filter((c) => !c.hidden);
 
-  function cardView(card, L, { question = null, cards = null } = {}) {
+  const pageUrl = (what) => `${config.learnUrl}${config.learnUrl.includes('?') ? '&' : '?'}open=${what}`;
+
+  /**
+   * A button that opens the lessons page at one lesson. In a private chat it
+   * opens at once. Telegram doesn't allow that button in groups, so there it is
+   * a link: straight to the page when BotFather has it as the bot's main Mini
+   * App, and otherwise by way of the private chat.
+   */
+  async function lessonButton(ctx, lesson) {
+    if (!config.learnUrl || !lesson) return null;
+    const what = `${lesson}_${ctx.L}`;
+    const text = lesson === 'home' ? T[ctx.L].lessons : T[ctx.L].lesson;
+    if (ctx.isPrivate) return page(text, pageUrl(what));
+    const main = await quietly(() => remember('mainapp', 600, async () => Boolean((await api.getMe({})).has_main_web_app)));
+    const url = main ? `https://t.me/${await username()}?startapp=${what}` : await privateUrl(`lesson_${what}`);
+    return url && link(text, url);
+  }
+
+  async function cardView(ctx, card, { question = null, cards = null } = {}) {
+    const L = ctx.L;
     const t = T[L];
     const text = `<b>${esc(card.title[L])}</b>\n\n${card.body[L]}${card.pending ? `\n\n${t.pending}` : ''}`;
     const rows = [];
     if (card.voice) rows.push([btn(t.listen, `v:${card.key}`)]);
     for (const l of card.links || []) rows.push([link(l[L], l.url)]);
-    if (card.key === 'learn' && config.learnUrl) rows.unshift([link(t.lessons, config.learnUrl)]);
+    rows.unshift([await lessonButton(ctx, card.lesson)]);
     if (card.key === 'learn' && config.roadCheckUrl) rows.push([link(t.roadCheck, config.roadCheckUrl)]);
     for (const c of cards || []) rows.push([btn(c.title[L], `c:${c.key}`)]);
     rows.push([btn(t.more, 'm'), question ? btn(t.notThis, `n:${question}`) : null]);
@@ -1919,7 +1970,7 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
       await store.count('hit', day());
       const id = await store.addQuestion(text, 'hit');
       const others = found.slice(1).filter((r) => r.score >= GOOD).map((r) => r.card);
-      const [body, rows] = cardView(found[0].card, ctx.L, { question: id, cards: others });
+      const [body, rows] = await cardView(ctx, found[0].card, { question: id, cards: others });
       return say(ctx, body, rows);
     }
     const id = await store.addQuestion(text, 'miss');
@@ -2534,7 +2585,7 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
   async function firstSteps(ctx) {
     await store.count('steps', day());
     const card = (await allCards()).find((c) => c.key === 'start');
-    return say(ctx, ...cardView(card, ctx.L), { edit: false });
+    return say(ctx, ...(await cardView(ctx, card)), { edit: false });
   }
 
   async function welcome(m) {
@@ -2619,8 +2670,10 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
         if (args === 'quiz') return quiz(ctx, 0);
         if (args === 'open') return openList(ctx);
         const card = args.startsWith('card_') && (await visible()).find((c) => c.key === args.slice(5));
-        if (card) return say(ctx, ...cardView(card, ctx.L));
-        return say(ctx, t.hello(esc(nameOf(ctx.user))), [[btn(t.firstSteps, 's')], [btn(t.allTopics, 'ma')], [btn('ខ្មែរ', 'l:km'), btn('English', 'l:en')]]);
+        if (card) return say(ctx, ...(await cardView(ctx, card)));
+        const lesson = /^lesson_([a-z]+)(?:_(?:km|en))?$/.exec(args)?.[1];
+        if (lesson && config.learnUrl) return say(ctx, t.lessonReady, [[await lessonButton(ctx, lesson)], [btn(t.allTopics, 'ma')]]);
+        return say(ctx, t.hello(esc(nameOf(ctx.user))), [[btn(t.firstSteps, 's')], [await lessonButton(ctx, 'home')], [btn(t.allTopics, 'ma')], [btn('ខ្មែរ', 'l:km'), btn('English', 'l:en')]]);
       }
       case 'help': return answer(ctx, args);
       case 'fix': return startReport(ctx, args);
@@ -2667,7 +2720,7 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
       case 'ma': return say(ctx, ctx.isPrivate ? t.menuPrivate : t.menu, menuRows(await visible(), ctx.L, true, Number(a) || 0), opt);
       case 'c': {
         const card = (await visible()).find((c) => c.key === a);
-        return card ? say(ctx, ...cardView(card, ctx.L), opt) : toast(ctx, t.gone);
+        return card ? say(ctx, ...(await cardView(ctx, card)), opt) : toast(ctx, t.gone);
       }
       case 'v': {
         const card = (await visible()).find((c) => c.key === a);
@@ -2814,6 +2867,8 @@ function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache =
         await api.setMyCommands({ commands: list([...COMMANDS.member, ...COMMANDS.admin], true), scope: { type: 'all_chat_administrators' }, ...lc });
       }
     }
+    // The button beside the message box in private chats.
+    await quietly(() => api.setChatMenuButton({ menu_button: config.learnUrl ? { type: 'web_app', text: T[config.defaultLang].lessonsShort, web_app: { url: config.learnUrl } } : { type: 'commands' } }));
     return `@${me.username}`;
   }
 
@@ -2985,7 +3040,7 @@ function plain(html) {
   return out.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
 }
 
-function checkMarkup(m) {
+function checkMarkup(m, chat) {
   if ((m?.inline_keyboard || []).flat().length > 100) bad('reply markup is too long');
   for (const row of m?.inline_keyboard || []) {
     if (!row.length || row.length > 8) bad('bad keyboard row');
@@ -2993,7 +3048,9 @@ function checkMarkup(m) {
       if (!b.text) bad('button text is empty');
       if (b.callback_data !== undefined && (bytes(b.callback_data) < 1 || bytes(b.callback_data) > 64)) bad('BUTTON_DATA_INVALID');
       if (b.url !== undefined && !/^https:\/\//.test(b.url)) bad('BUTTON_URL_INVALID');
-      if ((b.url === undefined) === (b.callback_data === undefined)) bad('button needs one action');
+      if (b.web_app && chat?.type !== 'private') bad('BUTTON_TYPE_INVALID');
+      if (b.web_app && !/^https:\/\//.test(b.web_app.url)) bad('BUTTON_URL_INVALID');
+      if ([b.url, b.callback_data, b.web_app].filter((x) => x !== undefined).length !== 1) bad('button needs one action');
     }
   }
 }
@@ -3034,7 +3091,7 @@ function makeTelegram({ now, onChange = () => {}, me = { id: 999, is_bot: true, 
     if (!t && key === 'text') bad('message text is empty');
     const text = p.parse_mode === 'HTML' ? plain(t || '') : t || '';
     if (text.length > max) bad('message is too long');
-    checkMarkup(p.reply_markup);
+    checkMarkup(p.reply_markup, p.ephemeral_message_parameters ? null : chats.get(p.chat_id)?.chat);
     return { [key]: text, html: t, reply_markup: p.reply_markup };
   }
 
@@ -3122,6 +3179,10 @@ function makeTelegram({ now, onChange = () => {}, me = { id: 999, is_bot: true, 
     setMyName: () => true,
     setMyDescription: (p) => p.description.length <= 512 || bad('too long'),
     setMyShortDescription: (p) => p.short_description.length <= 120 || bad('too long'),
+    setChatMenuButton(p) {
+      if (p.menu_button.type === 'web_app' && !(p.menu_button.text && /^https:\/\//.test(p.menu_button.web_app?.url))) bad('BUTTON_URL_INVALID');
+      return true;
+    },
     setMyCommands(p) {
       if (p.commands.length > 100) bad('too many commands');
       for (const c of p.commands) if (!/^[a-z0-9_]{1,32}$/.test(c.command) || !c.description || c.description.length > 256) bad('BOT_COMMAND_INVALID');
@@ -3221,6 +3282,17 @@ function toast(text) { const t = $('#toast'); t.textContent = text; t.classList.
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 
+// The lessons page opens over this one, as a Mini App does in Telegram. It is
+// the real page from the site folder, so keep that folder beside this file.
+const LESSONS = 'https://lessons.practice/';
+M.config.config.learnUrl = LESSONS;
+function openApp(what) {
+  $('#app b').textContent = 'Map Help';
+  $('#app iframe').src = 'site/index.html' + (what ? '?open=' + what : '');
+  $('#app').hidden = false;
+}
+$('#app button').onclick = () => { $('#app').hidden = true; $('#app iframe').src = 'about:blank'; };
+
 /** Telegram HTML to nodes; only the few tags the bot uses. */
 function rich(html) {
   const doc = new DOMParser().parseFromString(html, 'text/html');
@@ -3259,7 +3331,7 @@ function bubble(m, hiddenOne) {
       const r = el('div');
       for (const x of row) {
         const e = el(x.url ? 'a' : 'button', '', x.text);
-        if (x.url) wire(e, x.url); else e.onclick = () => press(m, x.callback_data);
+        if (x.url) wire(e, x.url); else if (x.web_app) e.onclick = () => openApp(new URL(x.web_app.url).searchParams.get('open')); else e.onclick = () => press(m, x.callback_data);
         r.append(e);
       }
       k.append(r);

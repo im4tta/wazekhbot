@@ -14,6 +14,8 @@
 
 **អ្នកណាឃើញ៖** ក្រុមឃើញកាតសំណើ រួមទាំងឈ្មោះខ្លីរបស់អ្នកស្នើ និងអ្នកជួយ។ អ្នកគ្រប់គ្រងអាចទាញយកច្បាប់ចម្លង ដែលគ្មានឈ្មោះ និងលេខសម្គាល់។ ទិន្នន័យស្ថិតលើប្រព័ន្ធរបស់ Telegram ហើយមិនត្រូវបានលក់ទេ។
 
+**ទំព័រមេរៀន៖** ចម្លើយ និងវឌ្ឍនភាពរបស់អ្នក នៅតែលើឧបករណ៍របស់អ្នកប៉ុណ្ណោះ។ ខ្ញុំមិនឃើញទេ។
+
 ## English
 
 **Privacy**
@@ -27,6 +29,8 @@
 **Delete it now:** send /forget.
 
 **Who sees it:** the group sees the request card, with the first name of the person who asked and the person helping. Admins can download a backup, without names or IDs. The data sits on Telegram’s own hosting and is never sold.
+
+**Lessons page:** your answers and progress stay on your own device. I don’t see them.
 
 ## Contact
 

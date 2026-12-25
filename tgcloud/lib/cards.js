@@ -8,6 +8,7 @@
 export const CARDS = [
   {
     key: 'none',
+    lesson: 'name',
     topic: true,
     title: { km: 'ផ្លូវមិនស្គាល់ឈ្មោះ', en: 'Street name unknown' },
     body: {
@@ -24,6 +25,7 @@ export const CARDS = [
   },
   {
     key: 'units',
+    lesson: 'setup',
     topic: true,
     title: { km: 'ប្ដូរពី mph ទៅ km/h', en: 'Change mph to km/h' },
     body: {
@@ -40,6 +42,7 @@ export const CARDS = [
   },
   {
     key: 'connect',
+    lesson: 'join',
     topic: true,
     title: { km: 'ផ្លូវដែលមិនភ្ជាប់គ្នា', en: 'Roads that don’t connect' },
     body: {
@@ -72,6 +75,7 @@ export const CARDS = [
   },
   {
     key: 'speed',
+    lesson: 'speed',
     topic: true,
     title: { km: 'ល្បឿនកំណត់មិនត្រឹមត្រូវ', en: 'Wrong speed limit' },
     body: {
@@ -88,6 +92,7 @@ export const CARDS = [
   },
   {
     key: 'start',
+    lesson: 'start',
     topic: true,
     title: { km: '3 ជំហានដំបូងសម្រាប់អ្នកកែថ្មី', en: 'First 3 steps for a new editor' },
     body: {
@@ -104,6 +109,7 @@ export const CARDS = [
   },
   {
     key: 'draw',
+    lesson: 'join',
     topic: true,
     title: { km: 'គូរផ្លូវថ្មី', en: 'Draw a new road' },
     body: {
@@ -120,6 +126,7 @@ export const CARDS = [
   },
   {
     key: 'names',
+    lesson: 'name',
     pending: true,
     title: { km: 'សរសេរឈ្មោះផ្លូវ ខ្មែរ និងអង់គ្លេស', en: 'Writing road names in Khmer and English' },
     body: {
@@ -131,6 +138,7 @@ export const CARDS = [
   },
   {
     key: 'send',
+    lesson: 'area',
     topic: true,
     title: { km: 'Save មិនបាន ឬឃើញ Send for review', en: 'Can’t save, or you see Send for review' },
     body: {
@@ -147,6 +155,7 @@ export const CARDS = [
   },
   {
     key: 'when',
+    lesson: 'area',
     topic: true,
     title: { km: 'ពេលណាការកែចេញក្នុង Waze?', en: 'When does an edit show in Waze?' },
     body: {
@@ -163,6 +172,7 @@ export const CARDS = [
   },
   {
     key: 'alley',
+    lesson: 'types',
     pending: true,
     title: { km: 'ផ្លូវតូច៖ Alley, Passageway ឬ Pedestrian path', en: 'Alley, passageway or pedestrian path' },
     body: {
@@ -174,6 +184,7 @@ export const CARDS = [
   },
   {
     key: 'imagery',
+    lesson: 'setup',
     title: { km: 'ជ្រើសរើសរូបភាពផ្កាយរណប', en: 'Choosing a satellite layer' },
     body: {
       km: 'ចូលបញ្ជីស្រទាប់ (Layers) ក្នុង Map Editor៖\n\n• <b>Satellite imagery</b> ជារូបភាពធម្មតា។ វាអាចចាស់។\n• <b>Additional imagery</b> អាចថ្មីជាង ប៉ុន្តែបង្ហាញសម្រាប់អ្នកកែកម្រិតខ្ពស់។\n• <b>GPS tracks</b> បង្ហាញដានដែលអ្នកប្រើ Waze បានបើកកាត់។\n\nរូបភាពមិនឃើញផ្លូវ មិនមែនមានន័យថាគ្មានផ្លូវទេ។ សូមសួរអ្នកស្គាល់កន្លែងនោះ មុននឹងលុប។',
@@ -189,6 +200,7 @@ export const CARDS = [
   },
   {
     key: 'direction',
+    lesson: 'turns',
     title: { km: 'ទិសដៅ ឬការបត់មានការផ្លាស់ប្ដូរ', en: 'Direction or turn has changed' },
     body: {
       km: '<b>ទិសដៅផ្លូវ</b>\nចុចលើផ្លូវ រួចប្ដូរទិសដៅនៅខាងឆ្វេង ឬចុចគ្រាប់ចុច R។ ព្រួញលើផ្លូវបង្ហាញទិស។\n\n<b>ការបត់</b>\nចុចលើផ្លូវ រួចមើលព្រួញនៅផ្លូវប្រសព្វ។ បៃតងបត់បាន ក្រហមបត់មិនបាន។ ចុចលើព្រួញ ដើម្បីប្ដូរ។\n\nសូមកែតែពេលអ្នកបានឃើញស្លាកសញ្ញាពិត។ ទិសដៅខុសអាចនាំអ្នកបើកបរបញ្ច្រាសទិស។',
@@ -204,6 +216,7 @@ export const CARDS = [
   },
   {
     key: 'remove',
+    lesson: 'simple',
     title: { km: 'កុំលុបផ្លូវចាស់', en: 'Keep old roads' },
     body: {
       km: 'ការលុបផ្លូវធ្វើឱ្យបាត់ទិន្នន័យល្បឿនរបស់វា។ បើអាច សូមកែផ្លូវចាស់ ជំនួសការគូរថ្មី។\n\n1. អូសផ្លូវចាស់ទៅទីតាំងត្រឹមត្រូវ។\n2. កែឈ្មោះ និងទិសដៅ។\n3. លុបតែពេលផ្លូវនោះពិតជាគ្មាន។\n\nបើមិនប្រាកដថាផ្លូវនោះនៅមានឬអត់ សូមផ្ញើ /fix ជាមួយតំណ ហើយសួរអ្នកស្គាល់កន្លែងនោះ។',
@@ -219,6 +232,7 @@ export const CARDS = [
   },
   {
     key: 'shape',
+    lesson: 'bridge',
     title: { km: 'រង្វង់មូល និងស្ពាន', en: 'Roundabouts and bridges' },
     body: {
       km: '<b>រង្វង់មូល</b>\nចុចគ្រាប់ចុច <b>O</b> រួចគូររង្វង់មូលរបស់ Waze។ កុំគូរផ្លូវធម្មតាជារង្វង់ដោយដៃ។\n\n<b>ស្ពាន និងផ្លូវក្រោមដី</b>\nផ្លូវដែលឆ្លងពីលើគ្នា មិនត្រូវមានចំណុចប្រសព្វទេ។ ចុចលើស្ពាន រួចប្ដូរ <b>Elevation</b> ទៅ 1។ ផ្លូវខាងក្រោមនៅ Ground។\n\nបើរង្វង់មូល ឬស្ពានមានរួចហើយ តែខុស សូមផ្ញើ /fix ជាមួយតំណ មុននឹងលុប។',
@@ -244,6 +258,7 @@ export const CARDS = [
   },
   {
     key: 'levels',
+    lesson: 'area',
     pending: true,
     title: { km: 'កម្រិតអ្នកកែ និងសោផ្លូវ', en: 'Editor levels and road locks' },
     body: {
@@ -255,6 +270,7 @@ export const CARDS = [
   },
   {
     key: 'review',
+    lesson: 'check',
     title: { km: 'សុំឱ្យគេពិនិត្យការកែ', en: 'Ask for a review' },
     body: {
       km: '1. ចម្លងតំណ (Permalink) នៅកន្លែងដែលអ្នកបានកែ។\n2. ផ្ញើ /fix ជាមួយតំណនោះ។\n3. ជ្រើសរើស <b>ពិនិត្យការកែរបស់ខ្ញុំ</b>។\n\nសំណើនឹងបង្ហាញក្នុង Map Issues &amp; Reports ហើយខ្ញុំប្រាប់អ្នក ពេលមានគេពិនិត្យរួច។',
@@ -265,6 +281,7 @@ export const CARDS = [
   },
   {
     key: 'learn',
+    lesson: 'home',
     title: { km: 'កន្លែងរៀន', en: 'Where to learn' },
     body: {
       km: '• <b>ក្នុងក្រុមនេះ៖</b> topic Tips &amp; Resources និងពាក្យបញ្ជា /help។\n• <b>សាកល្បងចំណេះដឹង៖</b> /quiz មានសំណួរខ្លីៗជាភាសាខ្មែរ។\n• <b>ពី Waze៖</b> មគ្គុទេសក៍ចាប់ផ្ដើម ជាភាសាអង់គ្លេស។ ចុចប៊ូតុងខាងក្រោម។\n\nវិធានក្នុងមគ្គុទេសក៍របស់ប្រទេសផ្សេង អាចខុសពីកម្ពុជា។ បើមិនប្រាកដ សូមសួរមុន។',

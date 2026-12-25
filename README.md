@@ -2,11 +2,11 @@
 
 An unofficial Telegram bot for people who edit the Waze map of Cambodia. It answers map-editing questions in Khmer or English, and turns "please fix this road" into a numbered list that somebody finishes.
 
-Version 1.1, 25 December 2026. Nothing here is live. The bot exists only once you create it with the steps below. `CHANGELOG.md` says what changed since 1.0.
+Version 1.2, 25 December 2026. Nothing here is live. The bot exists only once you create it with the steps below. `CHANGELOG.md` says what changed since 1.0 and 1.1.
 
 ## Try it now, without Telegram
 
-Open `practice.html` in any browser. It runs the bot's real code with a pretend group, and nothing leaves the page. Switch between a new editor, a helper and an admin at the top.
+Open `practice.html` in any browser. It runs the bot's real code with a pretend group, and nothing leaves the page. Switch between a new editor, a helper and an admin at the top. The lesson buttons open your lessons page too, so keep the `site` folder beside `practice.html`.
 
 ## Before you start
 
@@ -39,11 +39,22 @@ npx tgcloud run tasks/install
 npx tgcloud status
 ```
 
-`login` asks for the token. `push` sends the code and the three schedules, `migrate` makes the database tables, and `install` sets the name, description and command menus in both languages. `status` should show the webhook in sync.
+`login` asks for the token. `push` sends the code, the three schedules and the lessons page, `migrate` makes the database tables, and `install` sets the name, description and command menus in both languages. `status` should show the webhook in sync.
 
 When you update the bot later, run `npm install`, `npx tgcloud push`, `npx tgcloud migrate` and `npx tgcloud run tasks/install` again. Version 1.1 adds one table and three columns, so don't skip `migrate`.
 
-**3. Test in a small group of your own**
+**3. Turn on the lessons page**
+
+`push` also puts the page in `site/` online, on Telegram's own hosting, and prints its address: `https://app….tgcloud.ai/`.
+
+- Copy that address into `learnUrl` in `tgcloud/lib/config.js`.
+- Run `npx tgcloud push` and `npx tgcloud run tasks/install` once more.
+
+Now the help cards have a **មើលមេរៀនមានរូប** button that opens the matching lesson inside Telegram, and a **មេរៀន** button sits beside the message box in private chats. Anyone who knows the page's address can open it, also outside Telegram.
+
+In a group, Telegram allows such a button only as a link, so it first opens the private chat with the bot. To skip that step, open the bot's settings in BotFather, turn on its **Main Mini App** with the same address, and wait ten minutes. The bot notices by itself.
+
+**4. Test in a small group of your own**
 
 Make a private group with Topics turned on and three topics, and add the bot. Send each of these inside its topic:
 
@@ -53,7 +64,7 @@ Make a private group with Topics turned on and three topics, and add the bot. Se
 /setup tips
 ```
 
-Then check these eight things on a phone:
+Then check these nine things on a phone:
 
 - `/help mph` shows an answer that only you can see
 - `/fix` with a Map Editor link makes a card in the reports topic
@@ -62,13 +73,14 @@ Then check these eight things on a phone:
 - a voice note answered with `/save test ចំណងជើង` becomes a card you can listen to
 - after a link in the private chat, a photo and a short text land on the same request
 - `/forget` takes your name and photo off the card within a few minutes
+- the lesson button on a card opens that lesson, the back button returns to the list, and dragging the road on the first page works
 - long Khmer text and the buttons look right
 
 If replying `/fix` doesn't bring the link along, take `'fix'` out of `hiddenCommands` in `tgcloud/lib/config.js`, then run `npx tgcloud push` and `npx tgcloud run tasks/install`.
 
 When you're done, send `/setup reset` and then `/setup erase yes` in the test group. That clears the test requests, so real ones start at number 1.
 
-**4. Move to the real group**
+**5. Move to the real group**
 
 - Add the bot as an ordinary member. It needs no admin rights.
 - Straight away, send the three `/setup` commands in **Map Issues & Reports**, **Help & Support** and **Tips & Resources**.
@@ -126,18 +138,20 @@ These follow the plan's suggestions. All of them are in `tgcloud/lib/config.js` 
 
 - The bot never reads or changes the Waze map. Waze's terms don't allow automated access, so "done" means a member said it is done.
 - Province names near a border can be off by a kilometre or two, because the borders are simplified.
-- To link the lessons page when it exists, put its address in `learnUrl` in `config.js`.
+- To update the lessons, replace `lessons/lessons.html` with your new page, run `npm run site`, then `npx tgcloud push`. Lesson progress stays on each person's own device.
+- The lessons page contains your group's invite link. Anyone who can see the page or this folder can use it.
 - To show a Road Check button on the lessons card, fill in `roadCheckUrl` in the same file. It is off now.
 - The bot can't hear voice messages. It asks for text instead.
 
 ## For developers
 
 ```sh
-npm test            # 62 tests, no internet needed
+npm test            # 68 tests, no internet needed
+npm run site        # rebuild site/index.html from lessons/
 npm i --no-save sql.js && npm run practice   # rebuild practice.html
 ```
 
-`tgcloud/lib/bot.js` holds all behaviour and takes the database, the Bot API and the clock as inputs. `tgcloud/lib/app.js` connects it to Telegram Serverless, so another host needs only its own version of that one file. Long jobs, like taking a name off many cards, are done 20 messages at a time: `tasks/cleanup.js` and `tasks/nightly.js` start themselves again until nothing is left. The code uses Bot API 10.5 features (private replies in groups).
+`tgcloud/lib/bot.js` holds all behaviour and takes the database, the Bot API and the clock as inputs. `tgcloud/lib/app.js` connects it to Telegram Serverless, so another host needs only its own version of that one file. Long jobs, like taking a name off many cards, are done 20 messages at a time: `tasks/cleanup.js` and `tasks/nightly.js` start themselves again until nothing is left. `lessons/telegram.js` is the only thing added to the lessons page: it opens the right lesson and uses Telegram's back button and links. Each card names its lesson with `lesson` in `cards.js`. The code uses Bot API 10.5 features (private replies in groups).
 
 Checked here: the tests, against a stand-in for Telegram, and the practice page in a simulated browser, with thousands of button presses by a script. The map advice in the cards was compared with Waze's own help pages. Not checked: a real Telegram group, and the Khmer by a native speaker. That is what the steps above are for.
 

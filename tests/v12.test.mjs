@@ -1,0 +1,87 @@
+// The lessons page inside Telegram.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+import { config } from '../tgcloud/lib/config.js';
+import { CARDS } from '../tgcloud/lib/cards.js';
+import { buildSite } from '../tools/make_site.mjs';
+import { world, admin, dara, GROUP, REPORTS } from './support/world.mjs';
+
+const root = new URL('../', import.meta.url);
+const URL_ = 'https://app123.tgcloud.ai/';
+const withPage = async (fn) => { config.learnUrl = URL_; try { return await fn(); } finally { config.learnUrl = ''; } };
+const buttons = (m) => (m.reply_markup?.inline_keyboard || []).flat();
+const lessonOf = (m) => buttons(m).find((b) => b.web_app || /start(app)?=(lesson_)?[a-z]+_(km|en)$/.test(b.url || ''));
+
+test('site/index.html is up to date with lessons/', () => {
+  assert.equal(readFileSync(new URL('site/index.html', root), 'utf8'), buildSite(), 'run: npm run site');
+  assert.match(readFileSync(new URL('tgcloud.jsonc', root), 'utf8'), /"static": \{ "source": "site" \}/);
+});
+
+test('every lesson a card points to is on the page', () => {
+  const page = readFileSync(new URL('lessons/lessons.html', root), 'utf8');
+  for (const c of CARDS.filter((x) => x.lesson && x.lesson !== 'home')) assert.ok(new RegExp(`id:\\s*['"]${c.lesson}['"]`).test(page), `${c.key} → ${c.lesson}`);
+});
+
+test('without an address there are no lesson buttons', async () => {
+  const w = await world();
+  await w.dm(dara, '/start card_connect');
+  assert.equal(lessonOf(w.last(dara.id)), undefined);
+  await w.bot.install();
+  assert.deepEqual(w.tg.calls.findLast(([n]) => n === 'setChatMenuButton')[1], { menu_button: { type: 'commands' } });
+});
+
+test('in a private chat a card opens its lesson at once', () => withPage(async () => {
+  const w = await world();
+  await w.dm(dara, '/start card_connect');
+  assert.equal(lessonOf(w.last(dara.id)).web_app.url, `${URL_}?open=join_km`);
+  await w.dm(dara, '/lang en');
+  await w.dm(dara, '/start card_direction');
+  assert.equal(lessonOf(w.last(dara.id)).web_app.url, `${URL_}?open=turns_en`);
+  await w.dm(dara, '/start');
+  assert.equal(lessonOf(w.last(dara.id)).web_app.url, `${URL_}?open=home_en`);
+  await w.bot.install();
+  assert.equal(w.tg.calls.findLast(([n]) => n === 'setChatMenuButton')[1].menu_button.web_app.url, URL_);
+}));
+
+test('in the group the button goes through the private chat, or straight in when BotFather allows it', () => withPage(async () => {
+  const w = await world();
+  await w.hidden(dara, '/help mph');
+  assert.equal(lessonOf(w.lastHidden()).url, 'https://t.me/map_help_test_bot?start=lesson_setup_km');
+  await w.dm(dara, '/start lesson_setup_km');
+  assert.equal(lessonOf(w.last(dara.id)).web_app.url, `${URL_}?open=setup_km`);
+  w.tg.me.has_main_web_app = true;
+  w.later(601);
+  await w.hidden(dara, '/help mph');
+  assert.equal(lessonOf(w.lastHidden()).url, 'https://t.me/map_help_test_bot?startapp=setup_km');
+  delete w.tg.me.has_main_web_app;
+  assert.ok(w.tg.calls.every(([, p]) => !(p.chat_id === GROUP && JSON.stringify(p).includes('web_app'))), 'Telegram refuses that button in groups');
+}));
+
+test('the page opens at the right place and tidies its address', () => {
+  const open = ({ search = '', hash = '', param = '', saved = null, initData = 'x', version = 8 } = {}) => {
+    const seen = { route: undefined, back: null, opened: [] }, store = saved ? { wkh1: saved } : {}, on = {};
+    const location = { search, hash, pathname: '/' };
+    const back = { show: () => { seen.back = true; }, hide: () => { seen.back = false; }, onClick: (f) => { on.back = f; } };
+    const app = { initData, initDataUnsafe: { start_param: param }, isVersionAtLeast: (v) => version >= Number(v), ready() {}, expand() {}, setHeaderColor() {}, disableVerticalSwipes() {}, BackButton: back, openLink: (u) => seen.opened.push(['out', u]), openTelegramLink: (u) => seen.opened.push(['telegram', u]) };
+    const box = { window: { Telegram: { WebApp: app } }, location, URLSearchParams, console, history: { replaceState: (_, __, u) => { seen.route = u; location.hash = u.includes('#') ? u.slice(u.indexOf('#')) : ''; } }, localStorage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; } }, document: { addEventListener: (n, f) => { on[n] = f; } }, addEventListener: (n, f) => { on[n] = f; } };
+    runInNewContext(readFileSync(new URL('lessons/telegram.js', root), 'utf8'), box);
+    return { ...seen, seen, store, on, location };
+  };
+  assert.equal(open({ search: '?open=join_en', hash: '#tgWebAppData=abc' }).route, '/#lesson-join');
+  assert.equal(open({ param: 'setup_km', hash: '#tgWebAppData=abc' }).route, '/#lesson-setup');
+  assert.equal(open({ hash: '#tgWebAppData=abc' }).route, '/');
+  assert.equal(open({ search: '?open=tools_km' }).route, '/#tools');
+  assert.equal(open({ search: '?open=<b>', initData: '' }).route, '/');
+  assert.equal(open({ hash: '#lesson-join', initData: '' }).route, undefined);
+  assert.deepEqual(open({ search: '?open=join_en' }).store, { wkh1: '{"lang":"en"}' });
+  assert.deepEqual(open({ search: '?open=join_en', saved: '{"lang":"km"}' }).store, { wkh1: '{"lang":"km"}' });
+  const p = open({ search: '?open=join_km' });
+  assert.equal(p.back, true);
+  p.on.back(); assert.equal(p.location.hash, 'home');
+  const press = (href) => p.on.click({ target: { closest: () => ({ href }) }, preventDefault() {} });
+  press('https://t.me/example'); press('https://www.waze.com/editor');
+  assert.deepEqual(p.seen.opened, [['telegram', 'https://t.me/example'], ['out', 'https://www.waze.com/editor']]);
+  assert.equal(open({ search: '?open=join_km', version: 6 }).back, null);
+});

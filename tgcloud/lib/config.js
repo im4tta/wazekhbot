@@ -32,7 +32,9 @@ export const config = {
   // Friday list.
   weeklyMaxItems: 8,
 
-  // A link to the group's lessons page. Leave empty until there is one.
+  // The lessons page, opened inside Telegram from the help cards. 'npx tgcloud
+  // push' puts it online and prints its address (https://app….tgcloud.ai/).
+  // Copy that address here. While this is empty, the bot shows no lesson buttons.
   learnUrl: '',
 
   // Shows a "Road Check" button on the lessons card. Off until you turn it on.
