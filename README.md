@@ -147,7 +147,7 @@ These follow the plan's suggestions. All of them are in `tgcloud/lib/config.js` 
 ## For developers
 
 ```sh
-npm test            # 94 tests, no internet needed
+npm test            # 95 tests, no internet needed
 npm run site        # rebuild site/index.html from lessons/
 npm i --no-save sql.js && npm run practice   # rebuild practice.html
 ```
