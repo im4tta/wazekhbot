@@ -211,7 +211,7 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
         coach.placeButtons(ctx.L),
         [btn(t.mAsk, 'h:ask'), btn(t.mTopics, 'm')],
         [btn(t.mQuiz, 'u:0'), lessons && { ...lessons, text: t.mLessons }],
-        [btn(t.mScript, 'c:roadcheck')],
+        [coach.zonesButton(ctx.L), btn(t.mScript, 'c:roadcheck')],
       ];
     }
     return [
@@ -509,6 +509,8 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
     const personal = !home.chat && ctx.isPrivate && (await coach.allowed(ctx.userId));
     if (!personal && (!home.chat || home.reports === null)) return notConnected(ctx, home);
     if (!inCambodia(found.place.lat, found.place.lon)) return say(ctx, t.outside, [[btn(t.howLink, 'c:link')]]);
+    const school = ctx.isPrivate && (await coach.schoolPlace(ctx, found.place, photo));
+    if (school) return school;
     const waiting = await store.takeWaitingDraft(ctx.userId, now() - 1800);
     if (personal) return coach.savePlace(ctx, found.place, note || waiting?.note, photo || waiting?.photo);
     const draft = await store.addDraft({ userId: ctx.userId, ...found.place, note: note || waiting?.note, photo: photo || waiting?.photo });

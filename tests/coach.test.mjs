@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TASKS, STEPS, COACH_TEXTS } from '../tgcloud/lib/coach.js';
+import { SCHOOLS } from '../tgcloud/lib/schools.js';
 import { CARDS } from '../tgcloud/lib/cards.js';
 import { T } from '../tgcloud/lib/texts.js';
 import { plain } from './support/telegram.mjs';
@@ -17,7 +18,7 @@ async function mine() {
 test('both languages say the same things, tasks point to real cards, links are official', () => {
   assert.deepEqual(Object.keys(COACH_TEXTS.km), Object.keys(COACH_TEXTS.en));
   for (const t of TASKS) {
-    assert.ok(t.km && t.en && (t.card || t.url || t.open));
+    assert.ok(t.km && t.en && (t.card || t.url || t.open || t.zones));
     if (t.card) assert.ok(CARDS.some((c) => c.key === t.card), t.card);
   }
   for (const x of [...TASKS, ...STEPS]) if (x.url) assert.match(x.url, /^https:\/\/(www\.waze\.com|support\.google\.com\/waze|skillshop\.exceedlms\.com)\//);
@@ -142,4 +143,50 @@ test('without a group, places go on a private list', async () => {
   await tap('y'); await tap('y:task');
   for (let i = 0; i < TASKS.length; i++) assert.ok(!datas(await tap('y:other')).includes('o'));
   assert.equal(w.tg.chats.get(GROUP).messages.size, n, 'the group sees none of it');
+});
+
+test('school zones: only what the person saw becomes a request', async () => {
+  const w = await alone();
+  const tap = async (d) => { await w.press(w.last(dara.id), dara, `^${d}$`); return w.last(dara.id); };
+  const saved = async () => JSON.parse(await w.bot.store.getSetting(`me:${dara.id}`));
+  await w.dm(dara, '/lang en');
+  await tap('y:zones'); await tap('y:zone:stueng');
+  assert.ok(!('schools' in ((await w.bot.store.getSetting(`me:${dara.id}`)) ? await saved() : {})) || !(await saved()).schools.stueng, 'looking records nothing');
+  await tap('y:here:stueng');
+  await w.dm(dara, 'https://www.google.com/maps?q=12.7111,104.8887');
+  assert.match(w.last(dara.id).text, /don’t use a Google Maps link/);
+  assert.equal((await saved()).schools.stueng, undefined);
+  await w.dm(dara, { location: { latitude: 12.7111, longitude: 104.8887 } });
+  await w.dm(dara, { photo: [{ file_id: 'SIGN', width: 900, height: 900 }] });
+  assert.equal((await saved()).schools.stueng.photo, 'SIGN');
+  assert.doesNotMatch(w.last(dara.id).text, /School Zone request/);
+  await tap('y:zset:stueng.y');
+  assert.doesNotMatch(w.last(dara.id).text, /School Zone request/);
+  await tap('y:zset:stueng.30');
+  assert.match(w.last(dara.id).text, /School Zone request: Stueng Sen High School.*30 km\/h.*lat=12\.7111&lon=104\.8887/s);
+  await tap('y:zphoto:stueng');
+  // The next location is an ordinary place again.
+  await w.dm(dara, { location: { latitude: 11.55, longitude: 104.91 } });
+  assert.equal((await saved()).places.length, 1);
+  await w.dm(dara, '/menu'); await tap('y:zones'); await tap('y:zone:tompor'); await tap('y:zset:tompor.n');
+  assert.match(w.last(dara.id).text, /A school alone isn’t enough/);
+  await w.dm(dara, '/lang km');
+  await tap('y:zones'); await tap('y:zone:stueng'); await tap('y:zset:stueng.x');
+  assert.equal((await saved()).schools.stueng, undefined);
+  await tap('y:zones');
+  for (const s of SCHOOLS) { assert.ok(!('lat' in s)); if (s.url) assert.match(s.url, /^https:/); else assert.ok(!s.by && !s.speed); await tap(`y:zone:${s.key}`); await tap('y:zones'); }
+});
+
+test('every request fits in a copy button', async () => {
+  const w = await alone();
+  await w.dm(dara, '/lang en');
+  const all = Object.fromEntries(SCHOOLS.map((s) => [s.key, { lat: 12.12345, lon: 104.12345, sign: 'y', speed: 0, t: 1800000000 }]));
+  await w.bot.store.setSetting(`me:${dara.id}`, JSON.stringify({ schools: all }));
+  for (const s of SCHOOLS) {
+    await w.dm(dara, '/menu');
+    await w.press(w.last(dara.id), dara, '^y:zones$');
+    await w.press(w.last(dara.id), dara, `^y:zone:${s.key}$`);
+    const said = /School Zone request:.*?zoomLevel=17/s.exec(w.last(dara.id).text)[0];
+    assert.ok(said.length <= 256, `${s.key} ${said.length}`);
+  }
 });

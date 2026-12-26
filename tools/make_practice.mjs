@@ -12,7 +12,7 @@ const modules = [
   ['rich', 'tgcloud/lib/rich.js'],
   ['config', 'tgcloud/lib/config.js'], ['cards', 'tgcloud/lib/cards.js'], ['texts', 'tgcloud/lib/texts.js'],
   ['match', 'tgcloud/lib/match.js'], ['link', 'tgcloud/lib/link.js'], ['provinces', 'tgcloud/lib/provinces.js'],
-  ['store', 'tgcloud/lib/store.js'], ['coach', 'tgcloud/lib/coach.js'], ['bot', 'tgcloud/lib/bot.js'],
+  ['store', 'tgcloud/lib/store.js'], ['schools', 'tgcloud/lib/schools.js'], ['coach', 'tgcloud/lib/coach.js'], ['bot', 'tgcloud/lib/bot.js'],
   ['db', 'tests/support/sdk-db.mjs'], ['schema', 'tgcloud/schema.js'], ['telegram', 'tests/support/telegram.mjs'],
 ];
 
