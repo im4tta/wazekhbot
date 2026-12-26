@@ -174,7 +174,7 @@ test('school zones: only what the person saw becomes a request', async () => {
   await tap('y:zones'); await tap('y:zone:stueng'); await tap('y:zset:stueng.x');
   assert.equal((await saved()).schools.stueng, undefined);
   await tap('y:zones');
-  for (const s of SCHOOLS) { assert.ok(!('lat' in s)); assert.match(s.url, /^https:/); await tap(`y:zone:${s.key}`); await tap('y:zones'); }
+  for (const s of SCHOOLS) { assert.ok(!('lat' in s)); if (s.url) assert.match(s.url, /^https:/); else assert.ok(!s.by && !s.speed); await tap(`y:zone:${s.key}`); await tap('y:zones'); }
 });
 
 test('every request fits in a copy button', async () => {

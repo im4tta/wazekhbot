@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **School zones.** Six schools from published safe school zone projects to visit and check. The bot records the location, sign, speed and a photo, then writes a request to post on Waze's Cambodia forum.
+- **School zones.** Six schools from published safe school zone projects, and one named by a local editor, to visit and check. The bot records the location, sign, speed and a photo, then writes a request to post on Waze's Cambodia forum.
 - **Pausing a group.** While paused, the bot reads and posts nothing there and works as a personal helper. Places sent in private go on your own list of places to fix, with notes and photos.
 - **My Waze (preview).** A private screen with one small editing task a day, progress to the next level, a weekly goal, an optional reminder and steps into the official Waze forum and courses. Only chosen people see it for now.
 - **A test group beside the real one.** It has its own requests, cards, questions and numbers, and gets no timed posts. In private chats, test mode is marked 🧪 and ends after a day.
