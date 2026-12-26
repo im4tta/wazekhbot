@@ -177,6 +177,14 @@ test('school zones: only what the person saw becomes a request', async () => {
   for (const s of SCHOOLS) { assert.ok(!('lat' in s)); if (s.url) assert.match(s.url, /^https:/); else assert.ok(!s.by && !s.speed); await tap(`y:zone:${s.key}`); await tap('y:zones'); }
 });
 
+test('a planned school zone is shown as not confirmed', async () => {
+  const w = await alone();
+  await w.dm(dara, '/lang en'); await w.dm(dara, '/menu');
+  for (const d of ['y:zones', 'y:zone:teabanh']) await w.press(w.last(dara.id), dara, `^${d}$`);
+  assert.match(w.last(dara.id).text, /30 km\/h \(planned, not confirmed as finished\)/);
+  assert.equal(new Set(SCHOOLS.map((s) => s.key)).size, SCHOOLS.length);
+});
+
 test('every request fits in a copy button', async () => {
   const w = await alone();
   await w.dm(dara, '/lang en');

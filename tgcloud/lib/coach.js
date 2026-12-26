@@ -50,7 +50,7 @@ const PER_PAGE = 8;
 const X = {
   km: {
     zones: '🏫 តំបន់សាលារៀន', zonesText: 'គម្រោងសាធារណៈ ឬអ្នកកែក្នុងស្រុកបាននិយាយថា សាលាទាំងនេះមានតំបន់សុវត្ថិភាព។ សូមទៅមើលផ្ទាល់ រួចកត់ត្រាអ្វីដែលអ្នកឃើញ។', zonesNote: 'កុំចម្លងទីតាំងពីផែនទីផ្សេង។ ពិនិត្យពេលឈប់ កុំពិនិត្យពេលកំពុងបើកបរ។',
-    zWhere: 'ទីកន្លែង', zBy: 'គម្រោង', zLocal: 'អ្នកកែក្នុងស្រុកប្រាប់ មិនទាន់រកឃើញប្រភពផ្សាយ', zSays: 'គម្រោងប្រកាស', zPlace: 'ទីតាំង', zSign: 'ស្លាកតំបន់សាលា', zSpeed: 'ល្បឿនលើស្លាក', zPhoto: 'រូបថត', yes: 'មាន', no: 'គ្មាន', notYet: 'មិនទាន់ពិនិត្យ', noSpeed: 'មិនមានសរសេរ',
+    zWhere: 'ទីកន្លែង', zBy: 'គម្រោង', zLocal: 'អ្នកកែក្នុងស្រុកប្រាប់ មិនទាន់រកឃើញប្រភពផ្សាយ', zSays: 'គម្រោងប្រកាស', zPlanned: 'គម្រោងផែនការ មិនទាន់បញ្ជាក់ថារួចរាល់', zPlace: 'ទីតាំង', zSign: 'ស្លាកតំបន់សាលា', zSpeed: 'ល្បឿនលើស្លាក', zPhoto: 'រូបថត', yes: 'មាន', no: 'គ្មាន', notYet: 'មិនទាន់ពិនិត្យ', noSpeed: 'មិនមានសរសេរ',
     zHere: '📍 ដាក់ទីតាំង', zSignYes: '🪧 មានស្លាក', zSignNo: '🚫 គ្មានស្លាក', zSource: '🔗 ប្រភព', zAgain: '↺ ចាប់ផ្ដើមឡើងវិញ', zForum: '💬 បើកវេទិកាកម្ពុជា', zNoText: 'គ្មានល្បឿន',
     zAsk: 'ពេលនៅមុខសាលា ចុច <b>📍 ផ្ញើទីតាំងរបស់ខ្ញុំ</b> ខាងក្រោម។ ឬរកសាលានៅក្នុង Waze Map Editor ហើយផ្ញើតំណមកខ្ញុំ។ បន្ទាប់មកអាចផ្ញើរូបថតស្លាក។', zGoogle: 'សម្រាប់តំបន់សាលារៀន សូមកុំប្រើតំណ Google Maps។ ផ្ញើទីតាំងរបស់អ្នក ឬតំណ Waze។',
     zReady: 'រួចរាល់! ចម្លងសារនេះ ហើយដាក់ក្នុងវេទិកា ដើម្បីឱ្យអ្នកកែដែលមានកម្រិតខ្ពស់ជាងដាក់ School Zone។', zNone: 'អរគុណ! បើគ្មានស្លាក សូមកុំស្នើ School Zone នៅឡើយ។ គ្រាន់តែមានសាលា មិនទាន់គ្រប់គ្រាន់ទេ។', zCopy: '📋 ចម្លង', zDone: 'សាលាបានពិនិត្យ',
@@ -66,7 +66,7 @@ const X = {
   },
   en: {
     zones: '🏫 School zones', zonesText: 'Public projects or local editors say these schools have a safe school zone. Go and look, then record what you see.', zonesNote: 'Don’t copy locations from other maps. Check while parked, never while driving.',
-    zWhere: 'Where', zBy: 'Project', zLocal: 'named by a local editor, no published source found', zSays: 'Project says', zPlace: 'Location', zSign: 'School zone sign', zSpeed: 'Speed on the sign', zPhoto: 'Photo', yes: 'yes', no: 'no', notYet: 'not checked yet', noSpeed: 'none shown',
+    zWhere: 'Where', zBy: 'Project', zLocal: 'named by a local editor, no published source found', zSays: 'Project says', zPlanned: 'planned, not confirmed as finished', zPlace: 'Location', zSign: 'School zone sign', zSpeed: 'Speed on the sign', zPhoto: 'Photo', yes: 'yes', no: 'no', notYet: 'not checked yet', noSpeed: 'none shown',
     zHere: '📍 Add the location', zSignYes: '🪧 There is a sign', zSignNo: '🚫 No sign', zSource: '🔗 Source', zAgain: '↺ Start again', zForum: '💬 Open Cambodia forum', zNoText: 'No speed',
     zAsk: 'When you’re at the school, tap <b>📍 Send my location</b> below. Or find the school in Waze Map Editor and send me the link. After that you can send a photo of the sign.', zGoogle: 'For school zones, please don’t use a Google Maps link. Send your own location or a Waze link.',
     zReady: 'Ready! Copy this message and post it on the forum, so a higher-level editor can add the School Zone.', zNone: 'Thank you! Without a sign, don’t ask for a School Zone yet. A school alone isn’t enough.', zCopy: '📋 Copy', zDone: 'Schools checked',
@@ -165,7 +165,7 @@ export function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, l
     return say({ ...ctx, back: 'y:zones' }, h(`🏫 ${esc(s[ctx.L])}`) + (lead ? p(lead) : '') + (r.lat ? map(r) : '') + facts([
       [x.zWhere, s.where[ctx.L === 'km' ? 0 : 1]],
       [x.zBy, s.url ? `${s.by} (${s.year})` : x.zLocal],
-      s.speed ? [x.zSays, `${s.speed} km/h`] : null,
+      s.speed ? [x.zSays, `${s.speed} km/h${s.planned ? ` (${x.zPlanned})` : ''}`] : null,
       [x.zPlace, r.lat ? '✅' : x.notYet],
       [x.zSign, r.sign ? (r.sign === 'y' ? `✅ ${x.yes}` : `🚫 ${x.no}`) : x.notYet],
       r.sign === 'y' ? [x.zSpeed, r.speed === undefined ? x.notYet : r.speed ? `${r.speed} km/h` : x.noSpeed] : null,
