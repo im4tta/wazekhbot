@@ -28,7 +28,7 @@ const LIVE = ['open', 'taken', 'high'];
 // A plain grey 640 x 360 picture. It takes the place of a member's photo.
 const BLANK_PNG = new Uint8Array([137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82,0,0,2,128,0,0,1,104,1,3,0,0,0,253,252,216,18,0,0,0,3,80,76,84,69,233,237,241,32,35,153,222,0,0,0,50,73,68,65,84,120,218,237,193,1,13,0,0,0,194,160,247,79,237,236,1,20,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,55,113,232,0,1,48,206,84,187,0,0,0,0,73,69,78,68,174,66,96,130]);
 
-export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache = null, makeFile = null, later = null, log = () => {}, groups = null, testing = false }) {
+export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), cache = null, makeFile = null, later = null, log = () => {}, groups = null, notes = null, testing = false }) {
   const store = makeStore(db, now);
   const day = (t = now()) => new Date((t + config.utcOffsetHours * 3600) * 1000).toISOString().slice(0, 10);
 
@@ -193,7 +193,7 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
 
   // ------------------------------------------------------------------- menu
 
-  const coach = makeCoach({ store, now, utcOffsetHours: config.utcOffsetHours, say, toast, btn, link, latinDigits, cut, esc,
+  const coach = makeCoach({ notes, store, now, utcOffsetHours: config.utcOffsetHours, say, toast, btn, link, latinDigits, cut, esc,
     provinceOf: (r, L) => provinceName(provinceAt(r.lat, r.lon), L),
     sendPhoto: (ctx, photo) => quietly(() => api.sendPhoto({ chat_id: ctx.chatId, photo })),
     sendFile: async (chat_id, text, name, caption) => makeFile && quietly(() => api.sendDocument({ chat_id, document: makeFile(text, name), caption })),
@@ -515,6 +515,8 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
     const school = ctx.isPrivate && (await coach.schoolPlace(ctx, found.place, photo));
     if (school) return school;
     const waiting = await store.takeWaitingDraft(ctx.userId, now() - 1800);
+    const kept = personal && notes && (await quietly(() => notes.create({ chat: ctx.chatId }, ctx.userId, { place: { ...found.place, acc: Math.round(m.location?.horizontal_accuracy || 0) || undefined }, note: note || waiting?.note, photo: (photo || waiting?.photo) && { id: photo || waiting.photo } }, ctx.L)));
+    if (kept) return kept;
     if (personal) return coach.savePlace(ctx, found.place, note || waiting?.note, photo || waiting?.photo);
     const draft = await store.addDraft({ userId: ctx.userId, ...found.place, note: note || waiting?.note, photo: photo || waiting?.photo });
     // A bare location can also mean "what is open around me?".
@@ -1297,6 +1299,10 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
     }
     if (got.place || got.bad || photoOf(m)) return startReport(ctx, undefined);
     if (m.text) return answer(ctx, m.text);
+    if (notes?.isPicture(m.document) && !(await store.home()).chat && (await coach.allowed(ctx.userId))) {
+      const kept = await quietly(() => notes.picture(m, ctx.L));
+      if (kept) return kept;
+    }
     if (/^image\//.test(m.document?.mime_type || '')) return say(ctx, T[ctx.L].photoAsFile);
     if (m.voice || m.audio || m.video || m.video_note) return say(ctx, T[ctx.L].cantRead);
     return say(ctx, T[ctx.L].small, menuRows(await visible(), ctx.L));

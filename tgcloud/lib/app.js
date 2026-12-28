@@ -1,6 +1,7 @@
 // Connects the bot to Telegram Serverless.
-import { db, api, cache, tasks, InputFile } from 'sdk';
+import { db, api, cache, kv, tasks, InputFile } from 'sdk';
 import { createBots } from './groups.js';
+import { makeNotes } from './notes.js';
 import { tellWhenDown } from './down.js';
 
 const utf8 = (s) => {
@@ -15,13 +16,18 @@ const utf8 = (s) => {
   return new Uint8Array(out);
 };
 
+const log = (text) => console.log(text);
+const makeFile = (data, name, type = 'application/json') => new InputFile(typeof data === 'string' ? utf8(data) : data, name, { type });
+const notes = makeNotes({ kv, api, makeFile, log });
+
 const bots = createBots({
   db,
   api,
   cache,
-  makeFile: (data, name, type = 'application/json') => new InputFile(typeof data === 'string' ? utf8(data) : data, name, { type }),
+  notes,
+  makeFile,
   later: (task, input, seconds) => tasks.enqueue(task, input, { delay: seconds }),
-  log: (text) => console.log(text),
+  log,
 });
 
-export const bot = tellWhenDown(bots, { db, api, cache, log: (text) => console.log(text) });
+export const bot = tellWhenDown(bots, { db, api, cache, notes, log });

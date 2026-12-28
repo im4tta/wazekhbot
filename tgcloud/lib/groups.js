@@ -15,7 +15,7 @@ const TEST_HOURS = 24; // after this, private text goes to the real group again
 
 export const testSql = (sql) => sql.replace(IN_SQL, '$1 test_$2');
 
-export function createBots({ db, cache = null, later = null, now = () => Math.floor(Date.now() / 1000), ...rest }) {
+export function createBots({ db, cache = null, later = null, notes = null, now = () => Math.floor(Date.now() / 1000), ...rest }) {
   const testDb = Object.fromEntries(['run', 'all', 'get'].map((k) => [k, (sql, p) => db[k](testSql(sql), p)]));
   const testCache = cache && {
     get: (k) => cache.get(`test:${k}`),
@@ -44,7 +44,7 @@ export function createBots({ db, cache = null, later = null, now = () => Math.fl
     async drop() { await live.store.setSetting('test_chat', null); },
   };
 
-  const live = createBot({ ...rest, db, cache, later, now, groups });
+  const live = createBot({ ...rest, db, cache, later, now, groups, notes });
   const test = createBot({ ...rest, db: testDb, cache: testCache, later: testLater, now, groups, testing: true });
 
   const modeKey = (userId) => `testing:${userId}`;
@@ -91,6 +91,7 @@ export function createBots({ db, cache = null, later = null, now = () => Math.fl
       if (isPrivate) await setMode(q.from.id, useTest);
       const result = await (useTest ? test : live).onCallback({ ...q, data });
       if (data === 'g') { // "Delete my data" means all of it
+        await notes?.forget(q.from.id);
         const other = useTest ? live : test;
         await other.store.forget(q.from.id);
         await setMode(q.from.id, false);
