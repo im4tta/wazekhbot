@@ -3,6 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TASKS, STEPS, COACH_TEXTS } from '../tgcloud/lib/coach.js';
 import { SCHOOLS } from '../tgcloud/lib/schools.js';
+import { ROAD_SCHOOLS, SCHOOL_PROVINCES } from '../tgcloud/lib/roadschools.js';
+import { inCambodia } from '../tgcloud/lib/link.js';
 import { CARDS } from '../tgcloud/lib/cards.js';
 import { T } from '../tgcloud/lib/texts.js';
 import { plain } from './support/telegram.mjs';
@@ -188,13 +190,96 @@ test('a planned school zone is shown as not confirmed', async () => {
 test('every request fits in a copy button', async () => {
   const w = await alone();
   await w.dm(dara, '/lang en');
-  const all = Object.fromEntries(SCHOOLS.map((s) => [s.key, { lat: 12.12345, lon: 104.12345, sign: 'y', speed: 0, t: 1800000000 }]));
+  const every = [...SCHOOLS.map((s) => s.key), ...ROAD_SCHOOLS.map(([k]) => k)];
+  const all = Object.fromEntries(every.map((k) => [k, { lat: 12.12345, lon: 104.12345, sign: 'y', speed: 0, t: 1800000000 }]));
   await w.bot.store.setSetting(`me:${dara.id}`, JSON.stringify({ schools: all }));
-  for (const s of SCHOOLS) {
-    await w.dm(dara, '/menu');
-    await w.press(w.last(dara.id), dara, '^y:zones$');
-    await w.press(w.last(dara.id), dara, `^y:zone:${s.key}$`);
+  for (const k of every) {
+    w.later(60);
+    await w.dm(dara, `/start sc_${k}`);
     const said = /School Zone request:.*?zoomLevel=17/s.exec(w.last(dara.id).text)[0];
-    assert.ok(said.length <= 256, `${s.key} ${said.length}`);
+    assert.ok(said.length <= 256, `${k} ${said.length}`);
   }
+});
+
+test('the list of schools beside national roads is whole', () => {
+  assert.equal(ROAD_SCHOOLS.length, 242);
+  const keys = [...ROAD_SCHOOLS.map(([k]) => k), ...SCHOOLS.map((s) => s.key)];
+  assert.equal(new Set(keys).size, keys.length, 'no key is used twice');
+  for (const [key, road, km, en, levels, province, district, lat, lon, unsure] of ROAD_SCHOOLS) {
+    assert.match(key, /^\d{11}$/);
+    assert.match(road, /^\d{1,2}[A-Z]?$/);
+    assert.match(km, /[\u1780-\u17ff]/);
+    assert.match(en, /^[\x20-\x7e]+$/, en);
+    assert.match(levels, /^[PSH]+$/);
+    assert.ok(SCHOOL_PROVINCES[province] && district && inCambodia(lat, lon) && [0, 1].includes(unsure), key);
+  }
+});
+
+test('schools beside national roads: by road, near me, my own list, and only what was seen is sent on', async () => {
+  const w = await alone();
+  const tap = async (d) => { w.later(5); await w.press(w.last(dara.id), dara, `^${d.replace('.', '\\.')}$`); return w.last(dara.id); };
+  const saved = async () => JSON.parse(await w.bot.store.getSetting(`me:${dara.id}`));
+  const zones = (m) => datas(m).filter((d) => d.startsWith('y:zone:')).map((d) => d.slice(7));
+  await w.dm(dara, '/lang en');
+  assert.deepEqual(zones(await tap('y:zones')), SCHOOLS.map((s) => s.key), 'the project schools are still there');
+  // By road: every school of every road can be reached.
+  const roads = datas(await tap('y:zroads')).filter((d) => d.startsWith('y:zroad:'));
+  const seen = new Set();
+  for (const road of roads) {
+    let m = await tap(road);
+    for (let page = 1; ; page++) {
+      zones(m).forEach((k) => seen.add(k));
+      if (!datas(m).includes(`${road}.${page}`)) break;
+      m = await tap(`${road}.${page}`);
+    }
+    await tap('y:zroads');
+  }
+  assert.equal(seen.size, 242);
+  // A school from the list: no claim, no request before someone looked, and never the list's own point.
+  await tap('y:zroad:6');
+  let m = await tap('y:zone:17071002901');
+  assert.match(m.text, /doesn’t say there is a school zone/);
+  assert.match(m.text, /OpenStreetMap/);
+  assert.equal((await w.bot.store.getSetting(`me:${dara.id}`) || '').includes('17071002901'), false);
+  await tap('y:here:17071002901');
+  await w.dm(dara, { location: { latitude: 13.43999, longitude: 103.73999 } });
+  await tap('y:zset:17071002901.y');
+  m = await tap('y:zset:17071002901.30');
+  assert.match(m.text, /School Zone request: Puok High School, Puok, Siem Reap.*lat=13\.43999&lon=103\.73999/s);
+  m = await tap('y:zset:17071002901.d');
+  assert.doesNotMatch(m.text, /School Zone request/);
+  assert.equal((await saved()).schools['17071002901'].done, true);
+  await tap('y:zroad:6'); await tap('y:zroads'); await tap('y:zones');
+  assert.deepEqual(zones(await tap('y:zmine')), ['17071002901']);
+  await tap('y:zones');
+  // Near me: nearest first, and the location is used once and not kept.
+  await tap('y:znear');
+  await w.dm(dara, { location: { latitude: 13.4356, longitude: 103.7398 } });
+  m = w.last(dara.id);
+  assert.equal(zones(m)[0], '17071002901');
+  assert.equal(zones(m).length, 8);
+  assert.equal((await saved()).near, 0);
+  assert.equal((await saved()).places.length, 0);
+  assert.ok(!JSON.stringify(await saved()).includes('103.7398'), 'not kept');
+  await w.dm(dara, { location: { latitude: 11.55, longitude: 104.91 } });
+  assert.equal((await saved()).places.length, 1, 'the next location is an ordinary place');
+  // Asking for schools near me and then leaving it: ten minutes later a location is a place again.
+  await w.dm(dara, '/menu'); await tap('y:zones'); await tap('y:znear');
+  w.later(601);
+  await w.dm(dara, { location: { latitude: 11.56, longitude: 104.92 } });
+  assert.equal((await saved()).places.length, 2);
+  // The same screens in Khmer.
+  await w.dm(dara, '/lang km'); await w.dm(dara, '/menu');
+  for (const d of ['y:zones', 'y:zroads', 'y:zroad:21A']) assert.doesNotMatch((await tap(d)).text, /undefined|NaN/);
+});
+
+test('Road Check opens a school in the private chat', async () => {
+  const w = await alone();
+  await w.dm(dara, '/lang en');
+  await w.dm(dara, '/start sc_12010816901');
+  assert.match(w.last(dara.id).text, /Boeung Trabek High School/);
+  await w.dm(dara, '/start sc_stueng');
+  assert.match(w.last(dara.id).text, /Stueng Sen High School/);
+  await w.dm(dara, '/start sc_nosuchschool');
+  assert.ok(datas(w.last(dara.id)).includes('y:znear'), 'an unknown school shows the list');
 });

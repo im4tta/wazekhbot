@@ -7,7 +7,8 @@
 // or 'all') see it.
 import { h, p, facts, foot, map, quote, copy } from './rich.js';
 import { SCHOOLS } from './schools.js';
-import { editorUrl } from './link.js';
+import { ROAD_SCHOOLS, SCHOOL_PROVINCES } from './roadschools.js';
+import { editorUrl, metresBetween } from './link.js';
 
 const DISCUSS = 'https://www.waze.com/discuss/t/';
 export const EDITOR = 'https://www.waze.com/editor?env=row';
@@ -44,6 +45,14 @@ export const TASKS = [
 
 // Takes the place of "take an open request" when there is no group.
 const OWN_PLACE = { places: true, km: 'កែកន្លែងមួយពីបញ្ជីរបស់អ្នក។ បើបញ្ជីទទេ សូមរក្សាទុកកន្លែងមួយដែលអ្នកឃើញខុសថ្ងៃនេះ។', en: 'Fix one place from your list. If it’s empty, save one mistake you see today.' };
+// Schools beside national roads, in the same shape as the project schools. Their
+// point only opens the right spot; a request uses what the person recorded.
+const BESIDE = ROAD_SCHOOLS.map(([key, road, km, en, , province, district, lat, lon, unsure]) => ({
+  key, road, km, en, lat, lon, unsure: Boolean(unsure),
+  where: [`${district}, ${SCHOOL_PROVINCES[province][0]}`, `${district}, ${SCHOOL_PROVINCES[province][1]}`],
+}));
+const ALL_SCHOOLS = new Map([...SCHOOLS, ...BESIDE].map((s) => [s.key, s]));
+const ROADS = [...new Set(BESIDE.map((s) => s.road))].sort((a, b) => parseInt(a, 10) - parseInt(b, 10) || a.localeCompare(b));
 const MAX_PLACES = 100;
 const PER_PAGE = 8;
 
@@ -54,6 +63,8 @@ const X = {
     zHere: '📍 ដាក់ទីតាំង', zSignYes: '🪧 មានស្លាក', zSignNo: '🚫 គ្មានស្លាក', zSource: '🔗 ប្រភព', zAgain: '↺ ចាប់ផ្ដើមឡើងវិញ', zForum: '💬 បើកវេទិកាកម្ពុជា', zNoText: 'គ្មានល្បឿន',
     zAsk: 'ពេលនៅមុខសាលា ចុច <b>📍 ផ្ញើទីតាំងរបស់ខ្ញុំ</b> ខាងក្រោម។ ឬរកសាលានៅក្នុង Waze Map Editor ហើយផ្ញើតំណមកខ្ញុំ។ បន្ទាប់មកអាចផ្ញើរូបថតស្លាក។', zGoogle: 'សម្រាប់តំបន់សាលារៀន សូមកុំប្រើតំណ Google Maps។ ផ្ញើទីតាំងរបស់អ្នក ឬតំណ Waze។',
     zReady: 'រួចរាល់! ចម្លងសារនេះ ហើយដាក់ក្នុងវេទិកា ដើម្បីឱ្យអ្នកកែដែលមានកម្រិតខ្ពស់ជាងដាក់ School Zone។', zNone: 'អរគុណ! បើគ្មានស្លាក សូមកុំស្នើ School Zone នៅឡើយ។ គ្រាន់តែមានសាលា មិនទាន់គ្រប់គ្រាន់ទេ។', zCopy: '📋 ចម្លង', zDone: 'សាលាបានពិនិត្យ',
+    zNear: '📍 សាលានៅជិតខ្ញុំ', zRoads: '🛣 សាលាតាមផ្លូវជាតិ', zMine: '📋 សាលាដែលខ្ញុំបានពិនិត្យ', zProjects: 'សាលាដែលមានគម្រោង៖', zNearAsk: 'ចុច <b>📍 ផ្ញើទីតាំងរបស់ខ្ញុំ</b> ខាងក្រោម។ ខ្ញុំនឹងបង្ហាញសាលាជិតបំផុត។ ខ្ញុំមិនរក្សាទុកទីតាំងនេះទេ។', zNearHave: 'សាលារដ្ឋជិតផ្លូវជាតិ ដែលនៅជិតអ្នកបំផុត។ ចម្ងាយគិតជាបន្ទាត់ត្រង់។',
+    zRoadsText: (n) => `សាលារដ្ឋ ${n} នៅជាប់ផ្លូវជាតិ។ ជ្រើសរើសលេខផ្លូវ។`, zRoad: 'ផ្លូវជាតិលេខ', zRoadText: 'សាលាដែលគួរពិនិត្យមុន នៅខាងលើ។', zUnknown: 'បញ្ជីនេះមិនបញ្ជាក់ថាមានតំបន់សាលា ឬល្បឿន 30 ទេ។ សូមរកមើលស្លាក។', zUnsure: '⚠️ សូមផ្ទៀងផ្ទាត់ឈ្មោះសាលាសិន។ ប្រភពមិនស៊ីគ្នាល្អទេ។', zOpen: '🗺 បើកកន្លែងនេះ', zData: 'ឈ្មោះ៖ ក្រសួងអប់រំ 2025-2026។ ទីតាំងប្រហាក់ប្រហែល៖ © OpenStreetMap (ODbL) សម្រាប់រកកន្លែងប៉ុណ្ណោះ។', zNoMine: 'មិនទាន់មានទេ។ ជ្រើសរើសសាលាមួយ ហើយកត់ត្រាអ្វីដែលអ្នកឃើញ។', zInWaze: '🏁 មានក្នុង Waze ហើយ', zWaze: 'ក្នុង Waze', zFar: (m) => (m < 950 ? `${Math.max(50, Math.round(m / 50) * 50)} ម៉ែត្រ` : `${(m / 1000).toFixed(m < 9950 ? 1 : 0)} គ.ម.`),
     title: '🌱 Waze របស់ខ្ញុំ', task: '🎯 កិច្ចការថ្ងៃនេះ', count: '✏️ ដាក់ចំនួន edits', goal: '📅 គោលដៅ', steps: '🌍 Waze ផ្លូវការ', editor: '🗺 បើក Map Editor',
     add: '📌 រក្សាទុកកន្លែងមួយ', list: '🗂 កន្លែងត្រូវកែ', saved1: '📌 បានរក្សាទុក', fixIt: '🗺 កែក្នុង Map Editor', fixed: '✅ កែរួចហើយ', drop: '🗑 យកចេញ', note1: '✏️ បន្ថែមកំណត់ចំណាំ', photo: '📷 មើលរូបថត', back: '← ត្រឡប់ក្រោយ', nextPage: 'បន្ទាប់ →',
     addText: 'ផ្ញើទីតាំង ឬតំណ Waze ឬ Google Maps មកខ្ញុំ។ អាចបន្ថែមពាក្យខ្លីៗ ឬរូបថត។ ពេលនៅកុំព្យូទ័រ បើកបញ្ជីរបស់អ្នក ហើយកែ។', none: 'បញ្ជីរបស់អ្នកទទេ។ ពេលឃើញផែនទីខុស ផ្ញើទីតាំងមកខ្ញុំ។', full: `បញ្ជីពេញហើយ (${MAX_PLACES})។ សូមកែ ឬយកចេញខ្លះសិន។`, askNote: 'សរសេរកំណត់ចំណាំខ្លីមួយ។', nice: '👏 បានកែមួយទៀត!', gone: 'កន្លែងនេះលែងមានក្នុងបញ្ជីហើយ។', waiting: 'កន្លែងត្រូវកែ', fixedWeek: 'កែរួចសប្ដាហ៍នេះ', only: 'មានតែអ្នកទេដែលឃើញបញ្ជីនេះ។ Map Editor ត្រូវការកុំព្យូទ័រ។',
@@ -70,6 +81,8 @@ const X = {
     zHere: '📍 Add the location', zSignYes: '🪧 There is a sign', zSignNo: '🚫 No sign', zSource: '🔗 Source', zAgain: '↺ Start again', zForum: '💬 Open Cambodia forum', zNoText: 'No speed',
     zAsk: 'When you’re at the school, tap <b>📍 Send my location</b> below. Or find the school in Waze Map Editor and send me the link. After that you can send a photo of the sign.', zGoogle: 'For school zones, please don’t use a Google Maps link. Send your own location or a Waze link.',
     zReady: 'Ready! Copy this message and post it on the forum, so a higher-level editor can add the School Zone.', zNone: 'Thank you! Without a sign, don’t ask for a School Zone yet. A school alone isn’t enough.', zCopy: '📋 Copy', zDone: 'Schools checked',
+    zNear: '📍 Schools near me', zRoads: '🛣 Schools by national road', zMine: '📋 Schools I checked', zProjects: 'Schools with a project:', zNearAsk: 'Tap <b>📍 Send my location</b> below and I’ll show the nearest schools. I don’t keep this location.', zNearHave: 'The public schools beside national roads that are nearest to you. Distances are in a straight line.',
+    zRoadsText: (n) => `${n} public school grounds beside national roads. Choose a road number.`, zRoad: 'National Road', zRoadText: 'The best ones to check come first.', zUnknown: 'This list doesn’t say there is a school zone or a 30 limit here. Look for the sign.', zUnsure: '⚠️ Make sure of the school’s name first. The sources don’t agree well.', zOpen: '🗺 Open this spot', zData: 'Names: Ministry of Education, 2025-2026. Rough position: © OpenStreetMap (ODbL), only for finding the place.', zNoMine: 'Nothing yet. Choose a school and record what you see.', zInWaze: '🏁 It’s in Waze now', zWaze: 'In Waze', zFar: (m) => (m < 950 ? `${Math.max(50, Math.round(m / 50) * 50)} m` : `${(m / 1000).toFixed(m < 9950 ? 1 : 0)} km`),
     title: '🌱 My Waze', task: '🎯 Today’s task', count: '✏️ Enter my edits', goal: '📅 Goal', steps: '🌍 Official Waze', editor: '🗺 Open Map Editor',
     add: '📌 Save a place', list: '🗂 Places to fix', saved1: '📌 Saved', fixIt: '🗺 Fix in Map Editor', fixed: '✅ Fixed', drop: '🗑 Remove', note1: '✏️ Add a note', photo: '📷 See photo', back: '← Back', nextPage: 'Next →',
     addText: 'Send me a location, or a Waze or Google Maps link. You can add a few words or a photo. When you’re at a computer, open your list and fix it.', none: 'Your list is empty. When you see a mistake on the map, send me the location.', full: `Your list is full (${MAX_PLACES}). Fix or remove some first.`, askNote: 'Write a short note.', nice: '👏 One more fixed!', gone: 'This place is no longer on your list.', waiting: 'Places to fix', fixedWeek: 'Fixed this week', only: 'Only you see this list. Map Editor needs a computer.',
@@ -97,7 +110,7 @@ export function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, l
   }
 
   async function load(userId) {
-    const me = { edits: null, base: null, goal: 100, remind: false, steps: [], week: 0, done: 0, doneDay: 0, fixed: 0, places: [], schools: {}, at: null, last: 0, noteFor: null, skip: 0, skipDay: 0, ...JSON.parse((await store.getSetting(key(userId))) || '{}') };
+    const me = { edits: null, base: null, goal: 100, remind: false, steps: [], week: 0, done: 0, doneDay: 0, fixed: 0, places: [], schools: {}, at: null, near: 0, last: 0, noteFor: null, skip: 0, skipDay: 0, ...JSON.parse((await store.getSetting(key(userId))) || '{}') };
     if (me.week !== weekOf(today())) Object.assign(me, { week: weekOf(today()), base: me.edits, done: 0, fixed: 0 });
     me.group = Boolean((await store.home()).chat);
     return me;
@@ -131,7 +144,7 @@ export function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, l
       [x.tasks, String(me.done)],
       [x.waiting, String(me.places.length)],
       [x.fixedWeek, String(me.fixed)],
-      [x.zDone, `${SCHOOLS.filter((s) => checked(me.schools[s.key])).length} / ${SCHOOLS.length}`],
+      [x.zDone, `${Object.values(me.schools).filter(checked).length} / ${ALL_SCHOOLS.size}`],
       [x.joined, `${STEPS.filter((s) => me.steps.includes(s.key)).length} / ${STEPS.length}`],
     ]) + foot(x.note), [
       [btn(x.task, 'y:task'), btn(x.count, 'y:count')],
@@ -148,43 +161,96 @@ export function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, l
 
   function zonesScreen(ctx, me) {
     const x = X[ctx.L];
-    return say({ ...ctx, back: 'y' }, h(x.zones) + p(x.zonesText) + foot(x.zonesNote), SCHOOLS.map((s) => {
-      const r = me.schools[s.key];
-      return [btn(`${checked(r) ? (r.sign === 'y' ? '✅' : '🚫') : r ? '✏️' : '⬜'} ${s[ctx.L]}`, `y:zone:${s.key}`)];
-    }));
+    const mine = Object.keys(me.schools).filter((k) => ALL_SCHOOLS.has(k)).length;
+    return say({ ...ctx, back: 'y' }, h(x.zones) + p(x.zonesText) + foot(x.zonesNote), [
+      [btn(x.zNear, 'y:znear')], [btn(x.zRoads, 'y:zroads')], mine ? [btn(`${x.zMine} (${mine})`, 'y:zmine')] : [],
+      ...SCHOOLS.map((s) => [schoolButton(ctx, me, s)]),
+    ]);
+  }
+
+  /** ⬜ to do, ✏️ started, ✅ has a sign, 🚫 no sign, 🏁 already in Waze. */
+  function schoolButton(ctx, me, s, more = '') {
+    const r = me.schools[s.key];
+    const mark = r?.done ? '🏁' : checked(r) ? (r.sign === 'y' ? '✅' : '🚫') : r ? '✏️' : '⬜';
+    return btn(`${mark} ${cut(s[ctx.L], 44)}${more}`, `y:zone:${s.key}`);
+  }
+
+  function roadsScreen(ctx) {
+    const x = X[ctx.L];
+    const rows = [];
+    ROADS.forEach((road, i) => {
+      if (i % 4 === 0) rows.push([]);
+      rows.at(-1).push(btn(`${road} (${BESIDE.filter((s) => s.road === road).length})`, `y:zroad:${road}`));
+    });
+    return say({ ...ctx, back: 'y:zones' }, h(x.zRoads) + p(x.zRoadsText(BESIDE.length)) + foot(x.zData), rows);
+  }
+
+  /** One page of a list of schools. to: the callback that a page number is added to. */
+  function schoolPages(ctx, me, list, page, to) {
+    const at = Math.max(0, Math.min(page || 0, Math.ceil(list.length / PER_PAGE) - 1));
+    return [...list.slice(at * PER_PAGE, (at + 1) * PER_PAGE).map((s) => [schoolButton(ctx, me, s)]),
+      [at > 0 ? btn(X[ctx.L].back, `${to}${at - 1}`) : null, (at + 1) * PER_PAGE < list.length ? btn(X[ctx.L].nextPage, `${to}${at + 1}`) : null]];
+  }
+
+  function roadScreen(ctx, me, road, page) {
+    const x = X[ctx.L];
+    const list = BESIDE.filter((s) => s.road === road);
+    if (!list.length) return roadsScreen(ctx);
+    const done = list.filter((s) => checked(me.schools[s.key])).length;
+    return say({ ...ctx, back: 'y:zroads' }, h(`🛣 ${x.zRoad} ${road}`) + p(`${x.zRoadText}<br>${x.zDone}: ${done} / ${list.length}`) + foot(x.zUnknown), schoolPages(ctx, me, list, page, `y:zroad:${road}.`));
+  }
+
+  function mineScreen(ctx, me, page) {
+    const x = X[ctx.L];
+    const list = Object.entries(me.schools).filter(([k]) => ALL_SCHOOLS.has(k)).sort((a, b) => b[1].t - a[1].t).map(([k]) => ALL_SCHOOLS.get(k));
+    return say({ ...ctx, back: 'y:zones' }, h(x.zMine) + p(list.length ? '⬜ → ✏️ → ✅ / 🚫 → 🏁' : x.zNoMine) + foot(x.zonesNote), schoolPages(ctx, me, list, page, 'y:zmine:'));
+  }
+
+  function nearScreen(ctx, me, place) {
+    const x = X[ctx.L];
+    const list = BESIDE.map((s) => ({ s, m: metresBetween(place.lat, place.lon, s.lat, s.lon) })).sort((a, b) => a.m - b.m).slice(0, PER_PAGE);
+    return say({ ...ctx, back: 'y:zones' }, h(x.zNear) + p(x.zNearHave) + foot(x.zUnknown), list.map(({ s, m }) => [schoolButton(ctx, me, s, ` · ${x.zFar(m)}`)]));
   }
 
   /** What to post on Waze's forum. A copy button takes 256 characters. */
-  const request = (s, r) => `School Zone request: ${s.en}, ${s.where[1]}. I checked it on ${new Date((r.t + utcOffsetHours * 3600) * 1000).toISOString().slice(0, 10)}: sign ${r.speed ? `with ${r.speed} km/h` : 'without a speed'}. ${editorUrl({ lat: r.lat, lon: r.lon, zoom: 17 })}`;
+  const request = (s, r) => `School Zone request: ${cut(s.en, 68)}, ${s.where[1]}. I checked it on ${new Date((r.t + utcOffsetHours * 3600) * 1000).toISOString().slice(0, 10)}: sign ${r.speed ? `with ${r.speed} km/h` : 'without a speed'}. ${editorUrl({ lat: r.lat, lon: r.lon, zoom: 17 })}`;
 
   function zoneScreen(ctx, me, s, lead = '') {
     const x = X[ctx.L];
     const r = me.schools[s.key] || {};
     const ready = checked(r) && r.sign === 'y';
     const text = ready ? esc(request(s, r)) : '';
-    return say({ ...ctx, back: 'y:zones' }, h(`🏫 ${esc(s[ctx.L])}`) + (lead ? p(lead) : '') + (r.lat ? map(r) : '') + facts([
+    return say({ ...ctx, back: s.road ? `y:zroad:${s.road}` : 'y:zones' }, h(`🏫 ${esc(s[ctx.L])}`) + (lead ? p(lead) : '') + (s.road && !r.sign ? p(s.unsure ? `${x.zUnsure}<br>${x.zUnknown}` : x.zUnknown) : '') + (r.lat ? map(r) : '') + facts([
+      s.road ? [x.zRoad, s.road] : null,
       [x.zWhere, s.where[ctx.L === 'km' ? 0 : 1]],
-      [x.zBy, s.url ? `${s.by} (${s.year})` : x.zLocal],
+      s.road ? null : [x.zBy, s.url ? `${s.by} (${s.year})` : x.zLocal],
       s.speed ? [x.zSays, `${s.speed} km/h${s.planned ? ` (${x.zPlanned})` : ''}`] : null,
       [x.zPlace, r.lat ? '✅' : x.notYet],
       [x.zSign, r.sign ? (r.sign === 'y' ? `✅ ${x.yes}` : `🚫 ${x.no}`) : x.notYet],
       r.sign === 'y' ? [x.zSpeed, r.speed === undefined ? x.notYet : r.speed ? `${r.speed} km/h` : x.noSpeed] : null,
       r.photo ? [x.zPhoto, '✅'] : null,
-    ]) + (ready ? p(x.zReady) + quote(text) + p(copy(text, x.zCopy)) : r.sign === 'n' ? p(x.zNone) : '') + foot(x.zonesNote), [
-      r.lat ? [link(x.editor, editorUrl({ lat: r.lat, lon: r.lon, zoom: 17 }))] : [btn(x.zHere, `y:here:${s.key}`)],
+      r.done ? [x.zWaze, '🏁'] : null,
+    ]) + (ready && !r.done ? p(x.zReady) + quote(text) + p(copy(text, x.zCopy)) : r.sign === 'n' ? p(x.zNone) : '') + foot(s.road ? `${x.zonesNote}<br>${x.zData}` : x.zonesNote), [
+      r.lat ? [link(x.editor, editorUrl({ lat: r.lat, lon: r.lon, zoom: 17 }))] : [btn(x.zHere, `y:here:${s.key}`), s.road ? link(x.zOpen, editorUrl({ lat: s.lat, lon: s.lon, zoom: 17 })) : null],
       r.sign ? [] : [btn(x.zSignYes, `y:zset:${s.key}.y`), btn(x.zSignNo, `y:zset:${s.key}.n`)],
       r.sign === 'y' && r.speed === undefined ? [20, 30, 40].map((n) => btn(`${n} km/h`, `y:zset:${s.key}.${n}`)).concat(btn(x.zNoText, `y:zset:${s.key}.0`)) : [],
+      ready && !r.done ? [btn(x.zInWaze, `y:zset:${s.key}.d`)] : [],
       [ready ? link(x.zForum, FORUM) : null, s.url ? link(x.zSource, s.url) : null],
       [r.photo ? btn(x.photo, `y:zphoto:${s.key}`) : null, me.schools[s.key] ? btn(x.zAgain, `y:zset:${s.key}.x`) : null],
     ]);
   }
 
-  const waitingSchool = (me) => (me.at && me.at.t > now() - 1800 ? SCHOOLS.find((s) => s.key === me.at.k) : null);
+  const waitingSchool = (me) => (me.at && me.at.t > now() - 1800 ? ALL_SCHOOLS.get(me.at.k) || null : null);
 
-  /** The location that was asked for with "Add the location". Returns null when none was. */
+  /** The location that was asked for with "Add the location" or "Schools near me". Returns null when none was. */
   async function schoolPlace(ctx, place, photo) {
     if (!(await allowed(ctx.userId))) return null;
     const me = await load(ctx.userId);
+    if (me.near > now() - 600) {
+      me.near = 0; // the location itself is not kept
+      await save(ctx.userId, me);
+      return nearScreen(ctx, me, place);
+    }
     const s = waitingSchool(me);
     if (!s || me.at.got) return null;
     if (place.kind === 'google') return say({ ...ctx, back: `y:zone:${s.key}` }, p(X[ctx.L].zGoogle));
@@ -256,20 +322,33 @@ export function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, l
     switch (what) {
       case undefined: return screen(ctx, me);
       case 'count': return say(inside, p(x.askCount));
-      case 'add': return say(inside, h(x.add) + p(x.addText));
+      case 'add':
+        if (me.near) await save(ctx.userId, { ...me, near: 0 });
+        return say(inside, h(x.add) + p(x.addText));
       case 'places': return listScreen(ctx, me, Number(extra) || 0);
       case 'zones': return zonesScreen(ctx, me);
+      case 'znear':
+        Object.assign(me, { near: now(), at: null, noteFor: null });
+        await save(ctx.userId, me);
+        return say({ ...ctx, back: 'y:zones' }, h(x.zNear) + p(x.zNearAsk));
+      case 'zroads': return roadsScreen(ctx);
+      case 'zroad': {
+        const [road, page] = String(extra).split('.');
+        return roadScreen(ctx, me, road, Number(page) || 0);
+      }
+      case 'zmine': return mineScreen(ctx, me, Number(extra) || 0);
       case 'zone':
       case 'here':
       case 'zphoto':
       case 'zset': {
         const [k, v] = String(extra).split('.');
-        const s = SCHOOLS.find((one) => one.key === k);
+        const s = ALL_SCHOOLS.get(k);
         if (!s) return zonesScreen(ctx, me);
         if (what === 'zone') return zoneScreen(ctx, me, s);
         if (what === 'zphoto') return me.schools[k]?.photo ? sendPhoto(ctx, me.schools[k].photo) : null;
         if (what === 'here') {
           me.at = { k, t: now() };
+          me.near = 0;
           me.noteFor = null;
           await save(ctx.userId, me);
           return say({ ...ctx, back: `y:zone:${k}` }, h(`🏫 ${esc(s[ctx.L])}`) + p(x.zAsk) + foot(x.zonesNote));
@@ -277,7 +356,8 @@ export function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, l
         if (v === 'x') {
           delete me.schools[k];
           me.at = null;
-        } else if (v === 'y' || v === 'n') me.schools[k] = { ...me.schools[k], sign: v, speed: undefined, t: now() };
+        } else if (v === 'y' || v === 'n') me.schools[k] = { ...me.schools[k], sign: v, speed: undefined, done: undefined, t: now() };
+        else if (v === 'd' && checked(me.schools[k]) && me.schools[k].sign === 'y') me.schools[k] = { ...me.schools[k], done: true };
         else if (['0', '20', '30', '40'].includes(v) && me.schools[k]?.sign === 'y') me.schools[k] = { ...me.schools[k], speed: Number(v), t: now() };
         await save(ctx.userId, me);
         return zoneScreen(ctx, me, s);

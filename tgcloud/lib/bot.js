@@ -1316,6 +1316,12 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
         if (args === 'open') return openList(ctx);
         if (args === 'menu') return mainMenu(ctx);
         if (args === 'fix' || args === 'ask') return menuTap(ctx, args);
+        // Road Check opens a school here with t.me/<bot>?start=sc_<key>
+        const school = /^sc_([a-z0-9]{3,20})$/.exec(args)?.[1];
+        if (school && ctx.isPrivate) {
+          const shown = await coach.tap(ctx, 'zone', school);
+          if (shown) return shown;
+        }
         const card = args.startsWith('card_') && (await visible()).find((c) => c.key === args.slice(5));
         if (card) return say(ctx, ...(await cardView(ctx, card)));
         const lesson = /^lesson_([a-z]+)(?:_(?:km|en))?$/.exec(args)?.[1];
