@@ -1355,7 +1355,7 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
         if (L) return setLang(ctx, L);
         return say(ctx, t.langPick, [[btn('ខ្មែរ', 'l:km'), btn('English', 'l:en')]]);
       }
-      case 'privacy': return say(ctx, t.privacy(config.keepPeopleDays));
+      case 'privacy': return say(ctx, t.privacy(config.keepPeopleDays, config.ownServer));
       case 'forget': return say(ctx, t.forgetAsk, [[btn(t.forgetYes, 'g'), btn(t.cancel, 'gn')]]);
       default: return ctx.isPrivate ? say(ctx, t.unknown) : null;
     }

@@ -8,6 +8,7 @@
     "test": "node --no-warnings --import ./tests/setup.mjs --test tests/*.test.mjs",
     "site": "node tools/make_site.mjs",
     "practice": "node tools/make_practice.mjs",
+    "server": "node tools/make_server.mjs",
     "deploy": "node tools/make_site.mjs && tgcloud push",
     "status": "tgcloud status",
     "run": "tgcloud run"

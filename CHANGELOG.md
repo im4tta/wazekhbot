@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **A server of your own.** `npm run server` makes a package that runs the same bot on any Node.js server, with its records in one SQLite file, for when Telegram's database is down.
 - **Field notes.** Send a location or a Waze link in private, choose the issue (speed limit, missing road, school zone sign, hazard and more), then add a note and pictures. Pictures sent as files keep their GPS position; ordinary photos come back as files with the position of the note. The list can be downloaded as GeoJSON for Road Check or QGIS. Notes are kept in `kv`, so they work while the database is down.
 - **Backup of My Waze.** 💾 Backup sends your own records as a file, once or every 7 days. Send the file back to restore them. The file is checked, and nothing changes before you confirm.
 - **A clear message when the database is down.** In a private chat the bot now says so, in both languages, instead of staying silent. It stays quiet in groups.

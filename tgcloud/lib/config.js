@@ -37,6 +37,9 @@ export const config = {
   // Copy that address here. While this is empty, the bot shows no lesson buttons.
   learnUrl: 'https://app9117453304.tgcloud.ai/',
 
+  // True on a server of your own (server/index.mjs sets it). It changes one line of the privacy text.
+  ownServer: false,
+
   // Topics on one page of the full list, and cards on one page of /card.
   topicsPerPage: 30,
   cardsPerPage: 25,
