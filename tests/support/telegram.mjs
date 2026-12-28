@@ -158,6 +158,10 @@ export function makeTelegram({ now, onChange = () => {}, me = { id: 999, is_bot:
     sendVoice: (p) => deliver(p, { voice: { file_id: p.voice } }),
     sendDocument: (p) => { if ((p.caption || '').length > 1024) bad('caption is too long'); return deliver(p, { document: p.document, caption: p.caption }); },
     getFileContent: (id) => tg.files.get(id) || bad('wrong file_id'),
+    getFileStream(id) {
+      const all = tg.files.get(id) || bad('wrong file_id');
+      return { body: (async function* parts() { for (let i = 0; i < all.length; i += 65536) yield all.slice(i, i + 65536); }()) };
+    },
     sendPoll(p) {
       if (p.question.length > 300 || p.options.length < 2 || p.options.some((o) => o.text.length > 100) || p.explanation.length > 200) bad('POLL_INVALID');
       if (!Array.isArray(p.correct_option_ids)) bad('quiz needs correct_option_ids');
@@ -235,6 +239,28 @@ export function makeTelegram({ now, onChange = () => {}, me = { id: 999, is_bot:
     },
   });
   return tg;
+}
+
+/** The lasting store: same rules for keys, sizes and values as Telegram's. */
+export function makeKv() {
+  const m = new Map();
+  const key = (k) => { if (!/^[\w.:/-]{1,128}$/.test(k)) throw new Error('bad kv key'); return k; };
+  const text = (v) => { const s = JSON.stringify(v); if (v === null || v === undefined) throw new TypeError('kv: nothing to store'); if (bytes(s) > 65536) throw new Error('kv: value too big'); return s; };
+  const read = (k) => (m.has(key(k)) ? JSON.parse(m.get(k)) : null);
+  const kv = {
+    down: false, size: () => m.size, keys: () => [...m.keys()],
+    get: async (k) => read(k),
+    getMany: async (ks) => { if (ks.length > 100) throw new Error('kv: too many keys'); return ks.map(read); },
+    set: async (k, v) => { m.set(key(k), text(v)); return true; },
+    delete: async (k) => m.delete(key(k)),
+    async compareAndSwap(k, was, v) {
+      const now = m.has(key(k)) ? m.get(k) : null;
+      if ((was === null ? null : JSON.stringify(was)) !== now) return { ok: false, value: read(k) };
+      m.set(k, text(v));
+      return { ok: true, value: v };
+    },
+  };
+  return new Proxy(kv, { get: (o, name) => (o.down && typeof o[name] === 'function' && !['size', 'keys'].includes(name) ? async () => { throw new Error('KvError'); } : o[name]) });
 }
 
 export function makeCache(now) {

@@ -113,7 +113,7 @@ export const COACH_TEXTS = X;
 const num = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, ',');
 const bar = (part) => { const n = Math.max(0, Math.min(10, Math.floor(part * 10))); return '▰'.repeat(n) + '▱'.repeat(10 - n); };
 
-export function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, latinDigits, cut, esc, provinceOf, sendPhoto, sendFile, readFile }) {
+export function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, latinDigits, cut, esc, provinceOf, sendPhoto, sendFile, readFile, notes = null }) {
   const today = () => Math.floor((now() + utcOffsetHours * 3600) / 86400);
   const weekOf = (d) => Math.floor((d + 3) / 7); // weeks start on Monday
   const key = (userId) => `me:${userId}`;
@@ -139,7 +139,7 @@ export function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, l
   function taskRows(me, x, L) {
     const t = taskOf(me);
     return [
-      [t.card ? btn(x.how, `c:${t.card}`) : null, t.url ? link(x.open, t.url) : null, t.open ? btn(x.requests, 'o') : null, t.places ? btn(x.list, 'y:places') : null, t.zones ? btn(x.zones, 'y:zones') : null, t.url || t.places || t.zones ? null : link(x.editor, EDITOR)],
+      [t.card ? btn(x.how, `c:${t.card}`) : null, t.url ? link(x.open, t.url) : null, t.open ? btn(x.requests, 'o') : null, t.places ? (notes ? notes.button(L) : btn(x.list, 'y:places')) : null, t.zones ? btn(x.zones, 'y:zones') : null, t.url || t.places || t.zones ? null : link(x.editor, EDITOR)],
       me.doneDay === today() ? [] : [btn(x.done, 'y:done'), btn(x.other, 'y:other')],
       me.places.length && !t.places ? [btn(`${x.list} (${me.places.length})`, 'y:places')] : [],
       [btn(x.title, 'y')],
@@ -156,13 +156,13 @@ export function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, l
       next ? [x.next(next[0]), `${bar(me.edits / next[1])}<br>${x.left(num(next[1] - me.edits))} · ${next[0] <= 3 ? x.auto : x.approve}`] : null,
       [x.week, `${num(gained)} / ${num(me.goal)}${gained >= me.goal ? ' 🎉' : ''}`],
       [x.tasks, String(me.done)],
-      [x.waiting, String(me.places.length)],
+      [x.waiting, String(me.places.length + (notes ? await notes.count(ctx.userId, true) : 0))],
       [x.fixedWeek, String(me.fixed)],
       [x.zDone, `${Object.entries(me.schools).filter(([k, r]) => wasChecked(k, r)).length} / ${ALL_SCHOOLS.size}`],
       [x.joined, `${STEPS.filter((s) => me.steps.includes(s.key)).length} / ${STEPS.length}`],
     ]) + foot(x.note), [
       [btn(x.task, 'y:task'), btn(x.count, 'y:count')],
-      [btn(x.add, 'y:add'), btn(x.list, 'y:places')],
+      notes ? [notes.button(ctx.L), me.places.length ? btn(x.list, 'y:places') : null] : [btn(x.add, 'y:add'), btn(x.list, 'y:places')],
       [btn(x.steps, 'y:steps'), btn(x.goal, 'y:goal')],
       [btn(x.zones, 'y:zones'), link(x.editor, EDITOR)],
       [btn(me.remind ? x.remindOff : x.remindOn, 'y:remind')],
@@ -670,5 +670,5 @@ export function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, l
     return out;
   }
 
-  return { allowed, tap, typed, fileIn, backups, reminders, savePlace, schoolPlace, attach, zonesButton: (L) => btn(X[L].zones, 'y:zones'), placeButtons: (L) => [btn(X[L].add, 'y:add'), btn(X[L].list, 'y:places')], button: (L) => btn(X[L].title, 'y') };
+  return { allowed, tap, typed, fileIn, backups, reminders, savePlace, schoolPlace, attach, zonesButton: (L) => btn(X[L].zones, 'y:zones'), placeButtons: (L) => (notes ? [notes.button(L), btn(X[L].list, 'y:places')] : [btn(X[L].add, 'y:add'), btn(X[L].list, 'y:places')]), button: (L) => btn(X[L].title, 'y') };
 }

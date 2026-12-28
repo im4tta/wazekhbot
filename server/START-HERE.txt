@@ -1,0 +1,16 @@
+Waze KH Help Bot on a Node.js server (for example Anajak Cloud, Node.js plan)
+
+1. In the panel, open Files. Upload the zip file and unarchive it, so that index.js
+   is in the main folder (/home/container), not inside another folder.
+2. Make a new file named  .env  with one line, using the token from BotFather:
+      BOT_TOKEN=123456:ABC...
+   Never send that token to anyone and never put it in a chat.
+3. In Startup, choose Node.js 22 or 24. The main file is  index.js
+4. Press Start. The console says "is running" and shows a line  /owner ...
+   Send that line to the bot in Telegram. It turns on My Waze for you.
+
+From the first start, messages come here and no longer to Telegram Serverless.
+Don't run "tgcloud push" again: it could take the messages back.
+All records are in  data.db . Download that file from time to time as a backup
+(press Stop first). To update the bot, upload the new files over the old ones and
+restart. Keep .env and data.db.

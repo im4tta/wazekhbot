@@ -88,6 +88,18 @@ When you're done, send `/setup reset` and then `/setup erase yes` in the test gr
 - Set the privacy policy in BotFather. The text is in `PRIVACY.md`; BotFather may ask for a link, so put it on a page of yours first.
 - Post the launch message from `LAUNCH.md` when you and the owner are ready.
 
+## Run it on a server of your own
+
+The bot can also run without Telegram Serverless, on any server with Node.js 22.13 or newer, such as a Node.js plan at Anajak Cloud. It needs no other packages.
+
+```sh
+npm run server
+```
+
+This makes `dist/server`. Upload what is in it and follow `START-HERE.txt`. The token goes only into the file `.env` on the server. Records are in one SQLite file, `data.db`. It starts empty: records in Telegram's database don't come along.
+
+The first start removes the bot's webhook, so messages no longer reach Telegram Serverless. The lessons page stays there. To go back, stop the server and run `npx tgcloud push`. Telegram Serverless still runs its timed tasks, so take the schedules out of `tgcloud.jsonc` there once its database works again; otherwise reminders could come twice.
+
 ## What members can do
 
 | Send | What happens |
@@ -147,7 +159,7 @@ These follow the plan's suggestions. All of them are in `tgcloud/lib/config.js` 
 ## For developers
 
 ```sh
-npm test            # 108 tests, no internet needed
+npm test            # 124 tests, no internet needed
 npm run site        # rebuild site/index.html from lessons/
 npm i --no-save sql.js && npm run practice   # rebuild practice.html
 ```
