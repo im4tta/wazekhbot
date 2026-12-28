@@ -45,6 +45,7 @@ section > h2 { font-size: 15px; margin: 0; padding: 10px 14px 6px; }
 .rich footer { color: var(--soft); font-size: 13px; margin-top: 6px; } .rich summary { font-weight: 600; cursor: pointer; padding: 4px 0; } .rich cite { display: block; font-size: 13px; color: var(--soft); }
 .copy { border: 1px solid #b9cfc5; background: var(--accent-soft); border-radius: 6px; padding: 1px 6px; }
 .bub blockquote { margin: 2px 0; padding: 2px 8px; border-left: 3px solid #0b6b4b; }
+.bub pre { margin: 4px 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
 .bub { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .mine .bub { background: var(--mine); border-color: #c1e2d1; }
 .only .bub { background: var(--hidden); border-color: var(--hidden-line); }
@@ -1939,19 +1940,20 @@ M.schools = (() => {
 // coordinates on purpose: the location comes from the person who goes there,
 // never from another map. A school without a url was named by a local editor;
 // no published source was found, so the bot says so. "planned" means the source
-// is a plan and nothing was found that says the work is finished.
+// is a plan and nothing was found that says the work is finished. The five in
+// Phnom Penh have more detail, and lookup points, in phnompenh.js.
 const AIP = 'https://www.aip-foundation.org/news/';
 
 const SCHOOLS = [
   { key: 'stueng', km: 'វិទ្យាល័យ ស្ទឹងសែន', en: 'Stueng Sen High School', where: ['កំពង់ធំ, ផ្លូវជាតិលេខ 6', 'Kampong Thom, National Road 6'], by: 'AIP Foundation, Prudential', year: 2024, speed: 30, url: `${AIP}prudential-cambodia-and-aip-foundation-make-stueng-sen-high-school-safer-through-their-safe-school-zone-infrastructure-modification-project` },
   { key: 'bakong', km: 'វិទ្យាល័យ ហ៊ុន សែន ប្រាសាទបាគង', en: 'Hun Sen Prasat Bakong High School', where: ['សៀមរាប', 'Siem Reap'], by: 'AIP Foundation, Prudential', year: 2025, speed: 30, url: `${AIP}road-safety-milestone-hun-sen-prasat-bakong-high-school-inaugurates-new-infrastructure-to-protect-students` },
   { key: 'teabanh', km: 'សាលាបឋមសិក្សា ទៀ បាញ់ គំរូ', en: 'Tea Banh Kumrou Primary School', where: ['ស្រុកពួក, សៀមរាប', 'Pouk, Siem Reap'], by: 'UNICEF, Michelin, National Road Safety Committee', year: 2026, speed: 30, planned: true, url: 'https://www.ungm.org/Public/Notice/303486' },
-  { key: 'viet', km: 'សាលាមិត្តភាពកម្ពុជា-វៀតណាម', en: 'Cambodia-Vietnam Friendship School', where: ['ភ្នំពេញ', 'Phnom Penh'], by: 'Phnom Penh City Hall, Partnership for Healthy Cities', year: 2026, speed: 30, url: 'https://education.ams.com.kh/education-update/national/news/phnom-penh-capital-safety-school-zone-project-wins-who-award/' },
-  { key: 'angre', km: 'សាលា ហ៊ុន សែន ចាក់អង្រែ', en: 'Hun Sen Chak Angre School', where: ['ភ្នំពេញ', 'Phnom Penh'], by: 'Phnom Penh City Hall, Partnership for Healthy Cities', year: 2026, speed: 30, url: 'https://education.ams.com.kh/education-update/national/news/phnom-penh-capital-safety-school-zone-project-wins-who-award/' },
+  { key: 'viet', km: 'សាលាមិត្តភាពកម្ពុជា-វៀតណាម', en: 'Cambodia-Vietnam Friendship School', where: ['ផ្លូវចំការដូង (217), ខណ្ឌដង្កោ, ភ្នំពេញ', 'Chamkar Doung Road (217), Dangkor, Phnom Penh'], by: 'Phnom Penh City Hall, Partnership for Healthy Cities', year: 2026, speed: 30, url: 'https://education.ams.com.kh/education-update/national/news/phnom-penh-capital-safety-school-zone-project-wins-who-award/' },
+  { key: 'angre', km: 'សាលា ហ៊ុន សែន ចាក់អង្រែ', en: 'Hun Sen Chak Angre School', where: ['ផ្លូវជាតិលេខ 2, ខណ្ឌមានជ័យ, ភ្នំពេញ', 'National Road 2, Mean Chey, Phnom Penh'], by: 'Phnom Penh City Hall, Partnership for Healthy Cities', year: 2026, speed: 30, url: 'https://education.ams.com.kh/education-update/national/news/phnom-penh-capital-safety-school-zone-project-wins-who-award/' },
   { key: 'thmey', km: 'សាលាបឋមសិក្សា ភ្នំពេញថ្មី', en: 'Phnom Penh Thmey Primary School', where: ['ផ្លូវ 1019, ខណ្ឌសែនសុខ, ភ្នំពេញ', 'Street 1019, Sen Sok, Phnom Penh'], by: 'UNICEF, Michelin, National Road Safety Committee', year: 2026, speed: 30, url: 'https://www.ungm.org/Public/Notice/303486' },
-  { key: 'prekleap', km: 'វិទ្យាល័យ ព្រែកលៀប', en: 'Prek Leap High School', where: ['ផ្លូវជាតិលេខ 6, ខណ្ឌជ្រោយចង្វារ, ភ្នំពេញ', 'National Road 6, Chroy Changvar, Phnom Penh'], by: 'Ministry of Public Works and Transport', year: 2026, url: 'https://www.facebook.com/mpwt.gov.kh/posts/1464494922528164/' },
+  { key: 'prekleap', km: 'វិទ្យាល័យ ព្រែកលៀប', en: 'Prek Leap High School', where: ['ផ្លូវជាតិលេខ 6អា, ខណ្ឌជ្រោយចង្វារ, ភ្នំពេញ', 'National Road 6A, Chroy Changvar, Phnom Penh'], by: 'Ministry of Public Works and Transport', year: 2026, url: 'https://www.facebook.com/mpwt.gov.kh/posts/1464494922528164/' },
   { key: 'tompor', km: 'Tompor Secondary School', en: 'Tompor Secondary School', where: ['ភូមិ Tnout Bak, កំពង់ចាម', 'Tnout Bak village, Kampong Cham'], by: 'World Bank, Road Connectivity Improvement Project', year: 2026, url: 'https://www.worldbank.org/en/news/feature/2026/02/09/connecting-communities-and-boosting-opportunity-resilient-roads-transform-rural-cambodia' },
-  { key: 'pochen', km: 'សាលា ហ៊ុន សែន ពោធិ៍ចិនតុង', en: 'Hun Sen Pochentong School', where: ['ភ្នំពេញ', 'Phnom Penh'] },
+  { key: 'pochen', km: 'សាលា ហ៊ុន សែន ពោធិ៍ចិនតុង', en: 'Hun Sen Pochentong School', where: ['មហាវិថីសហព័ន្ធរុស្ស៊ី, ភ្នំពេញ', 'Russian Federation Boulevard, Phnom Penh'] },
 ];
 
 return { SCHOOLS };
@@ -2215,6 +2217,94 @@ const ROAD_SCHOOLS = [
 
 return { SCHOOL_PROVINCES, ROAD_SCHOOLS };
 })();
+M.phnompenh = (() => {
+// Five Phnom Penh schools to check in detail, one direction of the road at a time.
+//
+// From "Satellite report, 9 schools in the Map Help list", 26 December 2026 (page
+// numbers are its pages). Its authors did not visit the schools, so nothing here is
+// a checked fact. Each claim says what kind it is:
+//   says   a published source says it
+//   photo  the report saw it in a photo from the date given
+//   gap    unknown, unclear, or sources disagree
+// `near` is an approximate point that only helps to find the school. It was made with
+// OpenStreetMap data, © OpenStreetMap contributors (ODbL 1.0) and Overture Maps.
+// It is never a sign, a start or an end, and must not be copied into Waze.
+// Road Check holds a copy of this list: node tools/copy_phnompenh.mjs <road-check.user.js>
+
+const PHNOM_PENH = [
+  {
+    key: 'angre', km: 'សាលា ហ៊ុន សែន ចាក់អង្រែ', en: 'Hun Sen Chak Angre School', road: '2', source: true,
+    where: ['ផ្លូវជាតិលេខ 2, ចាក់អង្រែក្រោម, ខណ្ឌមានជ័យ, ភ្នំពេញ', 'National Road 2, Chak Angre Krom, Mean Chey, Phnom Penh'],
+    near: { lat: 11.5128, lon: 104.9359, page: 18 },
+    dirs: [['a', 'ទៅខាងជើង', 'Going north'], ['b', 'ទៅខាងត្បូង', 'Going south']],
+    claims: [
+      ['says', 19, 'ការងារធ្វើពី 7 កុម្ភៈ ដល់ 5 មីនា 2026 (Fresh News)។', 'Work was done from 7 February to 5 March 2026 (Fresh News).'],
+      ['photo', 20, 'រូបថត 6 មេសា 2026៖ ស្លាក 30 ម៉ោង 6:00-8:00, 11:00-13:00, 16:30-18:00 ថ្ងៃសិក្សា។', 'Photo, 6 April 2026: a 30 sign for 6:00-8:00, 11:00-13:00 and 16:30-18:00 on school days.'],
+      ['photo', 20, 'គំនូសឆ្លងកាត់ 2 និងលេខ 30 លើផ្លូវ។', 'Two crossings, and 30 painted on the road.'],
+      ['gap', 20, 'មិនដឹងកន្លែងចាប់ផ្ដើម និងបញ្ចប់ ឬថាទិសទាំងពីរមានស្លាកឬទេ។', 'Not known: where it starts and ends, and whether both directions have the sign.'],
+      ['gap', 18, 'កុំច្រឡំជាមួយសាលាបឋមសិក្សាចាក់អង្រែលើ ប្រហែល 1.2 គ.ម ខាងជើង។', 'Don’t confuse it with Chak Angre Leu Primary School, about 1.2 km north.'],
+    ],
+    links: [['Fresh News', 'https://m-english.freshnews.com.kh/localnews/69517-2026-04-06-07-05-52.html']],
+  },
+  {
+    key: 'thmey', km: 'សាលាបឋមសិក្សា ភ្នំពេញថ្មី', en: 'Phnom Penh Thmey Primary School', road: '1019', source: true,
+    where: ['ផ្លូវហាណូយ (1019), ខណ្ឌសែនសុខ, ភ្នំពេញ', 'Hanoi Road (1019), Sen Sok, Phnom Penh'],
+    near: { lat: 11.5761, lon: 104.8706, page: 21 },
+    dirs: [['a', 'ទៅខាងជើង', 'Going north'], ['b', 'ទៅខាងត្បូង', 'Going south']],
+    claims: [
+      ['says', 22, 'AKP ថ្ងៃ 18 ធ្នូ 2026៖ តំបន់មានគំនូស កន្លែងចត និងស្លាក ល្បឿនអតិបរមា 30។', 'AKP, 18 December 2026: the zone has markings, parking and signs, with a limit of 30.'],
+      ['photo', 23, 'រូបថត 18 ធ្នូ 2026៖ ស្លាក 30 ម៉ោង 6:00-8:00, 11:00-13:00, 16:30-18:00 ថ្ងៃសិក្សា។', 'Photo, 18 December 2026: a 30 sign for 6:00-8:00, 11:00-13:00 and 16:30-18:00 on school days.'],
+      ['photo', 23, 'គំនូសឆ្លងកាត់ក្រហម 2 និងកន្លែងដាក់សិស្ស។', 'Two red crossings and a place to drop off students.'],
+      ['gap', 23, 'មិនឃើញស្លាកបញ្ចប់ ហើយមិនដឹងចម្ងាយពីមាត់ទ្វារ។', 'No end sign was seen, and its distance from the gate isn’t known.'],
+      ['gap', 23, 'មិនដឹងថាផ្លូវ 1015 និងសាលា Hermann Gmeiner នៅក្នុងតំបន់ឬទេ។', 'Not known: whether Street 1015 and the Hermann Gmeiner school are in the zone.'],
+      ['gap', 22, 'គំនូរដេញថ្លៃខុសពីអ្វីដែលបានសាងសង់។ កុំប្រើចម្ងាយក្នុងគំនូរ។', 'The tender drawing differs from what was built. Don’t use its distances.'],
+    ],
+    links: [['AKP', 'https://akp.gov.kh/kh/post/detail/389985'], ['Sen Sok', 'https://www.facebook.com/sensokdistrict/posts/1521051060204352/']],
+  },
+  {
+    key: 'prekleap', km: 'វិទ្យាល័យ ព្រែកលៀប', en: 'Prek Leap High School', road: '6A', source: true,
+    where: ['ផ្លូវជាតិលេខ 6អា, ខណ្ឌជ្រោយចង្វារ, ភ្នំពេញ', 'National Road 6A, Chroy Changvar, Phnom Penh'],
+    near: { lat: 11.6303, lon: 104.9228, page: 24 },
+    dirs: [['a', 'ទៅខាងជើង', 'Going north'], ['b', 'ទៅខាងត្បូង', 'Going south']],
+    claims: [
+      ['says', 25, 'ក្រសួងសាធារណការថារួចរាល់។ របាយការណ៍អានបានតែចំណងជើង និងសេចក្ដីសង្ខេប។', 'The Ministry of Public Works says it is finished. The report could read only the title and summary.'],
+      ['photo', 26, 'រូបថត 20 ធ្នូ 2026៖ លេខ 30 លើផ្លូវ និងគំនូសឆ្លងកាត់ក្រហម។', 'Photo, 20 December 2026: 30 painted on the road, and a red crossing.'],
+      ['gap', 26, 'មិនឃើញស្លាក 30 ឬម៉ោង។ លេខលើផ្លូវមិនមែនជាស្លាកទេ។', 'No 30 sign and no hours were seen. Paint on the road isn’t a sign.'],
+      ['gap', 26, 'មិនដឹងថាតំបន់គ្របសាលាបឋមសិក្សាព្រែកលៀបដែលនៅជាប់គ្នាឬទេ។', 'Not known: whether the zone covers Prek Leap Primary School next door.'],
+    ],
+    links: [['MPWT', 'https://www.mpwt.gov.kh/kh/press/52622']],
+  },
+  {
+    key: 'viet', km: 'សាលាមិត្តភាពកម្ពុជា-វៀតណាម', en: 'Cambodia-Vietnam Friendship School', road: '217', source: true,
+    also: ['សម្ដេចតេជោ ហ៊ុន សែន ដង្កោ', 'Samdech Techo Hun Sen Dangkor'],
+    where: ['ផ្លូវចំការដូង (217), ខណ្ឌដង្កោ, ភ្នំពេញ', 'Chamkar Doung Road (217), Dangkor, Phnom Penh'],
+    near: { lat: 11.5102, lon: 104.8909, page: 15 },
+    dirs: [['a', 'ទៅខាងជើង', 'Going north'], ['b', 'ទៅខាងត្បូង', 'Going south']],
+    claims: [
+      ['says', 16, 'ការងារធ្វើពី 7 កុម្ភៈ ដល់ 5 មីនា 2026 រួមមានស្លាកល្បឿន (Fresh News)។', 'Work was done from 7 February to 5 March 2026, with speed signs (Fresh News).'],
+      ['photo', 17, 'រូបថត 6 មេសា 2026៖ គំនូសឆ្លងកាត់ 2 និងកោះឈប់ក្រហម។', 'Photo, 6 April 2026: two crossings and red waiting islands.'],
+      ['gap', 17, 'មិនឃើញស្លាក 30 ឬម៉ោង ទោះតារាងទំព័រ 3 សរសេរ 30។', 'No 30 sign and no hours were seen, although the table on page 3 says 30.'],
+      ['gap', 15, 'ក្លោងទ្វារអាចសរសេរឈ្មោះថ្មី។ សូមអានឈ្មោះនៅទីនោះ។', 'The gate may show a newer name. Read it there.'],
+      ['gap', 16, 'ការសាងសង់ឡើងវិញចាប់ផ្ដើម 5 តុលា 2026។ មាត់ទ្វារអាចផ្លាស់ទី។', 'Rebuilding began on 5 October 2026. The gate may move.'],
+    ],
+    links: [['Fresh News', 'https://m-english.freshnews.com.kh/localnews/69517-2026-04-06-07-05-52.html'], ['Viet Nam News', 'https://vietnamnews.vn/society/1765412']],
+  },
+  {
+    key: 'pochen', km: 'សាលា ហ៊ុន សែន ពោធិ៍ចិនតុង', en: 'Hun Sen Pochentong School', road: '', source: false,
+    where: ['មហាវិថីសហព័ន្ធរុស្ស៊ី, សង្កាត់កាកាបទី 1, ភ្នំពេញ', 'Russian Federation Boulevard, Kakab 1, Phnom Penh'],
+    near: { lat: 11.5631, lon: 104.8591, page: 30 },
+    dirs: [['a', 'ទៅខាងកើត', 'Going east'], ['b', 'ទៅខាងលិច', 'Going west']],
+    claims: [
+      ['gap', 31, 'រកមិនឃើញគម្រោង កាលបរិច្ឆេទ ឬល្បឿនទេ។ មានតែអ្នកកែក្នុងស្រុកម្នាក់ប្រាប់។', 'No project, date or speed was found. Only a local editor named it.'],
+      ['photo', 32, 'គំនូសឆ្លងកាត់ធម្មតាមួយ (4 មេសា 2026)។ វាមិនមែនជាភស្តុតាងនៃតំបន់សាលាទេ។', 'One ordinary crossing (4 April 2026). It isn’t proof of a school zone.'],
+      ['gap', 33, 'ជំហានទី 2 របស់រាជធានី (តុលា 2026 ដល់មេសា 2027) មានសាលា 4 ទៀត តែមិនទាន់មានឈ្មោះ។', 'The city’s phase 2 (October 2026 to April 2027) has 4 more schools, not named yet.'],
+    ],
+    links: [],
+  },
+];
+
+return { PHNOM_PENH };
+})();
 M.coach = (() => {
 // "My Waze": a private screen that helps one editor do a little every day and
 // take part in Waze's own community. The editing, the forum and the courses
@@ -2223,8 +2313,9 @@ M.coach = (() => {
 //
 // Only people listed in the setting 'preview' (Telegram IDs, comma-separated;
 // or 'all') see it.
-const { h, p, facts, foot, map, quote, copy } = M.rich;
+const { h, p, facts, foot, fold, map, quote, copy } = M.rich;
 const { SCHOOLS } = M.schools;
+const { PHNOM_PENH } = M.phnompenh;
 const { ROAD_SCHOOLS, SCHOOL_PROVINCES } = M.roadschools;
 const { editorUrl, metresBetween } = M.link;
 
@@ -2271,6 +2362,8 @@ const BESIDE = ROAD_SCHOOLS.map(([key, road, km, en, , province, district, lat, 
 }));
 const ALL_SCHOOLS = new Map([...SCHOOLS, ...BESIDE].map((s) => [s.key, s]));
 const ROADS = [...new Set(BESIDE.map((s) => s.road))].sort((a, b) => parseInt(a, 10) - parseInt(b, 10) || a.localeCompare(b));
+// These five are checked one direction at a time, with evidence for each.
+const GUIDES = new Map(PHNOM_PENH.map((g) => [g.key, g]));
 const MAX_PLACES = 100;
 const PER_PAGE = 8;
 
@@ -2282,7 +2375,10 @@ const X = {
     zAsk: 'ពេលនៅមុខសាលា ចុច <b>📍 ផ្ញើទីតាំងរបស់ខ្ញុំ</b> ខាងក្រោម។ ឬរកសាលានៅក្នុង Waze Map Editor ហើយផ្ញើតំណមកខ្ញុំ។ បន្ទាប់មកអាចផ្ញើរូបថតស្លាក។', zGoogle: 'សម្រាប់តំបន់សាលារៀន សូមកុំប្រើតំណ Google Maps។ ផ្ញើទីតាំងរបស់អ្នក ឬតំណ Waze។',
     zReady: 'រួចរាល់! ចម្លងសារនេះ ហើយដាក់ក្នុងវេទិកា ដើម្បីឱ្យអ្នកកែដែលមានកម្រិតខ្ពស់ជាងដាក់ School Zone។', zNone: 'អរគុណ! បើគ្មានស្លាក សូមកុំស្នើ School Zone នៅឡើយ។ គ្រាន់តែមានសាលា មិនទាន់គ្រប់គ្រាន់ទេ។', zCopy: '📋 ចម្លង', zDone: 'សាលាបានពិនិត្យ',
     zNear: '📍 សាលានៅជិតខ្ញុំ', zRoads: '🛣 សាលាតាមផ្លូវជាតិ', zMine: '📋 សាលាដែលខ្ញុំបានពិនិត្យ', zProjects: 'សាលាដែលមានគម្រោង៖', zNearAsk: 'ចុច <b>📍 ផ្ញើទីតាំងរបស់ខ្ញុំ</b> ខាងក្រោម។ ខ្ញុំនឹងបង្ហាញសាលាជិតបំផុត។ ខ្ញុំមិនរក្សាទុកទីតាំងនេះទេ។', zNearHave: 'សាលារដ្ឋជិតផ្លូវជាតិ ដែលនៅជិតអ្នកបំផុត។ ចម្ងាយគិតជាបន្ទាត់ត្រង់។',
-    zRoadsText: (n) => `សាលារដ្ឋ ${n} នៅជាប់ផ្លូវជាតិ។ ជ្រើសរើសលេខផ្លូវ។`, zRoad: 'ផ្លូវជាតិលេខ', zRoadText: 'សាលាដែលគួរពិនិត្យមុន នៅខាងលើ។', zUnknown: 'បញ្ជីនេះមិនបញ្ជាក់ថាមានតំបន់សាលា ឬល្បឿន 30 ទេ។ សូមរកមើលស្លាក។', zUnsure: '⚠️ សូមផ្ទៀងផ្ទាត់ឈ្មោះសាលាសិន។ ប្រភពមិនស៊ីគ្នាល្អទេ។', zOpen: '🗺 បើកកន្លែងនេះ', zData: 'ឈ្មោះ៖ ក្រសួងអប់រំ 2025-2026។ ទីតាំងប្រហាក់ប្រហែល៖ © OpenStreetMap (ODbL) សម្រាប់រកកន្លែងប៉ុណ្ណោះ។', zNoMine: 'មិនទាន់មានទេ។ ជ្រើសរើសសាលាមួយ ហើយកត់ត្រាអ្វីដែលអ្នកឃើញ។', zInWaze: '🏁 មានក្នុង Waze ហើយ', zWaze: 'ក្នុង Waze', zFar: (m) => (m < 950 ? `${Math.max(50, Math.round(m / 50) * 50)} ម៉ែត្រ` : `${(m / 1000).toFixed(m < 9950 ? 1 : 0)} គ.ម.`),
+    zRoadsText: (n) => `សាលារដ្ឋ ${n} នៅជាប់ផ្លូវជាតិ។ ជ្រើសរើសលេខផ្លូវ។`, zRoad: 'ផ្លូវជាតិលេខ', zRoadText: 'សាលាដែលគួរពិនិត្យមុន នៅខាងលើ។', zUnknown: 'បញ្ជីនេះមិនបញ្ជាក់ថាមានតំបន់សាលា ឬល្បឿន 30 ទេ។ សូមរកមើលស្លាក។', zUnsure: '⚠️ សូមផ្ទៀងផ្ទាត់ឈ្មោះសាលាសិន។ ប្រភពមិនស៊ីគ្នាល្អទេ។', zOpen: '🗺 បើកកន្លែងនេះ', zData: 'ឈ្មោះ៖ ក្រសួងអប់រំ 2025-2026។ ទីតាំងប្រហាក់ប្រហែល៖ © OpenStreetMap (ODbL) សម្រាប់រកកន្លែងប៉ុណ្ណោះ។', zNoMine: 'មិនទាន់មានទេ។ ជ្រើសរើសសាលាមួយ ហើយកត់ត្រាអ្វីដែលអ្នកឃើញ។', zInWaze: '🏁 មានក្នុង Waze ហើយ',
+    gTitle: '🏙 សាលា 5 នៅភ្នំពេញ', gSource: 'មានប្រភពផ្សាយថារួច។ អ្នកមិនទាន់បានពិនិត្យទេ។', gNoSource: 'មិនច្បាស់៖ រកមិនឃើញប្រភពថាមានតំបន់សាលា។', gStatus: 'ស្ថានភាព', gAlso: 'ឈ្មោះមួយទៀត', gClaims: '📄 អ្វីដែលប្រភពនិយាយ (មិនទាន់ផ្ទៀងផ្ទាត់)', gKind: { says: 'ប្រភពនិយាយ', photo: 'ឃើញក្នុងរូបថត', gap: 'មិនច្បាស់' }, gPage: 'ទំព័រ', gReport: 'ទំព័រនៃរបាយការណ៍ផ្កាយរណប 26 ធ្នូ 2026។ ទីតាំងប្រហាក់ប្រហែលសម្រាប់រកសាលាប៉ុណ្ណោះ៖ © OpenStreetMap (ODbL)។', gFind: '🔎 រកសាលា (ប្រហាក់ប្រហែល)', gOld: 'កំណត់ត្រាចាស់', gOldText: 'មាន តែគ្មានទិស។ សូមពិនិត្យតាមទិសនីមួយៗ។',
+    gProof: 'ភស្តុតាង', gRecorded: 'កត់នៅ', gSite: '👀 ខ្ញុំឃើញនៅទីនោះ', gPicture: '🖼 ពីរូបភាព', gSiteWord: 'ឃើញនៅទីនោះ', gPictureWord: 'ពីរូបភាព មិនទាន់ពិនិត្យនៅទីនោះ', gHours: 'ម៉ោងលើស្លាក', gNoHours: '🕘 គ្មានម៉ោងលើស្លាក', gNoHoursWord: 'គ្មានសរសេរ', gType: '✏️ សរសេរម៉ោង', gTypeAsk: 'សរសេរម៉ោង និងថ្ងៃ ដូចលើស្លាកពិត។ បើគ្មាន សូមចុច «គ្មានម៉ោង»។', gStart: 'ចាប់ផ្ដើម', gEnd: 'បញ្ចប់', gStartGo: '📍 ទីតាំងស្លាកចាប់ផ្ដើម', gEndGo: '📍 ទីតាំងបញ្ចប់', gNoEnd: '🚫 មិនឃើញស្លាកបញ្ចប់', gNoEndWord: 'មិនឃើញស្លាក', gAskPlace: 'ពេលឈរក្បែរស្លាកនៃទិសនេះ ចុច <b>📍 ផ្ញើទីតាំងរបស់ខ្ញុំ</b> ខាងក្រោម ឬផ្ញើតំណ Waze Map Editor។ បន្ទាប់មកអាចផ្ញើរូបថតស្លាក។',
+    gStep: { ev: 'អ្នកដឹងដោយរបៀបណា?', sign: 'ទិសនេះមានស្លាកតំបន់សាលាទេ?', speed: 'ល្បឿនប៉ុន្មានលើស្លាក?', hours: 'ស្លាកមានសរសេរម៉ោងទេ?', start: 'ស្លាកចាប់ផ្ដើមនៅឯណា?', end: 'តំបន់បញ្ចប់នៅឯណា?' }, gOk: '✅ ទិសនេះរួចរាល់។', gVisit: 'បានកត់ពីរូបភាព។ សូមទៅមើលផ្ទាល់ មុនស្នើ School Zone។', gRough: 'នេះជាទីតាំងប្រហាក់ប្រហែលពីរបាយការណ៍ មិនមែនជាទីតាំងស្លាកទេ។ សូមផ្ញើទីតាំងដែលអ្នកឃើញស្លាក។', gFar: 'ទីតាំងនេះឆ្ងាយពីសាលាជាង 1.5 គ.ម។ សូមពិនិត្យម្ដងទៀត។', gSame: 'កន្លែងចាប់ផ្ដើម និងបញ្ចប់ដូចគ្នា។ សូមផ្ញើទីតាំងផ្សេង។', gRequest: '📋 សារសម្រាប់វេទិកា', gRequestText: 'ចុចលើសារដើម្បីចម្លង។ វាមានតែអ្វីដែលអ្នកឃើញនៅទីនោះ។ ខ្ញុំមិនផ្ញើវាទេ។', gState: { '': 'មិនទាន់ពិនិត្យ', part: 'កំពុងពិនិត្យ', pic: 'ពីរូបភាព ត្រូវទៅមើល', y: 'មានស្លាក', n: 'គ្មានស្លាក' }, zWaze: 'ក្នុង Waze', zFar: (m) => (m < 950 ? `${Math.max(50, Math.round(m / 50) * 50)} ម៉ែត្រ` : `${(m / 1000).toFixed(m < 9950 ? 1 : 0)} គ.ម.`),
     title: '🌱 Waze របស់ខ្ញុំ', task: '🎯 កិច្ចការថ្ងៃនេះ', count: '✏️ ដាក់ចំនួន edits', goal: '📅 គោលដៅ', steps: '🌍 Waze ផ្លូវការ', editor: '🗺 បើក Map Editor',
     add: '📌 រក្សាទុកកន្លែងមួយ', list: '🗂 កន្លែងត្រូវកែ', saved1: '📌 បានរក្សាទុក', fixIt: '🗺 កែក្នុង Map Editor', fixed: '✅ កែរួចហើយ', drop: '🗑 យកចេញ', note1: '✏️ បន្ថែមកំណត់ចំណាំ', photo: '📷 មើលរូបថត', back: '← ត្រឡប់ក្រោយ', nextPage: 'បន្ទាប់ →',
     addText: 'ផ្ញើទីតាំង ឬតំណ Waze ឬ Google Maps មកខ្ញុំ។ អាចបន្ថែមពាក្យខ្លីៗ ឬរូបថត។ ពេលនៅកុំព្យូទ័រ បើកបញ្ជីរបស់អ្នក ហើយកែ។', none: 'បញ្ជីរបស់អ្នកទទេ។ ពេលឃើញផែនទីខុស ផ្ញើទីតាំងមកខ្ញុំ។', full: `បញ្ជីពេញហើយ (${MAX_PLACES})។ សូមកែ ឬយកចេញខ្លះសិន។`, askNote: 'សរសេរកំណត់ចំណាំខ្លីមួយ។', nice: '👏 បានកែមួយទៀត!', gone: 'កន្លែងនេះលែងមានក្នុងបញ្ជីហើយ។', waiting: 'កន្លែងត្រូវកែ', fixedWeek: 'កែរួចសប្ដាហ៍នេះ', only: 'មានតែអ្នកទេដែលឃើញបញ្ជីនេះ។ Map Editor ត្រូវការកុំព្យូទ័រ។',
@@ -2300,7 +2396,10 @@ const X = {
     zAsk: 'When you’re at the school, tap <b>📍 Send my location</b> below. Or find the school in Waze Map Editor and send me the link. After that you can send a photo of the sign.', zGoogle: 'For school zones, please don’t use a Google Maps link. Send your own location or a Waze link.',
     zReady: 'Ready! Copy this message and post it on the forum, so a higher-level editor can add the School Zone.', zNone: 'Thank you! Without a sign, don’t ask for a School Zone yet. A school alone isn’t enough.', zCopy: '📋 Copy', zDone: 'Schools checked',
     zNear: '📍 Schools near me', zRoads: '🛣 Schools by national road', zMine: '📋 Schools I checked', zProjects: 'Schools with a project:', zNearAsk: 'Tap <b>📍 Send my location</b> below and I’ll show the nearest schools. I don’t keep this location.', zNearHave: 'The public schools beside national roads that are nearest to you. Distances are in a straight line.',
-    zRoadsText: (n) => `${n} public school grounds beside national roads. Choose a road number.`, zRoad: 'National Road', zRoadText: 'The best ones to check come first.', zUnknown: 'This list doesn’t say there is a school zone or a 30 limit here. Look for the sign.', zUnsure: '⚠️ Make sure of the school’s name first. The sources don’t agree well.', zOpen: '🗺 Open this spot', zData: 'Names: Ministry of Education, 2025-2026. Rough position: © OpenStreetMap (ODbL), only for finding the place.', zNoMine: 'Nothing yet. Choose a school and record what you see.', zInWaze: '🏁 It’s in Waze now', zWaze: 'In Waze', zFar: (m) => (m < 950 ? `${Math.max(50, Math.round(m / 50) * 50)} m` : `${(m / 1000).toFixed(m < 9950 ? 1 : 0)} km`),
+    zRoadsText: (n) => `${n} public school grounds beside national roads. Choose a road number.`, zRoad: 'National Road', zRoadText: 'The best ones to check come first.', zUnknown: 'This list doesn’t say there is a school zone or a 30 limit here. Look for the sign.', zUnsure: '⚠️ Make sure of the school’s name first. The sources don’t agree well.', zOpen: '🗺 Open this spot', zData: 'Names: Ministry of Education, 2025-2026. Rough position: © OpenStreetMap (ODbL), only for finding the place.', zNoMine: 'Nothing yet. Choose a school and record what you see.', zInWaze: '🏁 It’s in Waze now',
+    gTitle: '🏙 Five schools in Phnom Penh', gSource: 'A published source says it is in place. You haven’t checked it.', gNoSource: 'Uncertain: no source was found for a school zone.', gStatus: 'Status', gAlso: 'Also called', gClaims: '📄 What sources say (not verified)', gKind: { says: 'Source says', photo: 'Seen in a photo', gap: 'Unclear' }, gPage: 'p.', gReport: 'Pages of the satellite report of 26 December 2026. The rough point is only for finding the school: © OpenStreetMap (ODbL).', gFind: '🔎 Find the school (rough)', gOld: 'Earlier record', gOldText: 'saved without a direction. Please check each direction.',
+    gProof: 'Evidence', gRecorded: 'recorded', gSite: '👀 I saw it there', gPicture: '🖼 From a picture', gSiteWord: 'seen on site', gPictureWord: 'from a picture, not checked on site', gHours: 'Hours on the sign', gNoHours: '🕘 No hours on the sign', gNoHoursWord: 'none written', gType: '✏️ Type the hours', gTypeAsk: 'Type the hours and days exactly as the sign shows them. If there are none, tap “No hours”.', gStart: 'Start', gEnd: 'End', gStartGo: '📍 Where the start sign is', gEndGo: '📍 Where it ends', gNoEnd: '🚫 No end sign seen', gNoEndWord: 'no end sign seen', gAskPlace: 'When you stand by the sign for this direction, tap <b>📍 Send my location</b> below, or send a Waze Map Editor link. After that you can send a photo of the sign.',
+    gStep: { ev: 'How do you know?', sign: 'Is there a school zone sign in this direction?', speed: 'What speed does the sign show?', hours: 'Does the sign show hours?', start: 'Where is the start sign?', end: 'Where does the zone end?' }, gOk: '✅ This direction is complete.', gVisit: 'Recorded from a picture. Go and look before asking for a School Zone.', gRough: 'That is the report’s rough point, not the place of a sign. Send the place where you saw the sign.', gFar: 'That place is more than 1.5 km from the school. Please check it.', gSame: 'The start and the end are the same place. Please send a different one.', gRequest: '📋 Message for the forum', gRequestText: 'Tap the message to copy it. It holds only what you saw on site. I don’t send it.', gState: { '': 'not checked', part: 'started', pic: 'from a picture, needs a visit', y: 'has a sign', n: 'no sign' }, zWaze: 'In Waze', zFar: (m) => (m < 950 ? `${Math.max(50, Math.round(m / 50) * 50)} m` : `${(m / 1000).toFixed(m < 9950 ? 1 : 0)} km`),
     title: '🌱 My Waze', task: '🎯 Today’s task', count: '✏️ Enter my edits', goal: '📅 Goal', steps: '🌍 Official Waze', editor: '🗺 Open Map Editor',
     add: '📌 Save a place', list: '🗂 Places to fix', saved1: '📌 Saved', fixIt: '🗺 Fix in Map Editor', fixed: '✅ Fixed', drop: '🗑 Remove', note1: '✏️ Add a note', photo: '📷 See photo', back: '← Back', nextPage: 'Next →',
     addText: 'Send me a location, or a Waze or Google Maps link. You can add a few words or a photo. When you’re at a computer, open your list and fix it.', none: 'Your list is empty. When you see a mistake on the map, send me the location.', full: `Your list is full (${MAX_PLACES}). Fix or remove some first.`, askNote: 'Write a short note.', nice: '👏 One more fixed!', gone: 'This place is no longer on your list.', waiting: 'Places to fix', fixedWeek: 'Fixed this week', only: 'Only you see this list. Map Editor needs a computer.',
@@ -2362,7 +2461,7 @@ function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, latinDig
       [x.tasks, String(me.done)],
       [x.waiting, String(me.places.length)],
       [x.fixedWeek, String(me.fixed)],
-      [x.zDone, `${Object.values(me.schools).filter(checked).length} / ${ALL_SCHOOLS.size}`],
+      [x.zDone, `${Object.entries(me.schools).filter(([k, r]) => wasChecked(k, r)).length} / ${ALL_SCHOOLS.size}`],
       [x.joined, `${STEPS.filter((s) => me.steps.includes(s.key)).length} / ${STEPS.length}`],
     ]) + foot(x.note), [
       [btn(x.task, 'y:task'), btn(x.count, 'y:count')],
@@ -2375,6 +2474,10 @@ function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, latinDig
 
   // ---- school zones: what this person saw at each school
   const checked = (r) => Boolean(r && (r.sign === 'n' || (r.sign === 'y' && r.lat && r.speed !== undefined)));
+  const wasChecked = (k, r) => checked(r) || (GUIDES.has(k) && GUIDES.get(k).dirs.every(([d]) => ['y', 'n'].includes(legState(r?.d?.[d]))));
+  /** One direction: '' nothing, 'part', 'pic' (all answered, but from a picture), 'y' a sign or 'n' no sign, both seen on site. */
+  const nextStep = (l = {}) => (!l.ev ? 'ev' : !l.sign ? 'sign' : l.sign === 'n' ? null : l.speed === undefined ? 'speed' : l.hours === undefined ? 'hours' : !l.start ? 'start' : !l.end ? 'end' : null);
+  const legState = (l) => (!l ? '' : nextStep(l) ? 'part' : l.ev === 'p' ? 'pic' : l.sign);
   const FORUM = 'https://www.waze.com/discuss/c/editors/cambodia/4161';
 
   function zonesScreen(ctx, me) {
@@ -2389,7 +2492,8 @@ function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, latinDig
   /** ⬜ to do, ✏️ started, ✅ has a sign, 🚫 no sign, 🏁 already in Waze. */
   function schoolButton(ctx, me, s, more = '') {
     const r = me.schools[s.key];
-    const mark = r?.done ? '🏁' : checked(r) ? (r.sign === 'y' ? '✅' : '🚫') : r ? '✏️' : '⬜';
+    const legs = GUIDES.has(s.key) && r ? GUIDES.get(s.key).dirs.map(([d]) => legState(r.d?.[d])) : null;
+    const mark = r?.done ? '🏁' : legs ? (!legs.every((l) => l === 'y' || l === 'n') ? '✏️' : legs.includes('y') ? '✅' : '🚫') : checked(r) ? (r.sign === 'y' ? '✅' : '🚫') : r ? '✏️' : '⬜';
     return btn(`${mark} ${cut(s[ctx.L], 44)}${more}`, `y:zone:${s.key}`);
   }
 
@@ -2433,7 +2537,119 @@ function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, latinDig
   /** What to post on Waze's forum. A copy button takes 256 characters. */
   const request = (s, r) => `School Zone request: ${cut(s.en, 68)}, ${s.where[1]}. I checked it on ${new Date((r.t + utcOffsetHours * 3600) * 1000).toISOString().slice(0, 10)}: sign ${r.speed ? `with ${r.speed} km/h` : 'without a speed'}. ${editorUrl({ lat: r.lat, lon: r.lon, zoom: 17 })}`;
 
+  // ---- the five in Phnom Penh: claims on one side, what this person recorded for each direction on the other
+  const day = (t) => new Date((t + utcOffsetHours * 3600) * 1000).toISOString().slice(0, 10);
+  const at = (r) => editorUrl({ lat: r.lat, lon: r.lon, zoom: 18 });
+  const speedWord = (l, x) => (l.speed ? `${l.speed} km/h` : x.noSpeed);
+
+  function guideScreen(ctx, me, g) {
+    const x = X[ctx.L], n = ctx.L === 'km' ? 0 : 1;
+    const r = me.schools[g.key] || {};
+    const states = g.dirs.map(([d]) => legState(r.d?.[d]));
+    const claims = g.claims.map(([kind, page, ...text]) => p(`<b>${x.gKind[kind]}</b> (${x.gPage} ${page}): ${esc(text[n])}`)).join('');
+    return say({ ...ctx, back: 'y:zones' }, h(`🏫 ${esc(g[ctx.L])}`) + facts([
+      [x.gStatus, r.done ? `🏁 ${x.zInWaze.slice(3)}` : g.source ? x.gSource : x.gNoSource],
+      [x.zWhere, esc(g.where[n])],
+      g.also ? [x.gAlso, esc(g.also[n])] : null,
+      ...g.dirs.map((d, i) => [d[n + 1], x.gState[states[i]]]),
+      r.sign || r.lat ? [x.gOld, x.gOldText] : null,
+    ]) + fold(x.gClaims, claims) + foot(`${x.zonesNote}<br>${x.gReport}`), [
+      g.dirs.map((d, i) => btn(`${{ '': '⬜', part: '✏️', pic: '🖼', y: '✅', n: '🚫' }[states[i]]} ${d[n + 1]}`, `y:zleg:${g.key}.${d[0]}`)),
+      states.includes('y') && !r.done ? [btn(x.gRequest, `y:zreq:${g.key}`), link(x.zForum, FORUM)] : [],
+      states.includes('y') && !states.some((l) => l === '' || l === 'part' || l === 'pic') && !r.done ? [btn(x.zInWaze, `y:zset:${g.key}.d`)] : [],
+      [link(x.gFind, editorUrl({ lat: g.near.lat, lon: g.near.lon, zoom: 17 })), ...g.links.map(([name, url]) => link(`🔗 ${name}`, url))],
+      [r.photo ? btn(x.photo, `y:zphoto:${g.key}`) : null, me.schools[g.key] ? btn(x.zAgain, `y:zset:${g.key}.x`) : null],
+    ]);
+  }
+
+  /** One direction, one question at a time. */
+  function legScreen(ctx, me, g, d, lead = '') {
+    const x = X[ctx.L], n = ctx.L === 'km' ? 0 : 1;
+    const l = me.schools[g.key]?.d?.[d] || {};
+    const step = nextStep(l);
+    const to = (v) => `y:zl:${g.key}.${d}.${v}`;
+    const spot = (r) => (r ? `✅ <a href="${esc(at(r))}">${r.lat}, ${r.lon}</a>` : x.notYet);
+    const answers = {
+      ev: [btn(x.gSite, to('es')), btn(x.gPicture, to('ep'))],
+      sign: [btn(x.zSignYes, to('y')), btn(x.zSignNo, to('n'))],
+      speed: [20, 30, 40].map((v) => btn(`${v} km/h`, to(v))).concat(btn(x.zNoText, to(0))),
+      hours: [btn(x.gType, to('ht')), btn(x.gNoHours, to('h0'))],
+      start: [btn(x.gStartGo, to('ps'))],
+      end: [btn(x.gEndGo, to('pe')), btn(x.gNoEnd, to('e0'))],
+    };
+    return say({ ...ctx, back: `y:zone:${g.key}` }, h(`${g.dirs.find(([k]) => k === d)[n + 1]} · ${esc(g[ctx.L])}`) + (lead ? p(lead) : '') + p(step ? `<b>${x.gStep[step]}</b>` : l.ev === 'p' ? x.gVisit : l.sign === 'n' ? x.zNone : x.gOk) + facts([
+      [x.gProof, l.ev ? `${l.ev === 's' ? x.gSiteWord : x.gPictureWord} (${x.gRecorded} ${day(l.t)})` : x.notYet],
+      [x.zSign, l.sign ? (l.sign === 'y' ? x.yes : x.no) : x.notYet],
+      l.sign === 'y' ? [x.zSpeed, l.speed === undefined ? x.notYet : speedWord(l, x)] : null,
+      l.sign === 'y' ? [x.gHours, l.hours === undefined ? x.notYet : esc(l.hours) || x.gNoHoursWord] : null,
+      l.sign === 'y' ? [x.gStart, spot(l.start)] : null,
+      l.sign === 'y' ? [x.gEnd, l.end === 'x' ? x.gNoEndWord : spot(l.end)] : null,
+      l.photo ? [x.zPhoto, '✅'] : null,
+    ]) + foot(x.zonesNote), [
+      step ? answers[step] : [],
+      l.ev === 'p' ? [btn(x.gSite, to('es'))] : [],
+      [l.photo ? btn(x.photo, to('ph')) : null, l.ev ? btn(x.zAgain, to('x')) : null],
+    ]);
+  }
+
+  /** For the forum, in English. Only directions seen on site are given as facts. */
+  function guideRequest(g, r) {
+    const x = X.en;
+    return [`School Zone request: ${g.en}${g.also ? ` (also called ${g.also[1]})` : ''}, ${g.where[1]}`, ...g.dirs.map(([d, , name]) => {
+      const l = r.d?.[d];
+      const state = legState(l);
+      if (state === 'n') return `${name}: seen on site (recorded ${day(l.t)}), no school zone sign.`;
+      if (state !== 'y') return `${name}: not checked on site yet.`;
+      return `${name}: seen on site (recorded ${day(l.t)}).\n- Speed on the sign: ${speedWord(l, x)}\n- Hours on the sign: ${l.hours || x.gNoHoursWord}\n- Start: ${at(l.start)}\n- End: ${l.end === 'x' ? x.gNoEndWord : at(l.end)}\n- Photo: ${l.photo ? 'yes' : 'no'}`;
+    })].join('\n\n');
+  }
+
+  function legTap(ctx, me, g, d, v) {
+    const old = me.schools[g.key]?.d?.[d] || {};
+    if (v === 'ph') return old.photo ? sendPhoto(ctx, old.photo) : null;
+    const keep = async (l) => {
+      const r = { ...me.schools[g.key], d: { ...me.schools[g.key]?.d, [d]: l }, done: undefined, t: now() };
+      if (!l) delete r.d[d];
+      me.schools[g.key] = r;
+      if (!l && !Object.keys(r.d).length && !r.sign && !r.lat && !r.photo) delete me.schools[g.key];
+      me.at = null;
+      me.hoursFor = null;
+      await save(ctx.userId, me);
+      return legScreen(ctx, me, g, d);
+    };
+    const step = nextStep(old);
+    if (v === 'x') return keep(undefined);
+    // Going from a picture to a visit: what the picture showed must be read again there.
+    if (v === 'es' && old.ev !== 's') return keep({ ev: 's', t: now() });
+    if (v === 'ep' && !old.ev) return keep({ ev: 'p', t: now() });
+    if (step === 'sign' && (v === 'y' || v === 'n')) return keep({ ...old, sign: v, t: now() });
+    if (step === 'speed' && ['0', '20', '30', '40'].includes(v)) return keep({ ...old, speed: Number(v), t: now() });
+    if (step === 'hours' && v === 'h0') return keep({ ...old, hours: '', t: now() });
+    if (step === 'end' && v === 'e0') return keep({ ...old, end: 'x', t: now() });
+    const ask = { ht: 'hours', ps: 'start', pe: 'end' }[v];
+    if (!ask || step !== ask) return legScreen(ctx, me, g, d); // an old button
+    Object.assign(me, { near: 0, noteFor: null, at: v === 'ht' ? null : { k: g.key, d, e: ask, t: now() }, hoursFor: v === 'ht' ? { k: g.key, d, t: now() } : null });
+    return save(ctx.userId, me).then(() => say({ ...ctx, back: `y:zleg:${g.key}.${d}` }, h(X[ctx.L].gStep[ask]) + p(v === 'ht' ? X[ctx.L].gTypeAsk : X[ctx.L].gAskPlace) + foot(X[ctx.L].zonesNote)));
+  }
+
+  async function legPlace(ctx, me, g, place, photo) {
+    const x = X[ctx.L];
+    const { d, e } = me.at;
+    const l = me.schools[g.key]?.d?.[d];
+    if (!l || nextStep(l) !== e) return null;
+    const point = { lat: Number(place.lat.toFixed(5)), lon: Number(place.lon.toFixed(5)) };
+    const far = metresBetween(point.lat, point.lon, g.near.lat, g.near.lon);
+    const no = far < 2 ? x.gRough : far > 1500 ? x.gFar : e === 'end' && metresBetween(point.lat, point.lon, l.start.lat, l.start.lon) < 2 ? x.gSame : '';
+    if (no) return say({ ...ctx, back: `y:zleg:${g.key}.${d}` }, p(no));
+    Object.assign(l, { [e]: point, t: now() }, photo ? { photo } : {});
+    me.schools[g.key].t = now();
+    me.at.got = true;
+    await save(ctx.userId, me);
+    return legScreen(ctx, me, g, d);
+  }
+
   function zoneScreen(ctx, me, s, lead = '') {
+    if (GUIDES.has(s.key)) return guideScreen(ctx, me, GUIDES.get(s.key));
     const x = X[ctx.L];
     const r = me.schools[s.key] || {};
     const ready = checked(r) && r.sign === 'y';
@@ -2472,6 +2688,7 @@ function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, latinDig
     const s = waitingSchool(me);
     if (!s || me.at.got) return null;
     if (place.kind === 'google') return say({ ...ctx, back: `y:zone:${s.key}` }, p(X[ctx.L].zGoogle));
+    if (me.at.d) return legPlace(ctx, me, GUIDES.get(s.key), place, photo);
     me.schools[s.key] = { ...me.schools[s.key], lat: Number(place.lat.toFixed(5)), lon: Number(place.lon.toFixed(5)), t: now(), ...(photo ? { photo } : {}) };
     me.at.got = true;
     await save(ctx.userId, me);
@@ -2505,6 +2722,7 @@ function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, latinDig
     const x = X[ctx.L];
     const me = await load(ctx.userId);
     if (me.places.length >= MAX_PLACES) return listScreen(ctx, me, 0, x.full);
+    me.hoursFor = null;
     me.last += 1;
     const r = { i: me.last, lat: place.lat, lon: place.lon, zoom: place.zoom, objects: place.objects, note: note || undefined, photo: photo || undefined, t: now() };
     me.places.push(r);
@@ -2519,6 +2737,13 @@ function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, latinDig
     if (!(await allowed(ctx.userId))) return null;
     const me = await load(ctx.userId);
     const s = waitingSchool(me);
+    if (s && me.at.d) {
+      const l = me.schools[s.key]?.d?.[me.at.d];
+      if (!l) return null;
+      l.photo = photo;
+      await save(ctx.userId, me);
+      return legScreen(ctx, me, GUIDES.get(s.key), me.at.d);
+    }
     if (s) {
       me.schools[s.key] = { t: now(), ...me.schools[s.key], photo };
       await save(ctx.userId, me);
@@ -2555,6 +2780,19 @@ function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, latinDig
         return roadScreen(ctx, me, road, Number(page) || 0);
       }
       case 'zmine': return mineScreen(ctx, me, Number(extra) || 0);
+      case 'zleg':
+      case 'zl':
+      case 'zreq': {
+        const [k, d, v] = String(extra).split('.');
+        const g = GUIDES.get(k);
+        if (!g) return zonesScreen(ctx, me);
+        if (what === 'zreq') {
+          if (!g.dirs.some(([one]) => legState(me.schools[k]?.d?.[one]) === 'y')) return guideScreen(ctx, me, g);
+          return say({ ...ctx, back: `y:zone:${k}` }, `${x.gRequestText}\n\n<pre>${esc(guideRequest(g, me.schools[k]))}</pre>`, [[link(x.zForum, FORUM)]]);
+        }
+        if (!g.dirs.some(([one]) => one === d)) return guideScreen(ctx, me, g);
+        return what === 'zleg' ? legScreen(ctx, me, g, d) : legTap(ctx, me, g, d, v);
+      }
       case 'zone':
       case 'here':
       case 'zphoto':
@@ -2564,6 +2802,7 @@ function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, latinDig
         if (!s) return zonesScreen(ctx, me);
         if (what === 'zone') return zoneScreen(ctx, me, s);
         if (what === 'zphoto') return me.schools[k]?.photo ? sendPhoto(ctx, me.schools[k].photo) : null;
+        if (GUIDES.has(k) && (what === 'here' || !['x', 'd'].includes(v))) return zoneScreen(ctx, me, s); // buttons from before directions
         if (what === 'here') {
           me.at = { k, t: now() };
           me.near = 0;
@@ -2575,7 +2814,7 @@ function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, latinDig
           delete me.schools[k];
           me.at = null;
         } else if (v === 'y' || v === 'n') me.schools[k] = { ...me.schools[k], sign: v, speed: undefined, done: undefined, t: now() };
-        else if (v === 'd' && checked(me.schools[k]) && me.schools[k].sign === 'y') me.schools[k] = { ...me.schools[k], done: true };
+        else if (v === 'd' && (GUIDES.has(k) ? GUIDES.get(k).dirs.every(([d]) => ['y', 'n'].includes(legState(me.schools[k]?.d?.[d]))) && Object.values(me.schools[k].d).some((l) => l.sign === 'y') : checked(me.schools[k]) && me.schools[k].sign === 'y')) me.schools[k] = { ...me.schools[k], done: true };
         else if (['0', '20', '30', '40'].includes(v) && me.schools[k]?.sign === 'y') me.schools[k] = { ...me.schools[k], speed: Number(v), t: now() };
         await save(ctx.userId, me);
         return zoneScreen(ctx, me, s);
@@ -2635,6 +2874,15 @@ function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, latinDig
   async function typed(ctx, text) {
     if (!(await allowed(ctx.userId))) return null;
     const mine = await load(ctx.userId);
+    if (mine.hoursFor) {
+      const { k, d, t } = mine.hoursFor;
+      const l = mine.schools[k]?.d?.[d];
+      const fresh = t > now() - 600 && l && nextStep(l) === 'hours' && !/https?:\/\//.test(text);
+      mine.hoursFor = null;
+      if (fresh) Object.assign(l, { hours: cut(text.trim().replace(/\s+/g, ' '), 120), t: now() });
+      await save(ctx.userId, mine);
+      if (fresh) return legScreen(ctx, mine, GUIDES.get(k), d);
+    }
     if (mine.noteFor) {
       const r = mine.places.find((one) => one.i === mine.noteFor.i);
       const fresh = mine.noteFor.t > now() - 600 && !/https?:\/\//.test(text);
@@ -4395,7 +4643,7 @@ function plain(html) {
   if (/^<(h3|p|table|footer)\b/.test(html)) return richPlain(html);
   const stack = [];
   const out = html.replace(/<(\/?)([a-z]+)([^>]*)>/g, (_, close, tag, attrs) => {
-    if (!['b', 'i', 'u', 'code', 'a', 'blockquote'].includes(tag)) bad(`can't parse entities: unsupported tag ${tag}`);
+    if (!['b', 'i', 'u', 'code', 'pre', 'a', 'blockquote'].includes(tag)) bad(`can't parse entities: unsupported tag ${tag}`);
     if (close) { if (stack.pop() !== tag) bad('can\'t parse entities: tags are not closed in order'); } else {
       if (tag === 'a' && !/^ href="(https:\/\/|tg:\/\/)[^"]+"$/.test(attrs)) bad('can\'t parse entities: bad link');
       stack.push(tag);

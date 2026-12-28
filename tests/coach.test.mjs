@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { TASKS, STEPS, COACH_TEXTS } from '../tgcloud/lib/coach.js';
 import { SCHOOLS } from '../tgcloud/lib/schools.js';
 import { ROAD_SCHOOLS, SCHOOL_PROVINCES } from '../tgcloud/lib/roadschools.js';
+import { PHNOM_PENH } from '../tgcloud/lib/phnompenh.js';
 import { inCambodia } from '../tgcloud/lib/link.js';
 import { CARDS } from '../tgcloud/lib/cards.js';
 import { T } from '../tgcloud/lib/texts.js';
@@ -190,7 +191,7 @@ test('a planned school zone is shown as not confirmed', async () => {
 test('every request fits in a copy button', async () => {
   const w = await alone();
   await w.dm(dara, '/lang en');
-  const every = [...SCHOOLS.map((s) => s.key), ...ROAD_SCHOOLS.map(([k]) => k)];
+  const every = [...SCHOOLS.map((s) => s.key).filter((k) => !PHNOM_PENH.some((g) => g.key === k)), ...ROAD_SCHOOLS.map(([k]) => k)];
   const all = Object.fromEntries(every.map((k) => [k, { lat: 12.12345, lon: 104.12345, sign: 'y', speed: 0, t: 1800000000 }]));
   await w.bot.store.setSetting(`me:${dara.id}`, JSON.stringify({ schools: all }));
   for (const k of every) {
@@ -282,4 +283,81 @@ test('Road Check opens a school in the private chat', async () => {
   assert.match(w.last(dara.id).text, /Stueng Sen High School/);
   await w.dm(dara, '/start sc_nosuchschool');
   assert.ok(datas(w.last(dara.id)).includes('y:znear'), 'an unknown school shows the list');
+});
+
+test('Phnom Penh: every claim has a kind, a page and both languages, and the points are marked as rough', () => {
+  assert.deepEqual(PHNOM_PENH.map((g) => g.key), ['angre', 'thmey', 'prekleap', 'viet', 'pochen']);
+  for (const g of PHNOM_PENH) {
+    assert.ok(SCHOOLS.some((s) => s.key === g.key));
+    assert.ok(inCambodia(g.near.lat, g.near.lon) && g.near.page && g.dirs.length === 2);
+    for (const [kind, page, km, en] of g.claims) {
+      assert.ok(['says', 'photo', 'gap'].includes(kind) && page >= 1 && page <= 36);
+      assert.match(km, /[\u1780-\u17ff]/);
+      assert.ok(en.length > 10);
+    }
+    assert.ok(g.claims.some(([kind]) => kind === 'gap'));
+  }
+  assert.equal(PHNOM_PENH.find((g) => g.key === 'pochen').source, false);
+});
+
+test('Phnom Penh: each direction needs its own evidence, and only site visits reach the request', async () => {
+  const w = await alone();
+  const last = () => w.last(dara.id);
+  const tap = async (d) => { w.later(5); await w.press(last(), dara, `^${d.replaceAll('.', '\\.')}$`); return last(); };
+  const at = async (latitude, longitude) => { await w.dm(dara, { location: { latitude, longitude } }); return last(); };
+  const rec = async () => JSON.parse(await w.bot.store.getSetting(`me:${dara.id}`)).schools?.angre;
+  await w.dm(dara, '/lang en');
+  await w.dm(dara, '/start sc_angre');
+  let m = last();
+  assert.match(m.text, /You haven’t checked it/);
+  assert.match(m.text, /What sources say \(not verified\).*Seen in a photo.*p\. 20.*6:00-8:00/s);
+  assert.match(m.text, /only for finding the school/);
+  assert.ok(!datas(m).includes('y:zreq:angre'));
+  // From a picture: kept, but it never becomes a request.
+  await tap('y:zleg:angre.a'); await tap('y:zl:angre.a.ep'); await tap('y:zl:angre.a.n');
+  assert.match(last().text, /Go and look before asking/);
+  await tap('y:zl:angre.a.es');
+  assert.deepEqual(Object.keys((await rec()).d.a), ['ev', 't'], 'a visit starts from nothing');
+  await tap('y:zl:angre.a.y'); await tap('y:zl:angre.a.30'); await tap('y:zl:angre.a.ht');
+  await w.dm(dara, '6:00-8:00, 11:00-13:00, 16:30-18:00 school days');
+  assert.match(last().text, /Where is the start sign/);
+  await tap('y:zl:angre.a.ps');
+  assert.match((await at(11.5128, 104.9359)).text, /rough point, not the place of a sign/);
+  assert.match((await at(11.60, 104.93)).text, /more than 1\.5 km/);
+  assert.equal((await rec()).d.a.start, undefined);
+  await at(11.51101, 104.93651);
+  await w.dm(dara, { photo: [{ file_id: 'SIGN', width: 100, height: 100 }] });
+  assert.equal((await rec()).d.a.photo, 'SIGN');
+  await tap('y:zl:angre.a.pe');
+  assert.match((await at(11.51101, 104.93651)).text, /same place/);
+  m = await at(11.51402, 104.93553);
+  assert.match(m.text, /This direction is complete/);
+  await tap('y:zone:angre');
+  assert.ok(!datas(last()).includes('y:zset:angre.d'), 'the other direction is still open');
+  m = await tap('y:zreq:angre');
+  assert.match(m.text, /Going north: seen on site \(recorded \d{4}-\d\d-\d\d\)\..*30 km\/h.*Hours on the sign: 6:00-8:00, 11:00-13:00, 16:30-18:00 school days.*lat=11\.51101.*lat=11\.51402.*Photo: yes.*Going south: not checked on site yet/s);
+  assert.doesNotMatch(m.text, /11\.5128/);
+  await tap('y:zone:angre'); await tap('y:zleg:angre.b'); await tap('y:zl:angre.b.es'); await tap('y:zl:angre.b.n'); await tap('y:zone:angre');
+  assert.match((await tap('y:zreq:angre')).text, /Going south: seen on site \(recorded \S+\), no school zone sign/);
+  await tap('y:zone:angre'); await tap('y:zset:angre.d');
+  assert.equal((await rec()).done, true);
+  await tap('y:zset:angre.x');
+  assert.equal(await rec(), undefined);
+});
+
+test('Phnom Penh: an earlier record is kept and shown, old buttons do nothing, and no source stays uncertain', async () => {
+  const w = await alone();
+  const old = { lat: 11.5101, lon: 104.8911, sign: 'y', speed: 30, t: 1 };
+  await w.bot.store.setSetting(`me:${dara.id}`, JSON.stringify({ schools: { viet: old } }));
+  await w.dm(dara, '/lang en');
+  await w.dm(dara, '/start sc_viet');
+  assert.match(w.last(dara.id).text, /Earlier record.*without a direction/s);
+  assert.match(w.last(dara.id).text, /No 30 sign and no hours were seen/);
+  assert.doesNotMatch(w.last(dara.id).text, /School Zone request/);
+  await w.press(w.last(dara.id), dara, '^y:zleg:viet.a$');
+  assert.deepEqual(JSON.parse(await w.bot.store.getSetting(`me:${dara.id}`)).schools.viet, old);
+  await w.dm(dara, '/start sc_pochen');
+  assert.match(w.last(dara.id).text, /Uncertain: no source was found/);
+  await w.dm(dara, '/lang km');
+  for (const g of PHNOM_PENH) { w.later(60); await w.dm(dara, `/start sc_${g.key}`); assert.doesNotMatch(w.last(dara.id).text, /undefined|NaN|\[object/); }
 });

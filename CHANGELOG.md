@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Five Phnom Penh schools, one direction at a time.** Evidence, sign, speed, hours, start, end and photo for each direction, beside what sources say and what is still unclear. Only what you saw on site goes into the message for the forum. Earlier records are kept and shown. Roads and districts of four schools are more exact, and Prek Leap is on National Road 6A.
 - **Schools beside national roads.** 242 public school grounds to check, by road number or nearest first, with the same steps as the project schools: location, sign, speed, photo, request. A list of the schools you checked, and a 🏁 mark for zones that are in Waze now. The list never says that a zone exists.
 - **School zones.** Eight schools from published safe school zone projects (one still only planned), and one named by a local editor, to visit and check. The bot records the location, sign, speed and a photo, then writes a request to post on Waze's Cambodia forum.
 - **Pausing a group.** While paused, the bot reads and posts nothing there and works as a personal helper. Places sent in private go on your own list of places to fix, with notes and photos.
