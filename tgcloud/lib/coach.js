@@ -9,6 +9,7 @@ import { h, p, facts, foot, fold, map, quote, copy } from './rich.js';
 import { SCHOOLS } from './schools.js';
 import { PHNOM_PENH } from './phnompenh.js';
 import { ROAD_SCHOOLS, SCHOOL_PROVINCES } from './roadschools.js';
+import { makeBackup, readBackup, MAX_FILE } from './backup.js';
 import { editorUrl, metresBetween } from './link.js';
 
 const DISCUSS = 'https://www.waze.com/discuss/t/';
@@ -68,6 +69,8 @@ const X = {
     zReady: 'រួចរាល់! ចម្លងសារនេះ ហើយដាក់ក្នុងវេទិកា ដើម្បីឱ្យអ្នកកែដែលមានកម្រិតខ្ពស់ជាងដាក់ School Zone។', zNone: 'អរគុណ! បើគ្មានស្លាក សូមកុំស្នើ School Zone នៅឡើយ។ គ្រាន់តែមានសាលា មិនទាន់គ្រប់គ្រាន់ទេ។', zCopy: '📋 ចម្លង', zDone: 'សាលាបានពិនិត្យ',
     zNear: '📍 សាលានៅជិតខ្ញុំ', zRoads: '🛣 សាលាតាមផ្លូវជាតិ', zMine: '📋 សាលាដែលខ្ញុំបានពិនិត្យ', zProjects: 'សាលាដែលមានគម្រោង៖', zNearAsk: 'ចុច <b>📍 ផ្ញើទីតាំងរបស់ខ្ញុំ</b> ខាងក្រោម។ ខ្ញុំនឹងបង្ហាញសាលាជិតបំផុត។ ខ្ញុំមិនរក្សាទុកទីតាំងនេះទេ។', zNearHave: 'សាលារដ្ឋជិតផ្លូវជាតិ ដែលនៅជិតអ្នកបំផុត។ ចម្ងាយគិតជាបន្ទាត់ត្រង់។',
     zRoadsText: (n) => `សាលារដ្ឋ ${n} នៅជាប់ផ្លូវជាតិ។ ជ្រើសរើសលេខផ្លូវ។`, zRoad: 'ផ្លូវជាតិលេខ', zRoadText: 'សាលាដែលគួរពិនិត្យមុន នៅខាងលើ។', zUnknown: 'បញ្ជីនេះមិនបញ្ជាក់ថាមានតំបន់សាលា ឬល្បឿន 30 ទេ។ សូមរកមើលស្លាក។', zUnsure: '⚠️ សូមផ្ទៀងផ្ទាត់ឈ្មោះសាលាសិន។ ប្រភពមិនស៊ីគ្នាល្អទេ។', zOpen: '🗺 បើកកន្លែងនេះ', zData: 'ឈ្មោះ៖ ក្រសួងអប់រំ 2025-2026។ ទីតាំងប្រហាក់ប្រហែល៖ © OpenStreetMap (ODbL) សម្រាប់រកកន្លែងប៉ុណ្ណោះ។', zNoMine: 'មិនទាន់មានទេ។ ជ្រើសរើសសាលាមួយ ហើយកត់ត្រាអ្វីដែលអ្នកឃើញ។', zInWaze: '🏁 មានក្នុង Waze ហើយ',
+    bk: '💾 បម្រុងទុក', bkText: 'ខ្ញុំផ្ញើកំណត់ត្រារបស់អ្នកជាឯកសារមួយ៖ ចំនួនកែ គោលដៅ ជំហាន កន្លែង និងសាលា។ បើទិន្នន័យបាត់ សូមផ្ញើឯកសារនោះមកខ្ញុំវិញ។', bkNote: 'ឯកសារមានទីតាំង និងកំណត់ចំណាំរបស់អ្នក។ កុំចែករំលែកវា។', bkNow: '📤 ផ្ញើឥឡូវនេះ', bkOn: '🗓 ផ្ញើរាល់សប្ដាហ៍', bkOff: '🔕 ឈប់ផ្ញើរាល់សប្ដាហ៍', bkWeekly: 'បានបើក។ ខ្ញុំនឹងផ្ញើរាល់ 7 ថ្ងៃ ម៉ោង 7 យប់។', bkStopped: 'បានបិទ។', bkSent: '✅ បានផ្ញើឯកសារ។', bkFail: 'ផ្ញើឯកសារមិនបាន។ សូមសាកម្ដងទៀត។',
+    bkCaption: '💾 ឯកសារបម្រុងទុករបស់អ្នក។ ដើម្បីស្ដារទិន្នន័យ សូមផ្ញើវាមកខ្ញុំវិញ។', bkBad: 'នេះមិនមែនជាឯកសារបម្រុងទុកដែលខ្ញុំអាចអានបានទេ។ គ្មានអ្វីផ្លាស់ប្ដូរទេ។', bkAsk: 'ស្ដារឯកសារនេះ?', bkReplace: 'វានឹងជំនួសកំណត់ត្រាបច្ចុប្បន្នរបស់អ្នក។', bkDay: 'ថ្ងៃបង្កើត', bkIn: 'ក្នុងឯកសារ', bkHave: 'ឥឡូវនេះ', bkCount: (p, s) => `កន្លែង ${p} · សាលា ${s}`, bkYes: '♻️ ស្ដារ', bkNo: 'បោះបង់', bkDone: '✅ បានស្ដារកំណត់ត្រារបស់អ្នក។', bkOld: 'សំណើនេះចាស់ហើយ។ សូមផ្ញើឯកសារម្ដងទៀត។',
     gTitle: '🏙 សាលា 5 នៅភ្នំពេញ', gSource: 'មានប្រភពផ្សាយថារួច។ អ្នកមិនទាន់បានពិនិត្យទេ។', gNoSource: 'មិនច្បាស់៖ រកមិនឃើញប្រភពថាមានតំបន់សាលា។', gStatus: 'ស្ថានភាព', gAlso: 'ឈ្មោះមួយទៀត', gClaims: '📄 អ្វីដែលប្រភពនិយាយ (មិនទាន់ផ្ទៀងផ្ទាត់)', gKind: { says: 'ប្រភពនិយាយ', photo: 'ឃើញក្នុងរូបថត', gap: 'មិនច្បាស់' }, gPage: 'ទំព័រ', gReport: 'ទំព័រនៃរបាយការណ៍ផ្កាយរណប 26 ធ្នូ 2026។ ទីតាំងប្រហាក់ប្រហែលសម្រាប់រកសាលាប៉ុណ្ណោះ៖ © OpenStreetMap (ODbL)។', gFind: '🔎 រកសាលា (ប្រហាក់ប្រហែល)', gOld: 'កំណត់ត្រាចាស់', gOldText: 'មាន តែគ្មានទិស។ សូមពិនិត្យតាមទិសនីមួយៗ។',
     gProof: 'ភស្តុតាង', gRecorded: 'កត់នៅ', gSite: '👀 ខ្ញុំឃើញនៅទីនោះ', gPicture: '🖼 ពីរូបភាព', gSiteWord: 'ឃើញនៅទីនោះ', gPictureWord: 'ពីរូបភាព មិនទាន់ពិនិត្យនៅទីនោះ', gHours: 'ម៉ោងលើស្លាក', gNoHours: '🕘 គ្មានម៉ោងលើស្លាក', gNoHoursWord: 'គ្មានសរសេរ', gType: '✏️ សរសេរម៉ោង', gTypeAsk: 'សរសេរម៉ោង និងថ្ងៃ ដូចលើស្លាកពិត។ បើគ្មាន សូមចុច «គ្មានម៉ោង»។', gStart: 'ចាប់ផ្ដើម', gEnd: 'បញ្ចប់', gStartGo: '📍 ទីតាំងស្លាកចាប់ផ្ដើម', gEndGo: '📍 ទីតាំងបញ្ចប់', gNoEnd: '🚫 មិនឃើញស្លាកបញ្ចប់', gNoEndWord: 'មិនឃើញស្លាក', gAskPlace: 'ពេលឈរក្បែរស្លាកនៃទិសនេះ ចុច <b>📍 ផ្ញើទីតាំងរបស់ខ្ញុំ</b> ខាងក្រោម ឬផ្ញើតំណ Waze Map Editor។ បន្ទាប់មកអាចផ្ញើរូបថតស្លាក។',
     gStep: { ev: 'អ្នកដឹងដោយរបៀបណា?', sign: 'ទិសនេះមានស្លាកតំបន់សាលាទេ?', speed: 'ល្បឿនប៉ុន្មានលើស្លាក?', hours: 'ស្លាកមានសរសេរម៉ោងទេ?', start: 'ស្លាកចាប់ផ្ដើមនៅឯណា?', end: 'តំបន់បញ្ចប់នៅឯណា?' }, gOk: '✅ ទិសនេះរួចរាល់។', gVisit: 'បានកត់ពីរូបភាព។ សូមទៅមើលផ្ទាល់ មុនស្នើ School Zone។', gRough: 'នេះជាទីតាំងប្រហាក់ប្រហែលពីរបាយការណ៍ មិនមែនជាទីតាំងស្លាកទេ។ សូមផ្ញើទីតាំងដែលអ្នកឃើញស្លាក។', gFar: 'ទីតាំងនេះឆ្ងាយពីសាលាជាង 1.5 គ.ម។ សូមពិនិត្យម្ដងទៀត។', gSame: 'កន្លែងចាប់ផ្ដើម និងបញ្ចប់ដូចគ្នា។ សូមផ្ញើទីតាំងផ្សេង។', gRequest: '📋 សារសម្រាប់វេទិកា', gRequestText: 'ចុចលើសារដើម្បីចម្លង។ វាមានតែអ្វីដែលអ្នកឃើញនៅទីនោះ។ ខ្ញុំមិនផ្ញើវាទេ។', gState: { '': 'មិនទាន់ពិនិត្យ', part: 'កំពុងពិនិត្យ', pic: 'ពីរូបភាព ត្រូវទៅមើល', y: 'មានស្លាក', n: 'គ្មានស្លាក' }, zWaze: 'ក្នុង Waze', zFar: (m) => (m < 950 ? `${Math.max(50, Math.round(m / 50) * 50)} ម៉ែត្រ` : `${(m / 1000).toFixed(m < 9950 ? 1 : 0)} គ.ម.`),
@@ -89,6 +92,8 @@ const X = {
     zReady: 'Ready! Copy this message and post it on the forum, so a higher-level editor can add the School Zone.', zNone: 'Thank you! Without a sign, don’t ask for a School Zone yet. A school alone isn’t enough.', zCopy: '📋 Copy', zDone: 'Schools checked',
     zNear: '📍 Schools near me', zRoads: '🛣 Schools by national road', zMine: '📋 Schools I checked', zProjects: 'Schools with a project:', zNearAsk: 'Tap <b>📍 Send my location</b> below and I’ll show the nearest schools. I don’t keep this location.', zNearHave: 'The public schools beside national roads that are nearest to you. Distances are in a straight line.',
     zRoadsText: (n) => `${n} public school grounds beside national roads. Choose a road number.`, zRoad: 'National Road', zRoadText: 'The best ones to check come first.', zUnknown: 'This list doesn’t say there is a school zone or a 30 limit here. Look for the sign.', zUnsure: '⚠️ Make sure of the school’s name first. The sources don’t agree well.', zOpen: '🗺 Open this spot', zData: 'Names: Ministry of Education, 2025-2026. Rough position: © OpenStreetMap (ODbL), only for finding the place.', zNoMine: 'Nothing yet. Choose a school and record what you see.', zInWaze: '🏁 It’s in Waze now',
+    bk: '💾 Backup', bkText: 'I send your records as a file: edit count, goal, steps, places and schools. If the data is ever lost, send that file back to me.', bkNote: 'The file holds your places and notes. Don’t share it.', bkNow: '📤 Send it now', bkOn: '🗓 Send it every week', bkOff: '🔕 Stop the weekly file', bkWeekly: 'Turned on. I’ll send it every 7 days at 7 PM.', bkStopped: 'Turned off.', bkSent: '✅ The file is sent.', bkFail: 'The file couldn’t be sent. Please try again.',
+    bkCaption: '💾 Your backup. To restore your records, send this file back to me.', bkBad: 'This isn’t a backup file I can read. Nothing was changed.', bkAsk: 'Restore this file?', bkReplace: 'It replaces the records you have now.', bkDay: 'Made on', bkIn: 'In the file', bkHave: 'Now', bkCount: (p, s) => `${p} places · ${s} schools`, bkYes: '♻️ Restore', bkNo: 'Cancel', bkDone: '✅ Your records are restored.', bkOld: 'That question is too old. Please send the file again.',
     gTitle: '🏙 Five schools in Phnom Penh', gSource: 'A published source says it is in place. You haven’t checked it.', gNoSource: 'Uncertain: no source was found for a school zone.', gStatus: 'Status', gAlso: 'Also called', gClaims: '📄 What sources say (not verified)', gKind: { says: 'Source says', photo: 'Seen in a photo', gap: 'Unclear' }, gPage: 'p.', gReport: 'Pages of the satellite report of 26 December 2026. The rough point is only for finding the school: © OpenStreetMap (ODbL).', gFind: '🔎 Find the school (rough)', gOld: 'Earlier record', gOldText: 'saved without a direction. Please check each direction.',
     gProof: 'Evidence', gRecorded: 'recorded', gSite: '👀 I saw it there', gPicture: '🖼 From a picture', gSiteWord: 'seen on site', gPictureWord: 'from a picture, not checked on site', gHours: 'Hours on the sign', gNoHours: '🕘 No hours on the sign', gNoHoursWord: 'none written', gType: '✏️ Type the hours', gTypeAsk: 'Type the hours and days exactly as the sign shows them. If there are none, tap “No hours”.', gStart: 'Start', gEnd: 'End', gStartGo: '📍 Where the start sign is', gEndGo: '📍 Where it ends', gNoEnd: '🚫 No end sign seen', gNoEndWord: 'no end sign seen', gAskPlace: 'When you stand by the sign for this direction, tap <b>📍 Send my location</b> below, or send a Waze Map Editor link. After that you can send a photo of the sign.',
     gStep: { ev: 'How do you know?', sign: 'Is there a school zone sign in this direction?', speed: 'What speed does the sign show?', hours: 'Does the sign show hours?', start: 'Where is the start sign?', end: 'Where does the zone end?' }, gOk: '✅ This direction is complete.', gVisit: 'Recorded from a picture. Go and look before asking for a School Zone.', gRough: 'That is the report’s rough point, not the place of a sign. Send the place where you saw the sign.', gFar: 'That place is more than 1.5 km from the school. Please check it.', gSame: 'The start and the end are the same place. Please send a different one.', gRequest: '📋 Message for the forum', gRequestText: 'Tap the message to copy it. It holds only what you saw on site. I don’t send it.', gState: { '': 'not checked', part: 'started', pic: 'from a picture, needs a visit', y: 'has a sign', n: 'no sign' }, zWaze: 'In Waze', zFar: (m) => (m < 950 ? `${Math.max(50, Math.round(m / 50) * 50)} m` : `${(m / 1000).toFixed(m < 9950 ? 1 : 0)} km`),
@@ -108,7 +113,7 @@ export const COACH_TEXTS = X;
 const num = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, ',');
 const bar = (part) => { const n = Math.max(0, Math.min(10, Math.floor(part * 10))); return '▰'.repeat(n) + '▱'.repeat(10 - n); };
 
-export function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, latinDigits, cut, esc, provinceOf, sendPhoto }) {
+export function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, latinDigits, cut, esc, provinceOf, sendPhoto, sendFile, readFile }) {
   const today = () => Math.floor((now() + utcOffsetHours * 3600) / 86400);
   const weekOf = (d) => Math.floor((d + 3) / 7); // weeks start on Monday
   const key = (userId) => `me:${userId}`;
@@ -119,7 +124,7 @@ export function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, l
   }
 
   async function load(userId) {
-    const me = { edits: null, base: null, goal: 100, remind: false, steps: [], week: 0, done: 0, doneDay: 0, fixed: 0, places: [], schools: {}, at: null, near: 0, last: 0, noteFor: null, skip: 0, skipDay: 0, ...JSON.parse((await store.getSetting(key(userId))) || '{}') };
+    const me = { edits: null, base: null, goal: 100, remind: false, steps: [], week: 0, done: 0, doneDay: 0, fixed: 0, places: [], schools: {}, at: null, near: 0, last: 0, noteFor: null, skip: 0, skipDay: 0, backup: false, backupDay: 0, restore: null, ...JSON.parse((await store.getSetting(key(userId))) || '{}') };
     if (me.week !== weekOf(today())) Object.assign(me, { week: weekOf(today()), base: me.edits, done: 0, fixed: 0 });
     me.group = Boolean((await store.home()).chat);
     return me;
@@ -161,7 +166,47 @@ export function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, l
       [btn(x.steps, 'y:steps'), btn(x.goal, 'y:goal')],
       [btn(x.zones, 'y:zones'), link(x.editor, EDITOR)],
       [btn(me.remind ? x.remindOff : x.remindOn, 'y:remind')],
+      [btn(x.bk, 'y:backup')],
     ]);
+  }
+
+  // ---- a copy of these records, for the person to keep
+  async function sendBackup(userId, L, me) {
+    const sent = await sendFile(userId, makeBackup(me, now()), `my-waze-${new Date((now() + utcOffsetHours * 3600) * 1000).toISOString().slice(0, 10)}.json`, X[L].bkCaption);
+    if (sent) {
+      me.backupDay = today();
+      await save(userId, me);
+    }
+    return Boolean(sent);
+  }
+
+  const backupScreen = (ctx, me, lead = '') => say({ ...ctx, back: 'y' }, h(X[ctx.L].bk) + (lead ? p(lead) : '') + p(X[ctx.L].bkText) + foot(X[ctx.L].bkNote), [
+    [btn(X[ctx.L].bkNow, 'y:backup:now')], [btn(me.backup ? X[ctx.L].bkOff : X[ctx.L].bkOn, 'y:backup:week')],
+  ]);
+
+  const readBack = async (id) => readBackup((await readFile(id)) || '', { steps: STEPS.map((s) => s.key), goals: GOALS, isSchool: (k) => ALL_SCHOOLS.has(k), maxPlaces: MAX_PLACES });
+
+  /** A .json file sent to the bot. Nothing changes before the person confirms. */
+  async function fileIn(ctx, doc) {
+    if (!/\.json$/i.test(doc.file_name || '') || !(await allowed(ctx.userId))) return null;
+    const x = X[ctx.L];
+    const got = doc.file_size <= MAX_FILE ? await readBack(doc.file_id) : null;
+    if (!got) return say({ ...ctx, back: 'y' }, p(x.bkBad));
+    const me = await load(ctx.userId);
+    me.restore = { f: doc.file_id, t: now() };
+    await save(ctx.userId, me);
+    const count = (one) => x.bkCount(one.places.length, Object.keys(one.schools).length);
+    return say(ctx, h(x.bkAsk) + p(x.bkReplace) + facts([[x.bkDay, got.day], [x.bkIn, count(got.me)], [x.bkHave, count(me)]]), [[btn(x.bkYes, 'y:restore:yes'), btn(x.bkNo, 'y:restore:no')]]);
+  }
+
+  /** Sends the weekly file to everyone who asked for it. */
+  async function backups(langOf) {
+    for (const row of await store.settingsLike('me:')) {
+      const userId = Number(row.key.slice(3));
+      if (!JSON.parse(row.value).backup || !(await allowed(userId))) continue;
+      const me = await load(userId);
+      if (today() - me.backupDay >= 7) await sendBackup(userId, await langOf(userId), me);
+    }
   }
 
   // ---- school zones: what this person saw at each school
@@ -456,6 +501,22 @@ export function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, l
     const inside = { ...ctx, back: 'y' };
     switch (what) {
       case undefined: return screen(ctx, me);
+      case 'backup':
+        if (extra === 'now') return backupScreen(ctx, me, (await sendBackup(ctx.userId, ctx.L, me)) ? x.bkSent : x.bkFail);
+        if (extra !== 'week') return backupScreen(ctx, me);
+        me.backup = !me.backup;
+        await save(ctx.userId, me);
+        return backupScreen(ctx, me, me.backup ? x.bkWeekly : x.bkStopped);
+      case 'restore': {
+        const asked = me.restore;
+        me.restore = null;
+        const got = extra === 'yes' && asked?.t > now() - 3600 ? await readBack(asked.f) : null;
+        // Buttons that wait for an answer belong to the old records.
+        if (got) Object.assign(me, got.me, { at: null, near: 0, noteFor: null, hoursFor: null, backupDay: me.backupDay });
+        await save(ctx.userId, me);
+        if (extra !== 'yes') return screen(ctx, await load(ctx.userId));
+        return got ? screen(ctx, await load(ctx.userId), x.bkDone) : say(inside, p(asked?.t > now() - 3600 ? x.bkBad : x.bkOld));
+      }
       case 'count': return say(inside, p(x.askCount));
       case 'add':
         if (me.near) await save(ctx.userId, { ...me, near: 0 });
@@ -609,5 +670,5 @@ export function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, l
     return out;
   }
 
-  return { allowed, tap, typed, reminders, savePlace, schoolPlace, attach, zonesButton: (L) => btn(X[L].zones, 'y:zones'), placeButtons: (L) => [btn(X[L].add, 'y:add'), btn(X[L].list, 'y:places')], button: (L) => btn(X[L].title, 'y') };
+  return { allowed, tap, typed, fileIn, backups, reminders, savePlace, schoolPlace, attach, zonesButton: (L) => btn(X[L].zones, 'y:zones'), placeButtons: (L) => [btn(X[L].add, 'y:add'), btn(X[L].list, 'y:places')], button: (L) => btn(X[L].title, 'y') };
 }

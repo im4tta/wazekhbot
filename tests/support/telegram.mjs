@@ -79,7 +79,7 @@ export function makeTelegram({ now, onChange = () => {}, me = { id: 999, is_bot:
   const fresh = new Map(); // callback or hidden command -> time
   let ephemeral = 0;
   const tg = {
-    me, chats, calls, hidden, toasts: [], fail: new Map(), strangerPrivate: new Set(),
+    me, chats, calls, hidden, toasts: [], fail: new Map(), strangerPrivate: new Set(), files: new Map(),
     addChat(chat, { members = [], admins = [] } = {}) {
       chats.set(chat.id, { chat, members: new Map(members.map((u) => [u.id, u])), admins: new Set(admins), messages: new Map(), next: 1 });
     },
@@ -156,7 +156,8 @@ export function makeTelegram({ now, onChange = () => {}, me = { id: 999, is_bot:
     sendRichMessage: (p) => (p.rich_message ? deliver(p, body(p)) : bad('rich message is empty')),
     sendPhoto: (p) => deliver(p, { photo: [{ file_id: p.photo }], ...body(p, 'caption', 1024) }),
     sendVoice: (p) => deliver(p, { voice: { file_id: p.voice } }),
-    sendDocument: (p) => deliver(p, { document: p.document }),
+    sendDocument: (p) => { if ((p.caption || '').length > 1024) bad('caption is too long'); return deliver(p, { document: p.document, caption: p.caption }); },
+    getFileContent: (id) => tg.files.get(id) || bad('wrong file_id'),
     sendPoll(p) {
       if (p.question.length > 300 || p.options.length < 2 || p.options.some((o) => o.text.length > 100) || p.explanation.length > 200) bad('POLL_INVALID');
       if (!Array.isArray(p.correct_option_ids)) bad('quiz needs correct_option_ids');
