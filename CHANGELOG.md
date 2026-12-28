@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Backup of My Waze.** 💾 Backup sends your own records as a file, once or every 7 days. Send the file back to restore them. The file is checked, and nothing changes before you confirm.
+- **A clear message when the database is down.** In a private chat the bot now says so, in both languages, instead of staying silent. It stays quiet in groups.
 - **Five Phnom Penh schools, one direction at a time.** Evidence, sign, speed, hours, start, end and photo for each direction, beside what sources say and what is still unclear. Only what you saw on site goes into the message for the forum. Earlier records are kept and shown. Roads and districts of four schools are more exact, and Prek Leap is on National Road 6A.
 - **Schools beside national roads.** 242 public school grounds to check, by road number or nearest first, with the same steps as the project schools: location, sign, speed, photo, request. A list of the schools you checked, and a 🏁 mark for zones that are in Waze now. The list never says that a zone exists.
 - **School zones.** Eight schools from published safe school zone projects (one still only planned), and one named by a local editor, to visit and check. The bot records the location, sign, speed and a photo, then writes a request to post on Waze's Cambodia forum.

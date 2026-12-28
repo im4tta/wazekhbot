@@ -11,6 +11,7 @@ import { placeFromMessage, inCambodia, metresBetween, editorUrl, appUrl, groupMe
 import { provinceAt, provinceName } from './provinces.js';
 import { makeStore } from './store.js';
 import { makeCoach } from './coach.js';
+import { fromUtf8 } from './backup.js';
 import { isRich, classic, messageText, blocks, h, foot, quote, fold, facts, table, map } from './rich.js';
 
 const DAY = 86400;
@@ -194,7 +195,9 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
 
   const coach = makeCoach({ store, now, utcOffsetHours: config.utcOffsetHours, say, toast, btn, link, latinDigits, cut, esc,
     provinceOf: (r, L) => provinceName(provinceAt(r.lat, r.lon), L),
-    sendPhoto: (ctx, photo) => quietly(() => api.sendPhoto({ chat_id: ctx.chatId, photo })) });
+    sendPhoto: (ctx, photo) => quietly(() => api.sendPhoto({ chat_id: ctx.chatId, photo })),
+    sendFile: async (chat_id, text, name, caption) => makeFile && quietly(() => api.sendDocument({ chat_id, document: makeFile(text, name), caption })),
+    readFile: async (id) => { const bytes = await quietly(() => api.getFileContent(id)); return bytes && fromUtf8(bytes); } });
 
   /** The two buttons under the message box in a private chat. */
   const keyboard = (L) => ({ keyboard: [[{ text: T[L].kbMenu }, { text: T[L].kbPlace, request_location: true }]], resize_keyboard: true, is_persistent: true });
@@ -1274,6 +1277,10 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
       const count = await coach.typed(ctx, m.text);
       if (count) return count;
     }
+    if (m.document) {
+      const file = await coach.fileIn(ctx, m.document);
+      if (file) return file;
+    }
     const got = placeFromMessage(m);
     // An album arrives as one message per picture. The first one is enough.
     if (m.media_group_id && cache) {
@@ -1492,6 +1499,7 @@ export function createBot({ db, api, now = () => Math.floor(Date.now() / 1000), 
       const [text, rows] = build((await store.lang(userId)) || config.defaultLang);
       await quietly(() => send({ chat_id: userId, ...base(text, rows) }));
     }
+    await coach.backups(async (userId) => (await store.lang(userId)) || config.defaultLang);
   }
 
   /** Every night: open stale requests again and remove what is past its time. */
