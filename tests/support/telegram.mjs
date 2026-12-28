@@ -12,7 +12,7 @@ export function plain(html) {
   if (/^<(h3|p|table|footer)\b/.test(html)) return richPlain(html);
   const stack = [];
   const out = html.replace(/<(\/?)([a-z]+)([^>]*)>/g, (_, close, tag, attrs) => {
-    if (!['b', 'i', 'u', 'code', 'a', 'blockquote'].includes(tag)) bad(`can't parse entities: unsupported tag ${tag}`);
+    if (!['b', 'i', 'u', 'code', 'pre', 'a', 'blockquote'].includes(tag)) bad(`can't parse entities: unsupported tag ${tag}`);
     if (close) { if (stack.pop() !== tag) bad('can\'t parse entities: tags are not closed in order'); } else {
       if (tag === 'a' && !/^ href="(https:\/\/|tg:\/\/)[^"]+"$/.test(attrs)) bad('can\'t parse entities: bad link');
       stack.push(tag);
