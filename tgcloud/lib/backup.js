@@ -5,7 +5,7 @@
 
 const VERSION = 1;
 export const MAX_FILE = 1000000; // bytes
-const KEEP = ['edits', 'base', 'goal', 'remind', 'backup', 'steps', 'week', 'done', 'doneDay', 'fixed', 'last', 'places', 'schools'];
+const KEEP = ['edits', 'aim', 'checks', 'checkDay', 'told', 'remind', 'backup', 'steps', 'week', 'done', 'doneDay', 'fixed', 'last', 'places', 'schools'];
 
 export const makeBackup = (me, now) => JSON.stringify({ bot: 'waze-kh-help', version: VERSION, made_at: new Date(now * 1000).toISOString(), me: Object.fromEntries(KEEP.map((k) => [k, me[k]])) }, null, 1);
 
@@ -28,7 +28,7 @@ function school(x) {
 }
 
 /** { me, day } or null when it isn't a backup of this bot. */
-export function readBackup(json, { steps, goals, isSchool, maxPlaces }) {
+export function readBackup(json, { steps, aims, isSchool, maxPlaces }) {
   let file;
   try { file = plain(JSON.parse(json)); } catch { return null; }
   if (file.bot !== 'waze-kh-help' || file.version !== VERSION || plain(file.me) !== file.me) return null;
@@ -37,11 +37,11 @@ export function readBackup(json, { steps, goals, isSchool, maxPlaces }) {
     i: n + 1, ...point(r), zoom: whole(r.zoom, 22) ?? 17, note: text(r.note, 200) || undefined, photo: fileId(r.photo), t: whole(r.t) || 0,
     objects: Object.fromEntries(Object.entries(plain(r.objects)).filter(([k, v]) => /^[a-zA-Z]{1,30}$/.test(k) && typeof v === 'string' && /^[\w.,-]{1,400}$/.test(v))),
   }));
-  const edits = whole(x.edits, 9999999) ?? null;
   return {
     day: /^\d{4}-\d\d-\d\d/.exec(file.made_at)?.[0] || '?',
     me: {
-      edits, base: edits === null ? null : Math.min(whole(x.base, 9999999) ?? edits, edits), goal: goals.includes(x.goal) ? x.goal : 100,
+      // Older files hold a goal in edits. It isn't used any more, and the rest of the file still counts.
+      edits: whole(x.edits, 9999999) ?? null, aim: aims.includes(x.aim) ? x.aim : 2, checks: whole(x.checks, 7) || 0, checkDay: whole(x.checkDay) || 0, told: whole(x.told, 1000) || 0,
       remind: x.remind === true, backup: x.backup === true, steps: steps.filter((k) => Array.isArray(x.steps) && x.steps.includes(k)),
       week: whole(x.week) || 0, done: whole(x.done, 1000) || 0, doneDay: whole(x.doneDay) || 0, fixed: whole(x.fixed, 100000) || 0,
       last: places.length, places,

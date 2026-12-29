@@ -1,7 +1,7 @@
 // "My Waze", the private helper for one editor.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TASKS, STEPS, COACH_TEXTS } from '../tgcloud/lib/coach.js';
+import { TASKS, STEPS, CHECKS, AIMS, COACH_TEXTS } from '../tgcloud/lib/coach.js';
 import { SCHOOLS } from '../tgcloud/lib/schools.js';
 import { ROAD_SCHOOLS, SCHOOL_PROVINCES } from '../tgcloud/lib/roadschools.js';
 import { PHNOM_PENH } from '../tgcloud/lib/phnompenh.js';
@@ -40,7 +40,7 @@ test('only chosen people see it', async () => {
   assert.ok(!datas(w.lastHidden()).includes('y'), 'not in the group');
 });
 
-test('edits, goal, task and steps, in both languages', async () => {
+test('edits, task and steps, in both languages', async () => {
   const w = await mine();
   const tap = async (d) => { await w.press(w.last(dara.id), dara, `^${d}$`); return w.last(dara.id); };
   await w.dm(dara, '/lang en');
@@ -49,10 +49,8 @@ test('edits, goal, task and steps, in both languages', async () => {
   await w.dm(dara, '2,900');
   assert.match(w.last(dara.id).text, /To level 3?2/);
   assert.match(w.last(dara.id).text, /100 to go/);
-  await tap('y:goal'); await tap('y:goal:50');
   await w.dm(dara, '៣០២០');
   assert.match(w.last(dara.id).text, /enough edits for level 2/);
-  assert.match(w.last(dara.id).text, /120 \/ 50/);
   const first = (await tap('y:task')).text;
   assert.notEqual((await tap('y:other')).text, first);
   assert.match((await tap('y:done')).text, /Well done/);
@@ -60,13 +58,81 @@ test('edits, goal, task and steps, in both languages', async () => {
   await tap('y'); await tap('y:steps'); await tap('y:steps:hello'); await tap('y');
   assert.match(w.last(dara.id).text, /1 \/ 6/);
   await w.dm(dara, '/lang km');
-  for (const d of ['y', 'y:count', 'y', 'y:goal', 'y', 'y:steps', 'y', 'y:task']) await tap(d);
-  w.later(7 * 86400);
-  await tap('y');
-  assert.match(w.last(dara.id).text, /0 \/ 50/, 'a new week starts at zero');
+  for (const d of ['y', 'y:count', 'y', 'y:aim', 'y', 'y:check', 'y', 'y:steps', 'y', 'y:task']) await tap(d);
   // A link is still a report.
   await w.dm(dara, LINK);
   assert.ok(datas(w.last(dara.id)).some((d) => /^f:/.test(d)));
+});
+
+test('the week counts days of checking one’s own work, never edits', async () => {
+  const w = await mine();
+  const record = async () => JSON.parse(await w.bot.store.getSetting(`me:${dara.id}`));
+  const tap = async (d) => { await w.press(w.last(dara.id), dara, `^${d}$`); return w.last(dara.id); };
+  for (const L of ['km', 'en']) assert.ok(CHECKS.every((c) => c[L]) && COACH_TEXTS[L].askAim);
+  await w.dm(dara, '/lang en');
+  assert.match((await tap('y')).text, /checked my work this week.{0,20}0 \/ 2/);
+  await w.dm(dara, '1000');
+  await w.dm(dara, '9000');
+  assert.match(w.last(dara.id).text, /checked my work this week.{0,20}0 \/ 2/, 'more edits change nothing here');
+  await tap('y:aim');
+  assert.deepEqual(datas(w.last(dara.id)).filter((d) => /^y:aim:/.test(d)), AIMS.map((n) => `y:aim:${n}`));
+  await tap('y:aim:1');
+
+  // It counts only when every line is ticked, and a tick can be taken back.
+  await tap('y:check');
+  const lines = CHECKS.map((c, i) => 1 << i);
+  assert.ok(!datas(w.last(dara.id)).includes('y:check:ok'));
+  let ticks = 0;
+  for (const one of lines) {
+    assert.ok(!datas(w.last(dara.id)).includes('y:check:ok'), 'not before the last line');
+    ticks += one;
+    await tap(`y:check:${ticks}`);
+  }
+  assert.ok(datas(w.last(dara.id)).includes('y:check:ok'));
+  await tap(`y:check:${ticks - 1}`);
+  assert.ok(!datas(w.last(dara.id)).includes('y:check:ok'), 'a tick taken back');
+  await tap(`y:check:${ticks}`);
+  assert.equal((await record()).checks, 0, 'nothing is stored before the end');
+  assert.match((await tap('y:check:ok')).text, /1 \/ 1 🎉/);
+  await w.bot.onCallback(w.tg.press(w.last(dara.id), dara, 'y:check:ok'));
+  assert.equal((await record()).checks, 1, 'once a day');
+  await w.bot.onCallback(w.tg.press(w.last(dara.id), dara, 'y:check:zzz'));
+  assert.doesNotMatch(w.last(dara.id).text, /✅|NaN|undefined/, 'an unknown button ticks nothing');
+
+  // A mistake: put it right, or tell the team.
+  await tap('y:slip');
+  assert.match(w.last(dara.id).text, /tell the team soon/);
+  assert.match(w.last(dara.id).text, /paste the Map Editor link/);
+  assert.equal((await record()).told, 0);
+  await tap('y:slip:ok');
+  assert.match(w.last(dara.id).text, /told the team about.{0,20}1/);
+  w.later(86400);
+  await w.bot.onCallback(w.tg.press(w.last(dara.id), dara, 'y:check:ok'));
+  assert.equal((await record()).checks, 2);
+  w.later(7 * 86400);
+  await w.bot.onCallback(w.tg.press(w.last(dara.id), dara, 'y'));
+  assert.match(w.last(dara.id).text, /0 \/ 1/, 'a new week starts at zero');
+  assert.equal((await record()).edits, 9000);
+});
+
+test('a record and a button from when the goal was a number of edits still work', async () => {
+  const w = await mine();
+  await w.dm(dara, '/lang en');
+  const old = { edits: 1200, base: 1100, goal: 250, remind: true, steps: ['hello'], week: 1, done: 3, doneDay: 9, fixed: 2, places: [{ i: 1, lat: 11.55, lon: 104.92, zoom: 17, t: 5, objects: {} }], schools: {}, last: 1 };
+  await w.bot.store.setSetting(`me:${dara.id}`, JSON.stringify(old));
+  await w.dm(dara, '/menu');
+  await w.press(w.last(dara.id), dara, '^y$');
+  assert.match(w.last(dara.id).text, /0 \/ 2/);
+  assert.match(w.last(dara.id).text, /1,200/);
+  assert.match(w.last(dara.id).text, /1 \/ 6/);
+  assert.doesNotMatch(w.last(dara.id).text, /250|NaN|undefined/);
+  for (const d of ['y:goal', 'y:goal:50', 'y:goal:2']) {
+    await w.bot.onCallback(w.tg.press(w.last(dara.id), dara, d));
+    assert.match(w.last(dara.id).text, /How many|how many days/i, d);
+  }
+  await w.press(w.last(dara.id), dara, '^y:aim:3$');
+  const me = JSON.parse(await w.bot.store.getSetting(`me:${dara.id}`));
+  assert.deepEqual([me.aim, me.edits, me.remind, me.steps, me.places.length], [3, 1200, true, ['hello'], 1]);
 });
 
 test('the reminder comes only when asked for and not after the task is done; /forget removes it all', async () => {

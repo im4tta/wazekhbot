@@ -16,7 +16,18 @@ const DISCUSS = 'https://www.waze.com/discuss/t/';
 export const EDITOR = 'https://www.waze.com/editor?env=row';
 // Waze Help, "View your map editor level". Levels 2 and 3 come by themselves.
 const LEVELS = [[2, 3000], [3, 25000], [4, 100000], [5, 250000], [6, 500000]];
-export const GOALS = [50, 100, 250, 500];
+/** Days a week to look over one's own work. A number of edits is never a goal here. */
+export const AIMS = [1, 2, 3, 5];
+
+/** The self-check after editing. Every line has to be ticked. */
+export const CHECKS = [
+  { km: 'បានចុច Save ឬ Send for review ហើយគ្មានអ្វីនៅសល់ដែលមិនទាន់ Save', en: 'I pressed Save or Send for review, and nothing is left unsaved' },
+  { km: 'បានបើក Map Editor ឡើងវិញ ហើយមើលកន្លែងដែលខ្ញុំកែម្ដងទៀត', en: 'I reloaded the editor and looked again at each place I changed' },
+  { km: 'ផ្លូវភ្ជាប់គ្នា ហើយទិសដៅ និងព្រួញបត់ត្រឹមត្រូវ', en: 'The roads are joined, and directions and turn arrows are right' },
+  { km: 'ឈ្មោះ ប្រភេទ និងល្បឿន មកពីអ្វីដែលខ្ញុំដឹង ឬឃើញ មិនមែនស្មាន', en: 'Names, types and speeds are what I know or saw, not a guess' },
+  { km: 'បានបើករូបភាពផ្កាយរណប និងស្រទាប់ (layers) ដើម្បីប្រៀបធៀប', en: 'I compared with the satellite picture and other layers' },
+];
+const ALL_CHECKED = (1 << CHECKS.length) - 1;
 
 /** Steps into the official community. Keys are stored, so don't rename them. */
 export const STEPS = [
@@ -69,20 +80,22 @@ const X = {
     zReady: 'រួចរាល់! ចម្លងសារនេះ ហើយដាក់ក្នុងវេទិកា ដើម្បីឱ្យអ្នកកែដែលមានកម្រិតខ្ពស់ជាងដាក់ School Zone។', zNone: 'អរគុណ! បើគ្មានស្លាក សូមកុំស្នើ School Zone នៅឡើយ។ គ្រាន់តែមានសាលា មិនទាន់គ្រប់គ្រាន់ទេ។', zCopy: '📋 ចម្លង', zDone: 'សាលាបានពិនិត្យ',
     zNear: '📍 សាលានៅជិតខ្ញុំ', zRoads: '🛣 សាលាតាមផ្លូវជាតិ', zMine: '📋 សាលាដែលខ្ញុំបានពិនិត្យ', zProjects: 'សាលាដែលមានគម្រោង៖', zNearAsk: 'ចុច <b>📍 ផ្ញើទីតាំងរបស់ខ្ញុំ</b> ខាងក្រោម។ ខ្ញុំនឹងបង្ហាញសាលាជិតបំផុត។ ខ្ញុំមិនរក្សាទុកទីតាំងនេះទេ។', zNearHave: 'សាលារដ្ឋជិតផ្លូវជាតិ ដែលនៅជិតអ្នកបំផុត។ ចម្ងាយគិតជាបន្ទាត់ត្រង់។',
     zRoadsText: (n) => `សាលារដ្ឋ ${n} នៅជាប់ផ្លូវជាតិ។ ជ្រើសរើសលេខផ្លូវ។`, zRoad: 'ផ្លូវជាតិលេខ', zRoadText: 'សាលាដែលគួរពិនិត្យមុន នៅខាងលើ។', zUnknown: 'បញ្ជីនេះមិនបញ្ជាក់ថាមានតំបន់សាលា ឬល្បឿន 30 ទេ។ សូមរកមើលស្លាក។', zUnsure: '⚠️ សូមផ្ទៀងផ្ទាត់ឈ្មោះសាលាសិន។ ប្រភពមិនស៊ីគ្នាល្អទេ។', zOpen: '🗺 បើកកន្លែងនេះ', zData: 'ឈ្មោះ៖ ក្រសួងអប់រំ 2025-2026។ ទីតាំងប្រហាក់ប្រហែល៖ © OpenStreetMap (ODbL) សម្រាប់រកកន្លែងប៉ុណ្ណោះ។', zNoMine: 'មិនទាន់មានទេ។ ជ្រើសរើសសាលាមួយ ហើយកត់ត្រាអ្វីដែលអ្នកឃើញ។', zInWaze: '🏁 មានក្នុង Waze ហើយ',
-    bk: '💾 បម្រុងទុក', bkText: 'ខ្ញុំផ្ញើកំណត់ត្រារបស់អ្នកជាឯកសារមួយ៖ ចំនួនកែ គោលដៅ ជំហាន កន្លែង និងសាលា។ បើទិន្នន័យបាត់ សូមផ្ញើឯកសារនោះមកខ្ញុំវិញ។', bkNote: 'ឯកសារមានទីតាំង និងកំណត់ចំណាំរបស់អ្នក។ កុំចែករំលែកវា។', bkNow: '📤 ផ្ញើឥឡូវនេះ', bkOn: '🗓 ផ្ញើរាល់សប្ដាហ៍', bkOff: '🔕 ឈប់ផ្ញើរាល់សប្ដាហ៍', bkWeekly: 'បានបើក។ ខ្ញុំនឹងផ្ញើរាល់ 7 ថ្ងៃ ម៉ោង 7 យប់។', bkStopped: 'បានបិទ។', bkSent: '✅ បានផ្ញើឯកសារ។', bkFail: 'ផ្ញើឯកសារមិនបាន។ សូមសាកម្ដងទៀត។',
+    bk: '💾 បម្រុងទុក', bkText: 'ខ្ញុំផ្ញើកំណត់ត្រារបស់អ្នកជាឯកសារមួយ៖ ចំនួនកែ គោលដៅ ការពិនិត្យការងារ ជំហាន កន្លែង និងសាលា។ បើទិន្នន័យបាត់ សូមផ្ញើឯកសារនោះមកខ្ញុំវិញ។', bkNote: 'ឯកសារមានទីតាំង និងកំណត់ចំណាំរបស់អ្នក។ កុំចែករំលែកវា។', bkNow: '📤 ផ្ញើឥឡូវនេះ', bkOn: '🗓 ផ្ញើរាល់សប្ដាហ៍', bkOff: '🔕 ឈប់ផ្ញើរាល់សប្ដាហ៍', bkWeekly: 'បានបើក។ ខ្ញុំនឹងផ្ញើរាល់ 7 ថ្ងៃ ម៉ោង 7 យប់។', bkStopped: 'បានបិទ។', bkSent: '✅ បានផ្ញើឯកសារ។', bkFail: 'ផ្ញើឯកសារមិនបាន។ សូមសាកម្ដងទៀត។',
     bkCaption: '💾 ឯកសារបម្រុងទុករបស់អ្នក។ ដើម្បីស្ដារទិន្នន័យ សូមផ្ញើវាមកខ្ញុំវិញ។', bkBad: 'នេះមិនមែនជាឯកសារបម្រុងទុកដែលខ្ញុំអាចអានបានទេ។ គ្មានអ្វីផ្លាស់ប្ដូរទេ។', bkAsk: 'ស្ដារឯកសារនេះ?', bkReplace: 'វានឹងជំនួសកំណត់ត្រាបច្ចុប្បន្នរបស់អ្នក។', bkDay: 'ថ្ងៃបង្កើត', bkIn: 'ក្នុងឯកសារ', bkHave: 'ឥឡូវនេះ', bkCount: (p, s) => `កន្លែង ${p} · សាលា ${s}`, bkYes: '♻️ ស្ដារ', bkNo: 'បោះបង់', bkDone: '✅ បានស្ដារកំណត់ត្រារបស់អ្នក។', bkOld: 'សំណើនេះចាស់ហើយ។ សូមផ្ញើឯកសារម្ដងទៀត។',
     gTitle: '🏙 សាលា 5 នៅភ្នំពេញ', gSource: 'មានប្រភពផ្សាយថារួច។ អ្នកមិនទាន់បានពិនិត្យទេ។', gNoSource: 'មិនច្បាស់៖ រកមិនឃើញប្រភពថាមានតំបន់សាលា។', gStatus: 'ស្ថានភាព', gAlso: 'ឈ្មោះមួយទៀត', gClaims: '📄 អ្វីដែលប្រភពនិយាយ (មិនទាន់ផ្ទៀងផ្ទាត់)', gKind: { says: 'ប្រភពនិយាយ', photo: 'ឃើញក្នុងរូបថត', gap: 'មិនច្បាស់' }, gPage: 'ទំព័រ', gReport: 'ទំព័រនៃរបាយការណ៍ផ្កាយរណប 26 ធ្នូ 2026។ ទីតាំងប្រហាក់ប្រហែលសម្រាប់រកសាលាប៉ុណ្ណោះ៖ © OpenStreetMap (ODbL)។', gFind: '🔎 រកសាលា (ប្រហាក់ប្រហែល)', gOld: 'កំណត់ត្រាចាស់', gOldText: 'មាន តែគ្មានទិស។ សូមពិនិត្យតាមទិសនីមួយៗ។',
     gProof: 'ភស្តុតាង', gRecorded: 'កត់នៅ', gSite: '👀 ខ្ញុំឃើញនៅទីនោះ', gPicture: '🖼 ពីរូបភាព', gSiteWord: 'ឃើញនៅទីនោះ', gPictureWord: 'ពីរូបភាព មិនទាន់ពិនិត្យនៅទីនោះ', gHours: 'ម៉ោងលើស្លាក', gNoHours: '🕘 គ្មានម៉ោងលើស្លាក', gNoHoursWord: 'គ្មានសរសេរ', gType: '✏️ សរសេរម៉ោង', gTypeAsk: 'សរសេរម៉ោង និងថ្ងៃ ដូចលើស្លាកពិត។ បើគ្មាន សូមចុច «គ្មានម៉ោង»។', gStart: 'ចាប់ផ្ដើម', gEnd: 'បញ្ចប់', gStartGo: '📍 ទីតាំងស្លាកចាប់ផ្ដើម', gEndGo: '📍 ទីតាំងបញ្ចប់', gNoEnd: '🚫 មិនឃើញស្លាកបញ្ចប់', gNoEndWord: 'មិនឃើញស្លាក', gAskPlace: 'ពេលឈរក្បែរស្លាកនៃទិសនេះ ចុច <b>📍 ផ្ញើទីតាំងរបស់ខ្ញុំ</b> ខាងក្រោម ឬផ្ញើតំណ Waze Map Editor។ បន្ទាប់មកអាចផ្ញើរូបថតស្លាក។',
     gStep: { ev: 'អ្នកដឹងដោយរបៀបណា?', sign: 'ទិសនេះមានស្លាកតំបន់សាលាទេ?', speed: 'ល្បឿនប៉ុន្មានលើស្លាក?', hours: 'ស្លាកមានសរសេរម៉ោងទេ?', start: 'ស្លាកចាប់ផ្ដើមនៅឯណា?', end: 'តំបន់បញ្ចប់នៅឯណា?' }, gOk: '✅ ទិសនេះរួចរាល់។', gVisit: 'បានកត់ពីរូបភាព។ សូមទៅមើលផ្ទាល់ មុនស្នើ School Zone។', gRough: 'នេះជាទីតាំងប្រហាក់ប្រហែលពីរបាយការណ៍ មិនមែនជាទីតាំងស្លាកទេ។ សូមផ្ញើទីតាំងដែលអ្នកឃើញស្លាក។', gFar: 'ទីតាំងនេះឆ្ងាយពីសាលាជាង 1.5 គ.ម។ សូមពិនិត្យម្ដងទៀត។', gSame: 'កន្លែងចាប់ផ្ដើម និងបញ្ចប់ដូចគ្នា។ សូមផ្ញើទីតាំងផ្សេង។', gRequest: '📋 សារសម្រាប់វេទិកា', gRequestText: 'ចុចលើសារដើម្បីចម្លង។ វាមានតែអ្វីដែលអ្នកឃើញនៅទីនោះ។ ខ្ញុំមិនផ្ញើវាទេ។', gState: { '': 'មិនទាន់ពិនិត្យ', part: 'កំពុងពិនិត្យ', pic: 'ពីរូបភាព ត្រូវទៅមើល', y: 'មានស្លាក', n: 'គ្មានស្លាក' }, zWaze: 'ក្នុង Waze', zFar: (m) => (m < 950 ? `${Math.max(50, Math.round(m / 50) * 50)} ម៉ែត្រ` : `${(m / 1000).toFixed(m < 9950 ? 1 : 0)} គ.ម.`),
-    title: '🌱 Waze របស់ខ្ញុំ', task: '🎯 កិច្ចការថ្ងៃនេះ', count: '✏️ ដាក់ចំនួន edits', goal: '📅 គោលដៅ', steps: '🌍 Waze ផ្លូវការ', editor: '🗺 បើក Map Editor',
+    title: '🌱 Waze របស់ខ្ញុំ', task: '🎯 កិច្ចការថ្ងៃនេះ', count: '✏️ ដាក់ចំនួន edits', aim: '📅 គោលដៅ', steps: '🌍 Waze ផ្លូវការ', editor: '🗺 បើក Map Editor',
     add: '📌 រក្សាទុកកន្លែងមួយ', list: '🗂 កន្លែងត្រូវកែ', saved1: '📌 បានរក្សាទុក', fixIt: '🗺 កែក្នុង Map Editor', fixed: '✅ កែរួចហើយ', drop: '🗑 យកចេញ', note1: '✏️ បន្ថែមកំណត់ចំណាំ', photo: '📷 មើលរូបថត', back: '← ត្រឡប់ក្រោយ', nextPage: 'បន្ទាប់ →',
     addText: 'ផ្ញើទីតាំង ឬតំណ Waze ឬ Google Maps មកខ្ញុំ។ អាចបន្ថែមពាក្យខ្លីៗ ឬរូបថត។ ពេលនៅកុំព្យូទ័រ បើកបញ្ជីរបស់អ្នក ហើយកែ។', none: 'បញ្ជីរបស់អ្នកទទេ។ ពេលឃើញផែនទីខុស ផ្ញើទីតាំងមកខ្ញុំ។', full: `បញ្ជីពេញហើយ (${MAX_PLACES})។ សូមកែ ឬយកចេញខ្លះសិន។`, askNote: 'សរសេរកំណត់ចំណាំខ្លីមួយ។', nice: '👏 បានកែមួយទៀត!', gone: 'កន្លែងនេះលែងមានក្នុងបញ្ជីហើយ។', waiting: 'កន្លែងត្រូវកែ', fixedWeek: 'កែរួចសប្ដាហ៍នេះ', only: 'មានតែអ្នកទេដែលឃើញបញ្ជីនេះ។ Map Editor ត្រូវការកុំព្យូទ័រ។',
     remindOn: '⏰ រំលឹករាល់ថ្ងៃ ម៉ោង 7 យប់', remindOff: '🔕 បិទការរំលឹក', done: '✅ ធ្វើរួចហើយ', other: '🔀 កិច្ចការផ្សេង', how: '📖 របៀបធ្វើ', open: '🔗 បើក', requests: '📋 សំណើដែលនៅបើក',
-    edits: 'Edits សរុប', unknown: 'មិនទាន់ដាក់', next: (n) => `ដល់កម្រិត ${n}`, left: (n) => `នៅសល់ ${n}`, auto: 'ឡើងដោយស្វ័យប្រវត្តិ', approve: 'ត្រូវមានការអនុម័តពី Waze', week: 'សប្ដាហ៍នេះ', tasks: 'កិច្ចការរួចសប្ដាហ៍នេះ', joined: 'ជំហាន Waze ផ្លូវការ',
+    edits: 'Edits សរុប', unknown: 'មិនទាន់ដាក់', next: (n) => `ដល់កម្រិត ${n}`, left: (n) => `នៅសល់ ${n}`, auto: 'ឡើងដោយស្វ័យប្រវត្តិ', approve: 'ត្រូវមានការអនុម័តពី Waze', checks: 'ថ្ងៃពិនិត្យការងារសប្ដាហ៍នេះ', told: 'កំហុសបានកែ ឬប្រាប់ក្រុម', tasks: 'កិច្ចការរួចសប្ដាហ៍នេះ', joined: 'ជំហាន Waze ផ្លូវការ',
     note: 'គុណភាពសំខាន់ជាងចំនួន។ ការកែទាំងអស់ធ្វើក្នុង Waze Map Editor។',
     askCount: 'ផ្ញើចំនួន edits របស់អ្នកមកខ្ញុំ ឧទាហរណ៍ <b>1250</b>។ អ្នកឃើញវាក្នុង Waze Map Editor ក្រោមឈ្មោះរបស់អ្នក។ ខ្ញុំមិនអានពី Waze ទេ។',
     saved: (n) => `✅ បានរក្សាទុក៖ ${n} edits`, up: (n) => `🎉 អ្នកមាន edits គ្រប់សម្រាប់កម្រិត ${n} ហើយ!`,
-    askGoal: 'ចង់កែប៉ុន្មានក្នុងមួយសប្ដាហ៍?', stepsText: 'ចុចតំណដើម្បីបើក។ ចុច ⬜ ពេលធ្វើរួច។', well: '👏 ល្អណាស់! ជួបគ្នាថ្ងៃស្អែក។', already: 'ធ្វើរួចហើយថ្ងៃនេះ', remindSet: 'ខ្ញុំនឹងរំលឹករាល់ថ្ងៃ ម៉ោង 7 យប់។', remindGone: 'បិទការរំលឹកហើយ។',
+    askAim: 'ក្នុងមួយសប្ដាហ៍ ចង់ពិនិត្យការងារខ្លួនឯងប៉ុន្មានថ្ងៃ? ខ្ញុំលែងដាក់គោលដៅតាមចំនួន edits ហើយ ព្រោះការកែឱ្យត្រូវសំខាន់ជាង។',
+    check: '🔎 ពិនិត្យការងារខ្ញុំ', checkText: 'ក្រោយកែរួច សូមពិនិត្យការងារខ្លួនឯង មុនឈប់។ ចុច ⬜ ពេលពិនិត្យចំណុចនោះរួច។', checkTip: 'កែបន្តិច រួច Save ហើយសឹមបន្ត។ បើ Map Editor គាំង អ្នកមិនបាត់ការងារច្រើនទេ។', checked: '✅ ពិនិត្យរួចទាំងអស់', checkNice: '👏 ល្អណាស់! អ្នកបានពិនិត្យការងារថ្ងៃនេះរួចហើយ។', checkAlready: 'ថ្ងៃនេះបានរាប់រួចហើយ។ ពិនិត្យម្ដងទៀតក៏បាន។',
+    slip: '⚠️ ខ្ញុំឃើញកំហុសរបស់ខ្ញុំ', slipText: 'កំហុសអាចកើតមានចំពោះអ្នកណាក៏បាន។ បើដឹងច្បាស់ថាត្រូវកែយ៉ាងណា សូមកែ ហើយ Save។ បើមិនប្រាកដ សូមទុកវាសិន ហើយប្រាប់ក្រុមឱ្យឆាប់។ ចុចលើសារដើម្បីចម្លង រួចដាក់ក្នុងក្រុម ឬវេទិការបស់អ្នក។ ខ្ញុំមិនផ្ញើវាទេ។', slipPost: 'ខ្ញុំបានកែខុសនៅលើផែនទី ហើយត្រូវការជំនួយ។\nកន្លែង៖ (ដាក់តំណពី Map Editor)\nអ្វីដែលខ្ញុំបានកែ៖ \nអ្វីដែលខុស៖ ', slipDone: '✅ កែរួច ឬប្រាប់ក្រុមហើយ', slipNice: '👏 អរគុណ! ប្រាប់ឆាប់ ក្រុមអាចកែបានឆាប់។', stepsText: 'ចុចតំណដើម្បីបើក។ ចុច ⬜ ពេលធ្វើរួច។', well: '👏 ល្អណាស់! ជួបគ្នាថ្ងៃស្អែក។', already: 'ធ្វើរួចហើយថ្ងៃនេះ', remindSet: 'ខ្ញុំនឹងរំលឹករាល់ថ្ងៃ ម៉ោង 7 យប់។', remindGone: 'បិទការរំលឹកហើយ។',
   },
   en: {
     zones: '🏫 School zones', zonesText: 'Public projects or local editors say these schools have a safe school zone. Go and look, then record what you see.', zonesNote: 'Don’t copy locations from other maps. Check while parked, never while driving.',
@@ -92,20 +105,22 @@ const X = {
     zReady: 'Ready! Copy this message and post it on the forum, so a higher-level editor can add the School Zone.', zNone: 'Thank you! Without a sign, don’t ask for a School Zone yet. A school alone isn’t enough.', zCopy: '📋 Copy', zDone: 'Schools checked',
     zNear: '📍 Schools near me', zRoads: '🛣 Schools by national road', zMine: '📋 Schools I checked', zProjects: 'Schools with a project:', zNearAsk: 'Tap <b>📍 Send my location</b> below and I’ll show the nearest schools. I don’t keep this location.', zNearHave: 'The public schools beside national roads that are nearest to you. Distances are in a straight line.',
     zRoadsText: (n) => `${n} public school grounds beside national roads. Choose a road number.`, zRoad: 'National Road', zRoadText: 'The best ones to check come first.', zUnknown: 'This list doesn’t say there is a school zone or a 30 limit here. Look for the sign.', zUnsure: '⚠️ Make sure of the school’s name first. The sources don’t agree well.', zOpen: '🗺 Open this spot', zData: 'Names: Ministry of Education, 2025-2026. Rough position: © OpenStreetMap (ODbL), only for finding the place.', zNoMine: 'Nothing yet. Choose a school and record what you see.', zInWaze: '🏁 It’s in Waze now',
-    bk: '💾 Backup', bkText: 'I send your records as a file: edit count, goal, steps, places and schools. If the data is ever lost, send that file back to me.', bkNote: 'The file holds your places and notes. Don’t share it.', bkNow: '📤 Send it now', bkOn: '🗓 Send it every week', bkOff: '🔕 Stop the weekly file', bkWeekly: 'Turned on. I’ll send it every 7 days at 7 PM.', bkStopped: 'Turned off.', bkSent: '✅ The file is sent.', bkFail: 'The file couldn’t be sent. Please try again.',
+    bk: '💾 Backup', bkText: 'I send your records as a file: edit count, goal, self-checks, steps, places and schools. If the data is ever lost, send that file back to me.', bkNote: 'The file holds your places and notes. Don’t share it.', bkNow: '📤 Send it now', bkOn: '🗓 Send it every week', bkOff: '🔕 Stop the weekly file', bkWeekly: 'Turned on. I’ll send it every 7 days at 7 PM.', bkStopped: 'Turned off.', bkSent: '✅ The file is sent.', bkFail: 'The file couldn’t be sent. Please try again.',
     bkCaption: '💾 Your backup. To restore your records, send this file back to me.', bkBad: 'This isn’t a backup file I can read. Nothing was changed.', bkAsk: 'Restore this file?', bkReplace: 'It replaces the records you have now.', bkDay: 'Made on', bkIn: 'In the file', bkHave: 'Now', bkCount: (p, s) => `${p} places · ${s} schools`, bkYes: '♻️ Restore', bkNo: 'Cancel', bkDone: '✅ Your records are restored.', bkOld: 'That question is too old. Please send the file again.',
     gTitle: '🏙 Five schools in Phnom Penh', gSource: 'A published source says it is in place. You haven’t checked it.', gNoSource: 'Uncertain: no source was found for a school zone.', gStatus: 'Status', gAlso: 'Also called', gClaims: '📄 What sources say (not verified)', gKind: { says: 'Source says', photo: 'Seen in a photo', gap: 'Unclear' }, gPage: 'p.', gReport: 'Pages of the satellite report of 26 December 2026. The rough point is only for finding the school: © OpenStreetMap (ODbL).', gFind: '🔎 Find the school (rough)', gOld: 'Earlier record', gOldText: 'saved without a direction. Please check each direction.',
     gProof: 'Evidence', gRecorded: 'recorded', gSite: '👀 I saw it there', gPicture: '🖼 From a picture', gSiteWord: 'seen on site', gPictureWord: 'from a picture, not checked on site', gHours: 'Hours on the sign', gNoHours: '🕘 No hours on the sign', gNoHoursWord: 'none written', gType: '✏️ Type the hours', gTypeAsk: 'Type the hours and days exactly as the sign shows them. If there are none, tap “No hours”.', gStart: 'Start', gEnd: 'End', gStartGo: '📍 Where the start sign is', gEndGo: '📍 Where it ends', gNoEnd: '🚫 No end sign seen', gNoEndWord: 'no end sign seen', gAskPlace: 'When you stand by the sign for this direction, tap <b>📍 Send my location</b> below, or send a Waze Map Editor link. After that you can send a photo of the sign.',
     gStep: { ev: 'How do you know?', sign: 'Is there a school zone sign in this direction?', speed: 'What speed does the sign show?', hours: 'Does the sign show hours?', start: 'Where is the start sign?', end: 'Where does the zone end?' }, gOk: '✅ This direction is complete.', gVisit: 'Recorded from a picture. Go and look before asking for a School Zone.', gRough: 'That is the report’s rough point, not the place of a sign. Send the place where you saw the sign.', gFar: 'That place is more than 1.5 km from the school. Please check it.', gSame: 'The start and the end are the same place. Please send a different one.', gRequest: '📋 Message for the forum', gRequestText: 'Tap the message to copy it. It holds only what you saw on site. I don’t send it.', gState: { '': 'not checked', part: 'started', pic: 'from a picture, needs a visit', y: 'has a sign', n: 'no sign' }, zWaze: 'In Waze', zFar: (m) => (m < 950 ? `${Math.max(50, Math.round(m / 50) * 50)} m` : `${(m / 1000).toFixed(m < 9950 ? 1 : 0)} km`),
-    title: '🌱 My Waze', task: '🎯 Today’s task', count: '✏️ Enter my edits', goal: '📅 Goal', steps: '🌍 Official Waze', editor: '🗺 Open Map Editor',
+    title: '🌱 My Waze', task: '🎯 Today’s task', count: '✏️ Enter my edits', aim: '📅 Goal', steps: '🌍 Official Waze', editor: '🗺 Open Map Editor',
     add: '📌 Save a place', list: '🗂 Places to fix', saved1: '📌 Saved', fixIt: '🗺 Fix in Map Editor', fixed: '✅ Fixed', drop: '🗑 Remove', note1: '✏️ Add a note', photo: '📷 See photo', back: '← Back', nextPage: 'Next →',
     addText: 'Send me a location, or a Waze or Google Maps link. You can add a few words or a photo. When you’re at a computer, open your list and fix it.', none: 'Your list is empty. When you see a mistake on the map, send me the location.', full: `Your list is full (${MAX_PLACES}). Fix or remove some first.`, askNote: 'Write a short note.', nice: '👏 One more fixed!', gone: 'This place is no longer on your list.', waiting: 'Places to fix', fixedWeek: 'Fixed this week', only: 'Only you see this list. Map Editor needs a computer.',
     remindOn: '⏰ Remind me daily at 7 PM', remindOff: '🔕 Stop reminding me', done: '✅ Done', other: '🔀 Another task', how: '📖 How to do it', open: '🔗 Open', requests: '📋 Open requests',
-    edits: 'Total edits', unknown: 'not entered yet', next: (n) => `To level ${n}`, left: (n) => `${n} to go`, auto: 'comes by itself', approve: 'needs Waze’s approval', week: 'This week', tasks: 'Tasks done this week', joined: 'Official Waze steps',
+    edits: 'Total edits', unknown: 'not entered yet', next: (n) => `To level ${n}`, left: (n) => `${n} to go`, auto: 'comes by itself', approve: 'needs Waze’s approval', checks: 'Days I checked my work this week', told: 'Mistakes I fixed or told the team about', tasks: 'Tasks done this week', joined: 'Official Waze steps',
     note: 'Good edits matter more than many. All editing happens in Waze Map Editor.',
     askCount: 'Send me your number of edits, for example <b>1250</b>. You see it in Waze Map Editor under your name. I don’t read it from Waze.',
     saved: (n) => `✅ Saved: ${n} edits`, up: (n) => `🎉 You have enough edits for level ${n}!`,
-    askGoal: 'How many edits a week would you like to make?', stepsText: 'Tap a link to open it. Tap ⬜ when you have done it.', well: '👏 Well done! See you tomorrow.', already: 'Already done today', remindSet: 'I’ll remind you every day at 7 PM.', remindGone: 'Reminders are off.',
+    askAim: 'On how many days a week would you like to check your own work? I no longer set a goal in edits, because getting them right matters more.',
+    check: '🔎 Check my work', checkText: 'When you finish editing, look over your own work before you stop. Tap ⬜ when you have checked that line.', checkTip: 'Edit a little, save, then go on. If the editor crashes, you lose very little.', checked: '✅ All checked', checkNice: '👏 Well done! You have checked today’s work.', checkAlready: 'Today is already counted. Checking again is always fine.',
+    slip: '⚠️ I found my mistake', slipText: 'It can happen to anyone. If you know exactly how to put it right, fix it and save. If you’re not sure, leave it and tell the team soon. Tap the message to copy it, then post it in your group or on the forum. I don’t send it.', slipPost: 'I made a mistake on the map and need help.\nPlace: (paste the Map Editor link)\nWhat I changed: \nWhat is wrong: ', slipDone: '✅ Fixed, or told the team', slipNice: '👏 Thank you! The sooner the team knows, the sooner it’s right.', stepsText: 'Tap a link to open it. Tap ⬜ when you have done it.', well: '👏 Well done! See you tomorrow.', already: 'Already done today', remindSet: 'I’ll remind you every day at 7 PM.', remindGone: 'Reminders are off.',
   },
 };
 export const COACH_TEXTS = X;
@@ -124,8 +139,8 @@ export function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, l
   }
 
   async function load(userId) {
-    const me = { edits: null, base: null, goal: 100, remind: false, steps: [], week: 0, done: 0, doneDay: 0, fixed: 0, places: [], schools: {}, at: null, near: 0, last: 0, noteFor: null, skip: 0, skipDay: 0, backup: false, backupDay: 0, restore: null, ...JSON.parse((await store.getSetting(key(userId))) || '{}') };
-    if (me.week !== weekOf(today())) Object.assign(me, { week: weekOf(today()), base: me.edits, done: 0, fixed: 0 });
+    const me = { edits: null, aim: 2, checks: 0, checkDay: 0, told: 0, remind: false, steps: [], week: 0, done: 0, doneDay: 0, fixed: 0, places: [], schools: {}, at: null, near: 0, last: 0, noteFor: null, skip: 0, skipDay: 0, backup: false, backupDay: 0, restore: null, ...JSON.parse((await store.getSetting(key(userId))) || '{}') };
+    if (me.week !== weekOf(today())) Object.assign(me, { week: weekOf(today()), checks: 0, told: 0, done: 0, fixed: 0 });
     me.group = Boolean((await store.home()).chat);
     return me;
   }
@@ -141,6 +156,7 @@ export function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, l
     return [
       [t.card ? btn(x.how, `c:${t.card}`) : null, t.url ? link(x.open, t.url) : null, t.open ? btn(x.requests, 'o') : null, t.places ? (notes ? notes.button(L) : btn(x.list, 'y:places')) : null, t.zones ? btn(x.zones, 'y:zones') : null, t.url || t.places || t.zones ? null : link(x.editor, EDITOR)],
       me.doneDay === today() ? [] : [btn(x.done, 'y:done'), btn(x.other, 'y:other')],
+      me.doneDay === today() && me.checkDay !== today() && !t.url ? [btn(x.check, 'y:check')] : [],
       me.places.length && !t.places ? [btn(`${x.list} (${me.places.length})`, 'y:places')] : [],
       [btn(x.title, 'y')],
     ];
@@ -150,23 +166,34 @@ export function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, l
   async function screen(ctx, me, lead = '') {
     const x = X[ctx.L];
     const next = me.edits === null ? null : LEVELS.find(([, n]) => me.edits < n);
-    const gained = me.edits === null ? 0 : Math.max(0, me.edits - me.base);
     return say(ctx, h(x.title) + (lead ? p(lead) : '') + facts([
+      [x.checks, `${me.checks} / ${me.aim}${me.checks >= me.aim ? ' 🎉' : ''}`],
+      [x.told, String(me.told)],
       [x.edits, me.edits === null ? x.unknown : num(me.edits)],
       next ? [x.next(next[0]), `${bar(me.edits / next[1])}<br>${x.left(num(next[1] - me.edits))} · ${next[0] <= 3 ? x.auto : x.approve}`] : null,
-      [x.week, `${num(gained)} / ${num(me.goal)}${gained >= me.goal ? ' 🎉' : ''}`],
       [x.tasks, String(me.done)],
       [x.waiting, String(me.places.length + (notes ? await notes.count(ctx.userId, true) : 0))],
       [x.fixedWeek, String(me.fixed)],
       [x.zDone, `${Object.entries(me.schools).filter(([k, r]) => wasChecked(k, r)).length} / ${ALL_SCHOOLS.size}`],
       [x.joined, `${STEPS.filter((s) => me.steps.includes(s.key)).length} / ${STEPS.length}`],
     ]) + foot(x.note), [
-      [btn(x.task, 'y:task'), btn(x.count, 'y:count')],
+      [btn(x.task, 'y:task'), btn(x.check, 'y:check')],
       notes ? [notes.button(ctx.L), me.places.length ? btn(x.list, 'y:places') : null] : [btn(x.add, 'y:add'), btn(x.list, 'y:places')],
-      [btn(x.steps, 'y:steps'), btn(x.goal, 'y:goal')],
+      [btn(x.count, 'y:count'), btn(x.aim, 'y:aim')],
+      [btn(x.steps, 'y:steps')],
       [btn(x.zones, 'y:zones'), link(x.editor, EDITOR)],
       [btn(me.remind ? x.remindOff : x.remindOn, 'y:remind')],
       [btn(x.bk, 'y:backup')],
+    ]);
+  }
+
+  /** The ticks travel in the buttons, so nothing half done is stored. */
+  function checkScreen(ctx, ticks = 0) {
+    const x = X[ctx.L];
+    return say({ ...ctx, back: 'y' }, h(x.check) + p(x.checkText) + CHECKS.map((c, i) => p(`${ticks & (1 << i) ? '✅' : '⬜'} ${i + 1}. ${c[ctx.L]}`)).join('') + foot(x.checkTip), [
+      CHECKS.map((c, i) => btn(`${ticks & (1 << i) ? '✅' : '⬜'} ${i + 1}`, `y:check:${ticks ^ (1 << i)}`)),
+      ticks === ALL_CHECKED ? [btn(x.checked, 'y:check:ok')] : [],
+      [btn(x.slip, 'y:slip'), link(x.editor, EDITOR)],
     ]);
   }
 
@@ -184,7 +211,7 @@ export function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, l
     [btn(X[ctx.L].bkNow, 'y:backup:now')], [btn(me.backup ? X[ctx.L].bkOff : X[ctx.L].bkOn, 'y:backup:week')],
   ]);
 
-  const readBack = async (id) => readBackup((await readFile(id)) || '', { steps: STEPS.map((s) => s.key), goals: GOALS, isSchool: (k) => ALL_SCHOOLS.has(k), maxPlaces: MAX_PLACES });
+  const readBack = async (id) => readBackup((await readFile(id)) || '', { steps: STEPS.map((s) => s.key), aims: AIMS, isSchool: (k) => ALL_SCHOOLS.has(k), maxPlaces: MAX_PLACES });
 
   /** A .json file sent to the bot. Nothing changes before the person confirms. */
   async function fileIn(ctx, doc) {
@@ -591,10 +618,23 @@ export function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, l
         await save(ctx.userId, me);
         return listScreen(ctx, me, 0, what === 'fixed' ? x.nice : '');
       }
-      case 'goal':
-        if (!GOALS.includes(Number(extra))) return say(inside, p(x.askGoal), [GOALS.map((n) => btn(String(n), `y:goal:${n}`))]);
-        me.goal = Number(extra);
+      case 'goal': // buttons in messages from when the goal was a number of edits
+      case 'aim':
+        if (what === 'goal' || !AIMS.includes(Number(extra))) return say(inside, p(x.askAim), [AIMS.map((n) => btn(String(n), `y:aim:${n}`))]);
+        me.aim = Number(extra);
         break;
+      case 'check':
+        if (extra !== 'ok') return checkScreen(ctx, Number(extra) & ALL_CHECKED);
+        if (me.checkDay === today()) return screen(ctx, me, x.checkAlready);
+        me.checkDay = today();
+        me.checks += 1;
+        await save(ctx.userId, me);
+        return screen(ctx, me, x.checkNice);
+      case 'slip':
+        if (extra !== 'ok') return say({ ...ctx, back: 'y:check' }, `<b>${x.slip}</b>\n\n${x.slipText}\n\n<pre>${esc(x.slipPost)}</pre>`, [[btn(x.slipDone, 'y:slip:ok')], [link(x.zForum, FORUM), link(x.editor, EDITOR)]]);
+        me.told += 1;
+        await save(ctx.userId, me);
+        return screen(ctx, me, x.slipNice);
       case 'remind':
         me.remind = !me.remind;
         await toast(ctx, me.remind ? x.remindSet : x.remindGone);
@@ -650,8 +690,6 @@ export function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, l
     const me = await load(ctx.userId);
     const before = me.edits;
     me.edits = Number(digits);
-    // The first number is the start of the count; a smaller one corrects it.
-    if (me.base === null || me.edits < me.base) me.base = me.edits;
     await save(ctx.userId, me);
     const level = before === null ? null : LEVELS.filter(([, n]) => before < n && me.edits >= n).at(-1);
     return screen(ctx, me, x.saved(num(me.edits)) + (level ? `<br>${x.up(level[0])}` : ''));
