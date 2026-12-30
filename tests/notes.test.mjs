@@ -231,3 +231,23 @@ test('positions in pictures: read, written, and damaged files are harmless', () 
     assert.ok(r.lat === undefined || (Math.abs(r.lat) <= 90 && Math.abs(r.lon) <= 180));
   }
 });
+
+test('a Map Editor link with the position of an open note asks first, and saves once', async () => {
+  const s = await setup();
+  await s.english();
+  const link = (id) => `https://www.waze.com/en-US/editor/?env=row&lat=12.31595&lon=105.61123&zoomLevel=16&editSuggestions=${id}`;
+  await s.dm(link('aaa'));
+  await s.dm(`${link('bbb')} no road here`);
+  assert.match(s.last().text, /same position[\s\S]*Permalink/);
+  assert.equal(await s.note(2), null);
+  const asked = s.last(), again = s.buttons(asked).find((b) => /^n:k:/.test(b.callback_data)).callback_data;
+  await s.tap('n:k:\\d+');
+  assert.deepEqual([(await s.note(2)).objects.editSuggestions, (await s.note(2)).note], ['bbb', 'no road here']);
+  await s.bot.onCallback(s.tg.press(asked, dara, again));
+  assert.equal(await s.note(3), null, 'a second press saves nothing');
+  await s.dm(link('ccc'));
+  await s.tap('n:o:2');
+  await s.tap('n:t:2:noroad');
+  await s.tap('n:n:2');
+  assert.ok(await s.note(3), 'one more issue at the same place is still one tap');
+});

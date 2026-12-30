@@ -10,7 +10,7 @@ import { SCHOOLS } from './schools.js';
 import { PHNOM_PENH } from './phnompenh.js';
 import { ROAD_SCHOOLS, SCHOOL_PROVINCES } from './roadschools.js';
 import { makeBackup, readBackup, MAX_FILE } from './backup.js';
-import { editorUrl, metresBetween } from './link.js';
+import { editorUrl, metresBetween, sameSpot, PERMALINK_HELP } from './link.js';
 
 const DISCUSS = 'https://www.waze.com/discuss/t/';
 export const EDITOR = 'https://www.waze.com/editor?env=row';
@@ -86,7 +86,7 @@ const X = {
     gProof: 'ភស្តុតាង', gRecorded: 'កត់នៅ', gSite: '👀 ខ្ញុំឃើញនៅទីនោះ', gPicture: '🖼 ពីរូបភាព', gSiteWord: 'ឃើញនៅទីនោះ', gPictureWord: 'ពីរូបភាព មិនទាន់ពិនិត្យនៅទីនោះ', gHours: 'ម៉ោងលើស្លាក', gNoHours: '🕘 គ្មានម៉ោងលើស្លាក', gNoHoursWord: 'គ្មានសរសេរ', gType: '✏️ សរសេរម៉ោង', gTypeAsk: 'សរសេរម៉ោង និងថ្ងៃ ដូចលើស្លាកពិត។ បើគ្មាន សូមចុច «គ្មានម៉ោង»។', gStart: 'ចាប់ផ្ដើម', gEnd: 'បញ្ចប់', gStartGo: '📍 ទីតាំងស្លាកចាប់ផ្ដើម', gEndGo: '📍 ទីតាំងបញ្ចប់', gNoEnd: '🚫 មិនឃើញស្លាកបញ្ចប់', gNoEndWord: 'មិនឃើញស្លាក', gAskPlace: 'ពេលឈរក្បែរស្លាកនៃទិសនេះ ចុច <b>📍 ផ្ញើទីតាំងរបស់ខ្ញុំ</b> ខាងក្រោម ឬផ្ញើតំណ Waze Map Editor។ បន្ទាប់មកអាចផ្ញើរូបថតស្លាក។',
     gStep: { ev: 'អ្នកដឹងដោយរបៀបណា?', sign: 'ទិសនេះមានស្លាកតំបន់សាលាទេ?', speed: 'ល្បឿនប៉ុន្មានលើស្លាក?', hours: 'ស្លាកមានសរសេរម៉ោងទេ?', start: 'ស្លាកចាប់ផ្ដើមនៅឯណា?', end: 'តំបន់បញ្ចប់នៅឯណា?' }, gOk: '✅ ទិសនេះរួចរាល់។', gVisit: 'បានកត់ពីរូបភាព។ សូមទៅមើលផ្ទាល់ មុនស្នើ School Zone។', gRough: 'នេះជាទីតាំងប្រហាក់ប្រហែលពីរបាយការណ៍ មិនមែនជាទីតាំងស្លាកទេ។ សូមផ្ញើទីតាំងដែលអ្នកឃើញស្លាក។', gFar: 'ទីតាំងនេះឆ្ងាយពីសាលាជាង 1.5 គ.ម។ សូមពិនិត្យម្ដងទៀត។', gSame: 'កន្លែងចាប់ផ្ដើម និងបញ្ចប់ដូចគ្នា។ សូមផ្ញើទីតាំងផ្សេង។', gRequest: '📋 សារសម្រាប់វេទិកា', gRequestText: 'ចុចលើសារដើម្បីចម្លង។ វាមានតែអ្វីដែលអ្នកឃើញនៅទីនោះ។ ខ្ញុំមិនផ្ញើវាទេ។', gState: { '': 'មិនទាន់ពិនិត្យ', part: 'កំពុងពិនិត្យ', pic: 'ពីរូបភាព ត្រូវទៅមើល', y: 'មានស្លាក', n: 'គ្មានស្លាក' }, zWaze: 'ក្នុង Waze', zFar: (m) => (m < 950 ? `${Math.max(50, Math.round(m / 50) * 50)} ម៉ែត្រ` : `${(m / 1000).toFixed(m < 9950 ? 1 : 0)} គ.ម.`),
     title: '🌱 Waze របស់ខ្ញុំ', task: '🎯 កិច្ចការថ្ងៃនេះ', count: '✏️ ដាក់ចំនួន edits', aim: '📅 គោលដៅ', steps: '🌍 Waze ផ្លូវការ', editor: '🗺 បើក Map Editor',
-    add: '📌 រក្សាទុកកន្លែងមួយ', list: '🗂 កន្លែងត្រូវកែ', saved1: '📌 បានរក្សាទុក', fixIt: '🗺 កែក្នុង Map Editor', fixed: '✅ កែរួចហើយ', drop: '🗑 យកចេញ', note1: '✏️ បន្ថែមកំណត់ចំណាំ', photo: '📷 មើលរូបថត', back: '← ត្រឡប់ក្រោយ', nextPage: 'បន្ទាប់ →',
+    add: '📌 រក្សាទុកកន្លែងមួយ', list: '🗂 កន្លែងត្រូវកែ', saved1: '📌 បានរក្សាទុក', same: 'តំណនេះមានទីតាំងដូចកន្លែងដែលអ្នកបានរក្សាទុករួចហើយ', sameText: 'ខ្ញុំមិនទាន់រក្សាទុកវាម្ដងទៀតទេ។ បើអ្នកបានរំកិលផែនទី អាសយដ្ឋានក្នុង Browser អាចនៅចាស់ដដែល។ ក្នុង Map Editor សូមចុចប៊ូតុង Permalink (រូបតំណ នៅខាងលើស្ដាំផែនទី) រួចចម្លងតំណពីទីនោះ ហើយផ្ញើមកខ្ញុំ។', sameSee: '📌 មើលកន្លែងចាស់', sameKeep: '➕ រក្សាទុកដែរ', sameHow: 'របៀបចម្លង Permalink', fixIt: '🗺 កែក្នុង Map Editor', fixed: '✅ កែរួចហើយ', drop: '🗑 យកចេញ', note1: '✏️ បន្ថែមកំណត់ចំណាំ', photo: '📷 មើលរូបថត', back: '← ត្រឡប់ក្រោយ', nextPage: 'បន្ទាប់ →',
     addText: 'ផ្ញើទីតាំង ឬតំណ Waze ឬ Google Maps មកខ្ញុំ។ អាចបន្ថែមពាក្យខ្លីៗ ឬរូបថត។ ពេលនៅកុំព្យូទ័រ បើកបញ្ជីរបស់អ្នក ហើយកែ។', none: 'បញ្ជីរបស់អ្នកទទេ។ ពេលឃើញផែនទីខុស ផ្ញើទីតាំងមកខ្ញុំ។', full: `បញ្ជីពេញហើយ (${MAX_PLACES})។ សូមកែ ឬយកចេញខ្លះសិន។`, askNote: 'សរសេរកំណត់ចំណាំខ្លីមួយ។', nice: '👏 បានកែមួយទៀត!', gone: 'កន្លែងនេះលែងមានក្នុងបញ្ជីហើយ។', waiting: 'កន្លែងត្រូវកែ', fixedWeek: 'កែរួចសប្ដាហ៍នេះ', only: 'មានតែអ្នកទេដែលឃើញបញ្ជីនេះ។ Map Editor ត្រូវការកុំព្យូទ័រ។',
     remindOn: '⏰ រំលឹករាល់ថ្ងៃ ម៉ោង 7 យប់', remindOff: '🔕 បិទការរំលឹក', done: '✅ ធ្វើរួចហើយ', other: '🔀 កិច្ចការផ្សេង', how: '📖 របៀបធ្វើ', open: '🔗 បើក', requests: '📋 សំណើដែលនៅបើក',
     edits: 'Edits សរុប', unknown: 'មិនទាន់ដាក់', next: (n) => `ដល់កម្រិត ${n}`, left: (n) => `នៅសល់ ${n}`, auto: 'ឡើងដោយស្វ័យប្រវត្តិ', approve: 'ត្រូវមានការអនុម័តពី Waze', checks: 'ថ្ងៃពិនិត្យការងារសប្ដាហ៍នេះ', told: 'កំហុសបានកែ ឬប្រាប់ក្រុម', tasks: 'កិច្ចការរួចសប្ដាហ៍នេះ', joined: 'ជំហាន Waze ផ្លូវការ',
@@ -111,7 +111,7 @@ const X = {
     gProof: 'Evidence', gRecorded: 'recorded', gSite: '👀 I saw it there', gPicture: '🖼 From a picture', gSiteWord: 'seen on site', gPictureWord: 'from a picture, not checked on site', gHours: 'Hours on the sign', gNoHours: '🕘 No hours on the sign', gNoHoursWord: 'none written', gType: '✏️ Type the hours', gTypeAsk: 'Type the hours and days exactly as the sign shows them. If there are none, tap “No hours”.', gStart: 'Start', gEnd: 'End', gStartGo: '📍 Where the start sign is', gEndGo: '📍 Where it ends', gNoEnd: '🚫 No end sign seen', gNoEndWord: 'no end sign seen', gAskPlace: 'When you stand by the sign for this direction, tap <b>📍 Send my location</b> below, or send a Waze Map Editor link. After that you can send a photo of the sign.',
     gStep: { ev: 'How do you know?', sign: 'Is there a school zone sign in this direction?', speed: 'What speed does the sign show?', hours: 'Does the sign show hours?', start: 'Where is the start sign?', end: 'Where does the zone end?' }, gOk: '✅ This direction is complete.', gVisit: 'Recorded from a picture. Go and look before asking for a School Zone.', gRough: 'That is the report’s rough point, not the place of a sign. Send the place where you saw the sign.', gFar: 'That place is more than 1.5 km from the school. Please check it.', gSame: 'The start and the end are the same place. Please send a different one.', gRequest: '📋 Message for the forum', gRequestText: 'Tap the message to copy it. It holds only what you saw on site. I don’t send it.', gState: { '': 'not checked', part: 'started', pic: 'from a picture, needs a visit', y: 'has a sign', n: 'no sign' }, zWaze: 'In Waze', zFar: (m) => (m < 950 ? `${Math.max(50, Math.round(m / 50) * 50)} m` : `${(m / 1000).toFixed(m < 9950 ? 1 : 0)} km`),
     title: '🌱 My Waze', task: '🎯 Today’s task', count: '✏️ Enter my edits', aim: '📅 Goal', steps: '🌍 Official Waze', editor: '🗺 Open Map Editor',
-    add: '📌 Save a place', list: '🗂 Places to fix', saved1: '📌 Saved', fixIt: '🗺 Fix in Map Editor', fixed: '✅ Fixed', drop: '🗑 Remove', note1: '✏️ Add a note', photo: '📷 See photo', back: '← Back', nextPage: 'Next →',
+    add: '📌 Save a place', list: '🗂 Places to fix', saved1: '📌 Saved', same: 'This link has the same position as a place you already saved', sameText: 'I haven’t saved it again. If you moved the map, the address in the browser may still be the old one. In the Map Editor, press the Permalink button (the link icon, top right of the map), copy the link from there and send it to me.', sameSee: '📌 See the saved place', sameKeep: '➕ Save it anyway', sameHow: 'How to copy a Permalink', fixIt: '🗺 Fix in Map Editor', fixed: '✅ Fixed', drop: '🗑 Remove', note1: '✏️ Add a note', photo: '📷 See photo', back: '← Back', nextPage: 'Next →',
     addText: 'Send me a location, or a Waze or Google Maps link. You can add a few words or a photo. When you’re at a computer, open your list and fix it.', none: 'Your list is empty. When you see a mistake on the map, send me the location.', full: `Your list is full (${MAX_PLACES}). Fix or remove some first.`, askNote: 'Write a short note.', nice: '👏 One more fixed!', gone: 'This place is no longer on your list.', waiting: 'Places to fix', fixedWeek: 'Fixed this week', only: 'Only you see this list. Map Editor needs a computer.',
     remindOn: '⏰ Remind me daily at 7 PM', remindOff: '🔕 Stop reminding me', done: '✅ Done', other: '🔀 Another task', how: '📖 How to do it', open: '🔗 Open', requests: '📋 Open requests',
     edits: 'Total edits', unknown: 'not entered yet', next: (n) => `To level ${n}`, left: (n) => `${n} to go`, auto: 'comes by itself', approve: 'needs Waze’s approval', checks: 'Days I checked my work this week', told: 'Mistakes I fixed or told the team about', tasks: 'Tasks done this week', joined: 'Official Waze steps',
@@ -139,7 +139,7 @@ export function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, l
   }
 
   async function load(userId) {
-    const me = { edits: null, aim: 2, checks: 0, checkDay: 0, told: 0, remind: false, steps: [], week: 0, done: 0, doneDay: 0, fixed: 0, places: [], schools: {}, at: null, near: 0, last: 0, noteFor: null, skip: 0, skipDay: 0, backup: false, backupDay: 0, restore: null, ...JSON.parse((await store.getSetting(key(userId))) || '{}') };
+    const me = { edits: null, aim: 2, checks: 0, checkDay: 0, told: 0, remind: false, steps: [], week: 0, done: 0, doneDay: 0, fixed: 0, places: [], schools: {}, at: null, near: 0, last: 0, noteFor: null, same: null, skip: 0, skipDay: 0, backup: false, backupDay: 0, restore: null, ...JSON.parse((await store.getSetting(key(userId))) || '{}') };
     if (me.week !== weekOf(today())) Object.assign(me, { week: weekOf(today()), checks: 0, told: 0, done: 0, fixed: 0 });
     me.group = Boolean((await store.home()).chat);
     return me;
@@ -486,6 +486,17 @@ export function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, l
     const x = X[ctx.L];
     const me = await load(ctx.userId);
     if (me.places.length >= MAX_PLACES) return listScreen(ctx, me, 0, x.full);
+    const old = sameSpot(place, me.places);
+    if (old) {
+      const { kind, ...spot } = place;
+      Object.assign(me, { same: { place: spot, note, photo, t: now() }, at: null, noteFor: null, hoursFor: null });
+      await save(ctx.userId, me);
+      return say({ ...ctx, back: 'y:places' }, h(`⚠️ ${x.same}`) + p(x.sameText), [
+        [btn(x.sameSee, `y:place:${old.i}`), btn(x.sameKeep, `y:same:${me.same.t}`)],
+        [link(x.sameHow, PERMALINK_HELP)],
+      ]);
+    }
+    me.same = null;
     me.hoursFor = null;
     me.last += 1;
     const r = { i: me.last, lat: place.lat, lon: place.lon, zoom: place.zoom, objects: place.objects, note: note || undefined, photo: photo || undefined, t: now() };
@@ -539,7 +550,7 @@ export function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, l
         me.restore = null;
         const got = extra === 'yes' && asked?.t > now() - 3600 ? await readBack(asked.f) : null;
         // Buttons that wait for an answer belong to the old records.
-        if (got) Object.assign(me, got.me, { at: null, near: 0, noteFor: null, hoursFor: null, backupDay: me.backupDay });
+        if (got) Object.assign(me, got.me, { at: null, near: 0, noteFor: null, same: null, hoursFor: null, backupDay: me.backupDay });
         await save(ctx.userId, me);
         if (extra !== 'yes') return screen(ctx, await load(ctx.userId));
         return got ? screen(ctx, await load(ctx.userId), x.bkDone) : say(inside, p(asked?.t > now() - 3600 ? x.bkBad : x.bkOld));
@@ -549,6 +560,11 @@ export function makeCoach({ store, now, utcOffsetHours, say, toast, btn, link, l
         if (me.near) await save(ctx.userId, { ...me, near: 0 });
         return say(inside, h(x.add) + p(x.addText));
       case 'places': return listScreen(ctx, me, Number(extra) || 0);
+      case 'same': { // the button works once, and only for the last such link
+        const kept = me.same;
+        if (!kept || kept.t !== Number(extra)) return listScreen(ctx, me);
+        return savePlace(ctx, kept.place, kept.note, kept.photo);
+      }
       case 'zones': return zonesScreen(ctx, me);
       case 'znear':
         Object.assign(me, { near: now(), at: null, noteFor: null });

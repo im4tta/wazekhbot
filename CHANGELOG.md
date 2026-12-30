@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **A warning for an old link.** When a Map Editor link has the same position as a place you already saved, the bot says so and doesn't save it again. The address in the browser can stay behind when the map moves, so it explains the Permalink button. ➕ Save it anyway keeps the place.
 - **A server of your own.** `npm run server` makes a package that runs the same bot on any Node.js server, with its records in one SQLite file, for when Telegram's database is down.
 - **Field notes.** Send a location or a Waze link in private, choose the issue (speed limit, missing road, school zone sign, hazard and more), then add a note and pictures. Pictures sent as files keep their GPS position; ordinary photos come back as files with the position of the note. The list can be downloaded as GeoJSON for Road Check or QGIS. Notes are kept in `kv`, so they work while the database is down.
 - **Careful work, not many edits.** The weekly goal in My Waze was a number of edits. Now it is the number of days you check your own work. 🔎 Check my work has five things to look over after editing. ⚠️ I found my mistake says what to do, and gives a message to copy for the team. Older records and backup files still work.

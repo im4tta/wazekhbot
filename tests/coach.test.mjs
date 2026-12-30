@@ -205,7 +205,7 @@ test('without a group, places go on a private list', async () => {
   await tap('y:place:1'); await tap('y:drop:1');
   assert.deepEqual(JSON.parse(await w.bot.store.getSetting(`me:${dara.id}`)).places, []);
   await tap('y');
-  for (let i = 0; i < 10; i++) await w.dm(dara, `${LINK} n${i}`);
+  for (let i = 0; i < 10; i++) await w.dm(dara, `${LINK.replace('13.36330', `13.3${40 + i}`)} n${i}`);
   await tap('y:places'); await tap('y:places:1'); await tap('y:places:0');
   w.later(60);
   // Every task can be shown without a group.
@@ -426,4 +426,34 @@ test('Phnom Penh: an earlier record is kept and shown, old buttons do nothing, a
   assert.match(w.last(dara.id).text, /Uncertain: no source was found/);
   await w.dm(dara, '/lang km');
   for (const g of PHNOM_PENH) { w.later(60); await w.dm(dara, `/start sc_${g.key}`); assert.doesNotMatch(w.last(dara.id).text, /undefined|NaN|\[object/); }
+});
+
+test('a Map Editor link with the position of a saved place is not saved again without a yes', async () => {
+  const w = await world({ connect: false });
+  await w.bot.store.setSetting('preview', String(dara.id));
+  await w.bot.store.setLang(dara.id, 'en');
+  const link = (lat, id) => `https://www.waze.com/en-US/editor/?env=row&lat=${lat}&lon=105.61123&zoomLevel=16&editSuggestions=${id}`;
+  const places = async () => JSON.parse(await w.bot.store.getSetting(`me:${dara.id}`)).places;
+  const press = async (rx) => {
+    const m = w.last(dara.id), data = datas(m).find((d) => rx.test(d));
+    assert.ok(data, `no ${rx} in ${datas(m)}`);
+    await w.bot.onCallback(w.tg.press(m, dara, data));
+    return [m, data];
+  };
+  await w.dm(dara, link('12.31595', 'aaa'));
+  assert.equal((await places()).length, 1);
+  await w.dm(dara, `${link('12.31595', 'bbb')} no road here`);
+  assert.equal((await places()).length, 1);
+  assert.match(w.last(dara.id).text, /same position[\s\S]*Permalink/);
+  const [m, data] = await press(/^y:same:/);
+  assert.deepEqual((await places()).map((r) => [r.i, r.objects.editSuggestions, r.note]), [[1, 'aaa', undefined], [2, 'bbb', 'no road here']]);
+  await w.bot.onCallback(w.tg.press(m, dara, data));
+  assert.equal((await places()).length, 2, 'a second press saves nothing');
+  await w.dm(dara, link('12.31700', 'ccc'));
+  assert.equal((await places()).length, 3, 'a new position is saved at once');
+  await w.dm(dara, link('12.31700', 'ddd'));
+  await press(/^y:place:3$/);
+  assert.equal((await places()).length, 3);
+  await w.dm(dara, { location: { latitude: 12.317, longitude: 105.61123 } });
+  assert.equal((await places()).length, 4, 'a location someone sends is never an old link');
 });
