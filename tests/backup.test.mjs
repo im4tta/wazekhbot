@@ -28,6 +28,9 @@ async function person() {
 }
 async function filled(w) {
   await w.dm(dara, '1200');
+  await w.bot.onCallback(w.tg.press(w.last(dara.id), dara, 'y:check:ok'));
+  await w.bot.onCallback(w.tg.press(w.last(dara.id), dara, 'y:slip:ok'));
+  await w.bot.onCallback(w.tg.press(w.last(dara.id), dara, 'y:aim:5'));
   await w.dm(dara, { location: { latitude: 11.55, longitude: 104.92 } });
   await w.tap(dara, 'y:note:1');
   await w.dm(dara, 'ផ្លូវបិទ <b>"x" & y');
@@ -54,13 +57,23 @@ test('a backup sent back restores everything, after a question', async () => {
   await w.tap(dara, 'y:restore:yes');
   assert.match(w.last(dara.id).text, /records are restored/);
   const after = await w.me();
-  for (const k of ['edits', 'base', 'goal', 'steps', 'places', 'schools', 'last']) assert.deepEqual(after[k], before[k], k);
+  for (const k of ['edits', 'aim', 'checks', 'checkDay', 'told', 'steps', 'places', 'schools', 'last']) assert.deepEqual(after[k], before[k], k);
   assert.equal(after.places[0].note, 'ផ្លូវបិទ <b>"x" & y');
   await w.tap(dara, 'y:places');
   await w.tap(dara, 'y:place:1');
   assert.match(w.last(dara.id).text, /ផ្លូវបិទ/);
   await w.dm(dara, { location: { latitude: 11.56, longitude: 104.93 } });
   assert.deepEqual((await w.me()).places.map((p) => p.i), [1, 2]);
+});
+
+test('a file from before the self-check is still read', async () => {
+  const w = await person();
+  await w.send(dara, JSON.stringify({ bot: 'waze-kh-help', version: 1, made_at: '2026-12-27T12:00:00.000Z', me: { edits: 1200, base: 1100, goal: 500, remind: true, backup: true, steps: ['hello'], week: 2900, done: 2, doneDay: 20300, fixed: 4, last: 1, places: [{ i: 1, lat: 11.55, lon: 104.92, zoom: 17, note: 'x', t: 5, objects: {} }], schools: { angre: { t: 5, sign: 'n' } } } }));
+  assert.match(w.last(dara.id).text, /Restore this file\?.*1 places · 1 schools/s);
+  await w.tap(dara, 'y:restore:yes');
+  const me = await w.me();
+  assert.deepEqual([me.edits, me.aim, me.checks, me.told, me.remind, me.steps, me.places[0].note, me.schools.angre.sign], [1200, 2, 0, 0, true, ['hello'], 'x', 'n']);
+  assert.equal(me.goal, undefined);
 });
 
 test('cancel, an old question and a file that is gone change nothing', async () => {
@@ -96,19 +109,19 @@ test('a wrong or changed file is refused or cleaned', async () => {
   assert.match(w.last(dara.id).text, /isn’t a backup file/);
   assert.ok(!w.tg.calls.some(([n, id]) => n === 'getFileContent' && id === 'BIG'), 'a big file is not fetched');
   const nasty = { bot: 'waze-kh-help', version: 1, made_at: '<b>x', me: {
-    edits: 'x', goal: 7, remind: 'yes', steps: ['hello', 'zzz'], done: -1, at: { k: 'angre' }, group: true, last: 99,
+    edits: 'x', goal: 7, aim: 99, checks: 500, told: 'many', checkDay: -4, remind: 'yes', steps: ['hello', 'zzz'], done: -1, at: { k: 'angre' }, group: true, last: 99,
     places: [{ i: 5, lat: 11.5, lon: 104.9, zoom: 99, note: 'n'.repeat(999), photo: 'a b', objects: { segments: '1,2', '<x>': '1', venues: '1&x=2' } }, { lat: 'a', lon: 1 }, null],
     schools: { angre: { d: { a: { ev: 's', t: 5, sign: 'y', speed: 99, hours: 5, start: { lat: 999, lon: 1 }, end: 'x' }, c: { ev: 's' } } }, nosuch: { sign: 'y' }, viet: 'x', __proto__: { sign: 'y' } } } };
   await w.send(dara, JSON.stringify(nasty));
   await w.tap(dara, 'y:restore:yes');
   const me = await w.me();
-  assert.deepEqual([me.edits, me.base, me.goal, me.remind, me.steps, me.done, me.at, me.last], [null, null, 100, false, ['hello'], 0, null, 1]);
+  assert.deepEqual([me.edits, me.aim, me.checks, me.told, me.checkDay, me.remind, me.steps, me.done, me.at, me.last], [null, 2, 0, 0, 0, false, ['hello'], 0, null, 1]);
   assert.deepEqual(me.places, [{ i: 1, lat: 11.5, lon: 104.9, zoom: 17, note: 'n'.repeat(200), t: 0, objects: { segments: '1,2' } }]);
   assert.deepEqual(me.schools, { angre: { t: 0, d: { a: { ev: 's', t: 5, sign: 'y', end: 'x' } } } });
   for (const d of ['y:places', 'y:place:1']) await w.tap(dara, d);
   await w.dm(dara, '/start sc_angre');
   assert.doesNotMatch(w.last(dara.id).text, /undefined|NaN|\[object/);
-  assert.equal(readBackup('{"bot":"waze-kh-help","version":1,"me":{"places":7,"schools":[1]}}', { steps: [], goals: [], isSchool: () => true, maxPlaces: 9 }).me.places.length, 0);
+  assert.equal(readBackup('{"bot":"waze-kh-help","version":1,"me":{"places":7,"schools":[1]}}', { steps: [], aims: [], isSchool: () => true, maxPlaces: 9 }).me.places.length, 0);
 });
 
 test('the weekly file goes only to people who asked, once every seven days', async () => {
