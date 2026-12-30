@@ -205,6 +205,15 @@ export function cleanNote(text) {
     .trim();
 }
 
+/** Waze's own page about the button that copies an up-to-date link. */
+export const PERMALINK_HELP = 'https://www.waze.com/discuss/t/permalink-waze-map-editor/379132';
+
+/**
+ * The saved place that has the same position as a Map Editor link. The address in the
+ * browser can stay behind when the map moves, so such a link is often an old one.
+ */
+export const sameSpot = (place, list) => (place.kind === 'editor' && list.findLast((r) => ['lat', 'lon'].every((k) => r[k].toFixed(5) === place[k].toFixed(5)))) || null;
+
 /** Editor link with only the place and the selected objects, no layer settings. */
 export function editorUrl(r) {
   const q = ['env=row', `lat=${r.lat}`, `lon=${r.lon}`, `zoomLevel=${r.zoom || 17}`];

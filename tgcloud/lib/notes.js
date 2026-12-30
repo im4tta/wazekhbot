@@ -2,7 +2,7 @@
 // For one person, in a private chat. They are kept in Telegram's key-value
 // store, not in the database, so they also work while the database is down.
 import { config } from './config.js';
-import { placeFromMessage, inCambodia, editorUrl, metresBetween } from './link.js';
+import { placeFromMessage, inCambodia, editorUrl, metresBetween, sameSpot, PERMALINK_HELP } from './link.js';
 import { readGps, addGps } from './exif.js';
 
 const MAX_NOTES = 300, MAX_PHOTOS = 6, PER_PAGE = 8;
@@ -32,6 +32,7 @@ const X = {
     photos: 'រូបភាព', send: 'ឥឡូវនេះផ្ញើរូបភាពបាន។ ផ្ញើជា <b>ឯកសារ</b> (📎 → File) ដើម្បីរក្សាគុណភាព និងទីតាំង GPS ក្នុងរូប។ រូបថតធម្មតា បាត់ GPS ដូច្នេះខ្ញុំនឹងដាក់ទីតាំងនៃកំណត់ត្រាជំនួស។',
     note: '✏️ សរសេរកំណត់ចំណាំ', askNote: 'សូមសរសេរកំណត់ចំណាំរបស់អ្នក ហើយផ្ញើមក។', files: '📁 យករូបជាឯកសារ', change: '🔄 ប្ដូរប្រភេទ', again: '➕ បញ្ហាមួយទៀតនៅទីនេះ', markDone: '✅ រួចហើយ', markTodo: '↩️ មិនទាន់រួច', drop: '🗑 លុប', dropAsk: 'លុបកំណត់ត្រានេះ?', yes: 'បាទ/ចាស លុប', no: 'បោះបង់', open: '🗺 បើកក្នុង Waze', request: '📋 ចម្លងសំណើ',
     list: '📋 បញ្ជីទាំងអស់', back: '⬅️ ក្រោយ', export: '💾 យកបញ្ជីសម្រាប់ Road Check', clear: '🗑 លុបទាំងអស់', clearAsk: 'លុបកំណត់ត្រា និងតំណរូបភាពទាំងអស់?', cleared: 'បានលុបទាំងអស់។', gone: 'កំណត់ត្រានេះលែងមានហើយ។',
+    same: 'តំណនេះមានទីតាំងដូចកន្លែងដែលអ្នកបានរក្សាទុករួចហើយ', sameText: 'ខ្ញុំមិនទាន់រក្សាទុកវាម្ដងទៀតទេ។ បើអ្នកបានរំកិលផែនទី អាសយដ្ឋានក្នុង Browser អាចនៅចាស់ដដែល។ ក្នុង Map Editor សូមចុចប៊ូតុង Permalink (រូបតំណ នៅខាងលើស្ដាំផែនទី) រួចចម្លងតំណពីទីនោះ ហើយផ្ញើមកខ្ញុំ។', sameSee: '📌 មើលកន្លែងចាស់', sameKeep: '➕ រក្សាទុកដែរ', sameHow: 'របៀបចម្លង Permalink',
     saved: 'បានរក្សាទុក', gps: 'GPS ក្នុងឯកសារ', gpsNote: 'ប្រើទីតាំងនៃកំណត់ត្រា', far: (m) => `ថតឆ្ងាយពីកំណត់ត្រា ${m} ម៉ែត្រ`, full: `បញ្ជីពេញហើយ (${MAX_NOTES})។ សូមលុបខ្លះសិន។`, fullPhotos: `កំណត់ត្រាមួយដាក់រូបបាន ${MAX_PHOTOS}។ សូមបង្កើតកំណត់ត្រាមួយទៀត។`,
     outside: 'ទីតាំងនេះនៅក្រៅកម្ពុជា។', noGps: 'រូបនេះគ្មានទីតាំង GPS ទេ។ សូមផ្ញើទីតាំងមុន រួចផ្ញើរូបនេះម្ដងទៀត។', fileFail: 'ផ្ញើរូបខ្លះមិនបាន។ សូមសាកម្ដងទៀត។',
     caption: 'ក្នុង Waze Map Editor បើក Road Check → បញ្ជី → នាំចូលឯកសារនេះ។ QGIS ក៏បើកវាបាន។ ឯកសារមានទីតាំង និងកំណត់ចំណាំរបស់អ្នក។', fail: 'មិនបានសម្រេចទេ។ សូមសាកម្ដងទៀត។',
@@ -42,6 +43,7 @@ const X = {
     photos: 'Pictures', send: 'You can send pictures now. Send them as a <b>file</b> (📎 → File) to keep the full quality and the GPS position in them. An ordinary photo loses its GPS, so I use the position of this note instead.',
     note: '✏️ Write a note', askNote: 'Write your note and send it.', files: '📁 Get pictures as files', change: '🔄 Change the type', again: '➕ Another issue here', markDone: '✅ Done', markTodo: '↩️ Not done yet', drop: '🗑 Delete', dropAsk: 'Delete this note?', yes: 'Yes, delete', no: 'Cancel', open: '🗺 Open in Waze', request: '📋 Copy a request',
     list: '📋 All notes', back: '⬅️ Back', export: '💾 Get the list for Road Check', clear: '🗑 Delete all', clearAsk: 'Delete all notes and their pictures from my list?', cleared: 'All notes are deleted.', gone: 'This note no longer exists.',
+    same: 'This link has the same position as a place you already saved', sameText: 'I haven’t saved it again. If you moved the map, the address in the browser may still be the old one. In the Map Editor, press the Permalink button (the link icon, top right of the map), copy the link from there and send it to me.', sameSee: '📌 See the saved place', sameKeep: '➕ Save it anyway', sameHow: 'How to copy a Permalink',
     saved: 'Saved', gps: 'GPS from the file', gpsNote: 'uses the position of the note', far: (m) => `taken ${m} m from the note`, full: `The list is full (${MAX_NOTES}). Please delete some first.`, fullPhotos: `A note can have ${MAX_PHOTOS} pictures. Please make another note.`,
     outside: 'This place is outside Cambodia.', noGps: 'This picture has no GPS position. Send a location first, then this picture again.', fileFail: 'Some pictures couldn’t be sent. Please try again.',
     caption: 'In the Waze Map Editor, open Road Check → List → import this file. QGIS can open it too. The file holds your places and notes.', fail: 'That didn’t work. Please try again.',
@@ -157,8 +159,18 @@ export function makeNotes({ kv, api, makeFile, now = () => Math.floor(Date.now()
     L = langOf(before, L);
     if (!inCambodia(place.lat, place.lon)) return show(to, X[L].outside, []);
     if (before.ids.length >= MAX_NOTES) return show(to, X[L].full, [[btn(X[L].list, 'n')]]);
+    const old = place.kind === 'editor' && sameSpot(place, (await every(uid, before.ids)).filter((r) => !r.done));
+    if (old) {
+      const { kind, ...spot } = place;
+      const t = now();
+      await setTop(uid, (i) => { i.same = { place: spot, note, photo, t }; i.ask = false; });
+      return show(to, `⚠️ <b>${X[L].same}</b>\n\n${X[L].sameText}`, [
+        [btn(`${X[L].sameSee} #${old.n}`, `n:o:${old.n}`), btn(X[L].sameKeep, `n:k:${t}`)],
+        [{ text: X[L].sameHow, url: PERMALINK_HELP }],
+      ]);
+    }
     let n;
-    await setTop(uid, (i) => { n = i.next; i.next += 1; i.lang = L; });
+    await setTop(uid, (i) => { n = i.next; delete i.same; i.next += 1; i.lang = L; });
     const r = { n, lat: Number(place.lat.toFixed(6)), lon: Number(place.lon.toFixed(6)), zoom: place.zoom || 17, objects: place.objects || {}, t: now(), photos: photo ? [photo] : [] };
     if (note) r.note = note.slice(0, config.noteMaxLength);
     if (place.acc) r.acc = place.acc;
@@ -266,6 +278,11 @@ export function makeNotes({ kv, api, makeFile, now = () => Math.floor(Date.now()
     if (what === 'e') {
       const list = await every(uid, i.ids);
       return api.sendDocument({ chat_id: to.chat, document: makeFile(exported(list), `waze-notes-${local(now()).slice(0, 10)}.geojson`, 'application/geo+json'), caption: x.caption });
+    }
+    if (what === 'k') { // the button works once, and only for the last such link
+      let kept = null;
+      await setTop(uid, (y) => { kept = y.same?.t === n ? y.same : null; if (!kept) return false; delete y.same; });
+      return kept ? create(to, uid, kept, L) : listScreen(to, uid, L);
     }
     const r = i.ids.includes(n) ? await kv.get(one(uid, n)) : null;
     if (!r) return listScreen(to, uid, L, 0, x.gone);
